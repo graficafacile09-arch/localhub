@@ -61,6 +61,22 @@ export function prodottoDaSuggerimentoCatalogo(s: SuggerimentoCatalogo): Prodott
  * Mini-card da mostrare in chat: prima i prodotti che Pino ha citato davvero,
  * poi i più pertinenti all'abbinamento, al massimo `massimo` card.
  */
+/**
+ * Post-controllo sull'output di un alimento: se la risposta non cita il vino
+ * calabrese scelto dal catalogo, restituisce quel vino perché il chiamante lo
+ * aggiunga in fondo. Restituisce null se la risposta lo cita già o se il
+ * catalogo non ha vini calabresi.
+ */
+export function vinoDaAppendereAlimento(
+  suggerimenti: SuggerimentoCatalogo[],
+  testo: string
+): SuggerimentoCatalogo | null {
+  const vino = suggerimenti.find((s) => eVinoCalabreseSuggerimento(s));
+  if (!vino) return null;
+  if (testo.includes(`/prodotto/${vino.slug}`)) return null;
+  return vino;
+}
+
 export function selezionaProdottiSuggeritiPino(
   suggerimenti: SuggerimentoCatalogo[],
   testo: string,

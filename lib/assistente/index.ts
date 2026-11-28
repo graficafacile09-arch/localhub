@@ -183,6 +183,7 @@ import {
   componiRispostaChefPino,
   selezionaProdottiSuggeritiPino,
   famigliaProdottoPino,
+  vinoDaAppendereAlimento,
 } from "./suggerimenti-catalogo";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
@@ -3274,6 +3275,10 @@ export function richiestaGuidaAttrazioniPino(query: string): boolean {
   // quindi «vorrei visitare un parco» deve usare i dati Territorio e non il
   // vecchio catalogo (che riconoscerebbe «parco» come nome di un'attrazione).
   if (richiestaParchiPino(testo)) return false;
+  // Una domanda di cucina o di abbinamento vino su un alimento è Chef &
+  // Sommelier, anche se il nome del prodotto coincide con un alias del
+  // catalogo attrazioni (es. «cipolla bianca» dalla voce «Sapori locali»).
+  if (richiestaCucinaPino(testo) || richiestaAbbinamentoVinoPino(testo)) return false;
   // Decisione unica e ordinata in `routing-policy.ts`: cinema, acquisto ed
   // eventi vincono sull'intento turistico, esattamente come prima, ma la
   // sequenza non vive più qui.
@@ -3909,11 +3914,19 @@ export async function chatConAssistente(
       deadlineMs: opzioni?.deadlineMs,
       signal: opzioni?.signal,
     });
-    const rispostaChef =
+    const rispostaChefBase =
       testoChef ??
       (linguaConversazione === "en"
         ? "I can't answer this right now. Please try again in a moment."
         : "Non riesco a rispondere in questo momento. Riprova tra poco.");
+    // Post-controllo deterministico su un alimento: il vino calabrese del
+    // catalogo deve comparire nella risposta. Se il modello non l'ha linkato,
+    // lo aggiungiamo in fondo, con lo stesso schema della sezione vino.
+    const vinoMancante =
+      famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaChefBase) : null;
+    const rispostaChef = vinoMancante
+      ? `${rispostaChefBase}\n\n**2. Il Vino Abbinato**\nTi consiglio [${vinoMancante.nome}](/prodotto/${vinoMancante.slug}), perfetto per bilanciare la dolcezza e l'aromaticità del piatto.`
+      : rispostaChefBase;
     return esci("chef_territorio_ai", {
       risposta: rispostaChef,
       negozi: [],

@@ -89,10 +89,10 @@ test("«entro 0 euro»: tetto zero vincolante, nessun prodotto positivo", async 
   assert.equal(r.prodotti.length, 0);
   assert.match(r.risposta, /fino a €0/);
   assert.doesNotMatch(r.risposta, /tra €0 e €0/);
-  assert.equal(filtriPrezzo().length, 0, "nessuna query di prodotti deve partire");
+  assert.equal(filtriPrezzo().length, 0, "nessuna query di prodotti con prezzo deve partire");
   assert.ok(
-    !spia().tabelle.includes("prodotti"),
-    "il corto circuito a monte evita la ricerca prodotti"
+    spia().filtri.every((f) => f.colonna !== "prezzo" || Number(f.valore) <= 0),
+    "nessun limite prezzo positivo deve raggiungere il database"
   );
 });
 

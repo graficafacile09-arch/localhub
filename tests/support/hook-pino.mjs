@@ -48,7 +48,7 @@ function client() {
       // I negozi attivi servono a cercaProdottiCore per interrogare i prodotti:
       // senza almeno un id la ricerca prodotti non parte e i filtri non
       // arriverebbero mai alla query.
-      if (tabella === "negozi" && String(colonne).trim() === "id") {
+      if (tabella === "negozi" && /(^|,)\s*id\s*(,|$)/.test(String(colonne))) {
         dati = [{ id: "negozio-test" }];
       }
       return api;

@@ -3278,7 +3278,7 @@ export async function searchProducts(
   // Tetto esplicito pari a zero: nessun prodotto del catalogo ha prezzo <= 0,
   // quindi il vincolo rigido non può ammettere risultati. Si evita la query
   // senza trasformare lo zero in «budget assente».
-  if (budgetRigido && opts.maxPrice != null && Number(opts.maxPrice) <= 0) return [];
+  if (opts.maxPrice != null && Number(opts.maxPrice) <= 0) return [];
 
   const opzioniRicerca = budgetRigido
     ? {
