@@ -82,6 +82,29 @@ export function vinoDaAppendereAlimento(
  * una ricetta completa (ingredienti o preparazione mancanti, o il messaggio di
  * cortesia al posto del testo), per esempio dopo un rate limit di Groq.
  */
+/** Prefissi conversazionali da togliere dalla domanda per ottenere il nome del prodotto. */
+const PREFISSI_CONVERSAZIONALI =
+  /^\s*(?:dammi|dimmi|mi\s+(?:dai|dici|consigli|suggerisci)|consigliami|suggeriscimi|vorrei|cerco|come\s+(?:cucinare|preparare|fare)|una\s+ricetta|un[ae]?\s+ricetta|ricetta|abbinamento|abbinami|calabres[ei]|tradizional[ei]|con|di|per|da|il|lo|la|un|una)\b[\s:]*/i;
+
+/**
+ * Nome pulito del prodotto dentro una domanda utente. Se c'è un nome tra «»
+ * o tra virgolette lo usa; altrimenti toglie i prefissi conversazionali e i
+ * pezzi dopo " e consigliami...", così il testo della domanda non finisce mai
+ * tra gli ingredienti.
+ */
+export function estraiNomeProdottoPulito(input: string): string {
+  const testo = input.trim();
+  const tra = testo.match(/«([^»]+)»/) ?? testo.match(/"([^"]+)"/);
+  if (tra) return tra[1].trim();
+  let t = testo.split(/\s+e\s+(?:consiglia|consigliami|suggerisci|suggeriscimi|dimmi|dammi)\b|[?!,;]/i)[0];
+  let precedente = "";
+  while (t !== precedente) {
+    precedente = t;
+    t = t.replace(PREFISSI_CONVERSAZIONALI, "");
+  }
+  return t.trim() || "prodotto calabrese";
+}
+
 export function mancaRicettaAlimento(testo: string): boolean {
   const t = testo.toLowerCase();
   const haIngredienti = /ingredienti/.test(t);
@@ -94,7 +117,8 @@ export function mancaRicettaAlimento(testo: string): boolean {
  * Ricetta calabrese di riserva, calibrata sull'alimento. Per gli ortaggi noti
  * usa una ricetta dedicata; per il resto una ricetta generica sull'ingrediente.
  */
-export function ricettaCalabreseDiRiserva(nome: string): string {
+export function ricettaCalabreseDiRiserva(input: string): string {
+  const nome = estraiNomeProdottoPulito(input);
   const n = nome.toLowerCase();
   if (/cipoll/.test(n)) {
     return [

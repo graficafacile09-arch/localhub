@@ -186,6 +186,7 @@ import {
       vinoDaAppendereAlimento,
         mancaRicettaAlimento,
     ricettaCalabreseDiRiserva,
+  estraiNomeProdottoPulito,
 } from "./suggerimenti-catalogo";
 import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
@@ -3935,10 +3936,10 @@ export async function chatConAssistente(
     const rispostaVinoSenzaTesto =
       famigliaChef === "vino" && mancaRicettaAlimento(rispostaChefBase);
     const rispostaConRicetta = rispostaSenzaRicetta
-      ? ricettaCalabreseDiRiserva(soggettoPagina ?? domanda)
+      ? ricettaCalabreseDiRiserva(soggettoPagina ?? estraiNomeProdottoPulito(domanda))
       : rispostaVinoSenzaTesto
         ? ricettaFallbackPerVino(
-            soggettoPagina ?? domanda,
+            soggettoPagina ?? estraiNomeProdottoPulito(domanda),
             "",
             suggerimentiChef.map((s) => ({ nome: s.nome, slug: s.slug }))
           )

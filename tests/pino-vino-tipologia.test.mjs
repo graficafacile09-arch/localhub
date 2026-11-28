@@ -7,7 +7,7 @@ import {
 } from "../lib/assistente/prodotti-pino.ts";
 import { selezionaProdottiSuggeritiPino } from "../lib/assistente/suggerimenti-catalogo.ts";
 import { categoriaProdottoPino } from "../lib/assistente/prodotti-pino.ts";
-import { ricettaCalabreseDiRiserva } from "../lib/assistente/suggerimenti-catalogo.ts";
+import { ricettaCalabreseDiRiserva, estraiNomeProdottoPulito } from "../lib/assistente/suggerimenti-catalogo.ts";
 
 test("peperoncino e spezie sono alimenti da cucinare, con ricetta dedicata", () => {
   assert.equal(categoriaProdottoPino("Peperoncino di Calabria IGP"), "alimento");
@@ -16,6 +16,21 @@ test("peperoncino e spezie sono alimenti da cucinare, con ricetta dedicata", () 
   assert.match(ricetta, /La Ricetta/);
   assert.match(ricetta, /Spaghetti aglio, olio e Peperoncino di Calabria IGP/);
   assert.ok(!/frittata/i.test(ricetta), "peperoncino con frittata di cipolla");
+});
+
+test("la domanda intera non finisce mai tra gli ingredienti della ricetta", () => {
+  const domanda = "Dammi una ricetta calabrese tradizionale con «Peperoncino di Calabria IGP» e consigliami il vino calabrese giusto da abbinare";
+  const ricetta = ricettaCalabreseDiRiserva(domanda);
+  const ingredienti = ricetta.split("\n").find((r) => /Ingredienti/.test(r)) ?? "";
+  assert.match(ricetta, /Peperoncino di Calabria IGP/);
+  assert.ok(!/dammi una ricetta/i.test(ricetta), "la domanda compare nella ricetta");
+  assert.ok(!/consigliami/i.test(ricetta), "la domanda compare nella ricetta");
+  assert.ok(!/dammi una ricetta/i.test(ingredienti));
+});
+
+test("estraiNomeProdottoPulito toglie i prefissi senza prodotto tra virgolette", () => {
+  assert.equal(estraiNomeProdottoPulito("Dammi una ricetta con Pecorino del Pollino"), "Pecorino del Pollino");
+  assert.equal(estraiNomeProdottoPulito("Come cucinare la cipolla bianca di Castrovillari?"), "cipolla bianca di Castrovillari");
 });
 
 const CATALOGO = [
