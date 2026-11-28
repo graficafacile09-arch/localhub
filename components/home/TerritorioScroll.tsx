@@ -13,7 +13,7 @@ type Props = {
 };
 
 /**
- * TERRITORIO IN HOMEPAGE — le schede APERTE dei dieci territori, impilate in
+ * TERRITORIO IN HOMEPAGE — le schede APERTE dei quindici territori, impilate in
  * verticale sopra "Eccellenze calabresi".
  *
  * Ogni slide è la stessa scheda aperta della pagina /territorio/[slug]:

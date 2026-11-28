@@ -78,17 +78,17 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Parchi",
     ordine: 1,
     sommario:
-      "La più estesa area protetta di nuova istituzione in Italia, a cavallo tra Calabria e Basilicata.",
+      "Pascoli d'alta quota, castagneti e legumi: il Pollino è una dispensa di formaggi PAT e di sapori di montagna.",
     racconto: [
-      "Il Parco Nazionale del Pollino si estende su 192.565 ettari e comprende 56 comuni, 24 in Basilicata e 32 in Calabria, nelle province di Cosenza, Matera e Potenza. È attraversato dai massicci del Pollino, dell'Orsomarso e dal Monte Alpi e va dal Mar Tirreno allo Ionio: da Cozzo del Pellegrino a Serra Dolcedorme, dai Piani di Campolongo, Novacco e Lanzo ai Piani del Pollino, dalle gole del Lao e del Raganello ai fiumi Argentino e Abatemarco.",
-      "L'Ente Parco è stato istituito con DPR del 15 novembre 1993 e ha sede a Rotonda, nel Complesso Monumentale di Santa Maria della Consolazione; la seconda sede istituzionale è a Castrovillari, a Palazzo Gallo. Il simbolo del Parco è il pino loricato, specie relicta che cresce sulle rupi d'alta quota. Dal 2015 il territorio è Geoparco Mondiale UNESCO.",
-      "Sul versante calabrese il paesaggio unisce faggete, castagneti, querceti e pascoli; l'economia tradizionale è legata a pastorizia, castanicoltura, olivicoltura e raccolta di erbe officinali. Le gole del Raganello e i piani di Campotenese sono tra i riferimenti più noti per la visita.",
+      "Il Pollino è un massiccio calcareo che sale dai fondovalle fin quasi a duemila metri: sulle rupi il suolo è sottile, nei piani di Campotenese e del Mercure diventa terra profonda e fertile. L'altitudine governa il clima, con estati fresche, inverni lunghi, forti escursioni tra giorno e notte e piogge che alimentano sorgenti, fiumi e torrenti che irrigano i pascoli.",
+      "Nei piani si coltivano lenticchie, fagioli e cereali; alle quote medie resistono castagneti secolari, oliveti terrazzati e orti domestici. La pastorizia transumante muove ancora le greggi tra i pascoli d'alta quota, dove i casari lavorano il latte in pecorino e cacioricotta, mentre dal bosco arrivano miele di castagno, funghi e erbe officinali raccolte a mano dai contadini del comprensorio.",
+      "Il Pecorino del Pollino e il Cacioricotta del Pollino sono PAT, formaggi di latte crudo stagionati su tavole di legno e in grotte naturali. Accanto a loro la soppressata, la pitta 'mpigliata e i legumi di Mormanno compongono una dispensa di montagna che tiene insieme allevatori, norcini e contadini dello stesso comprensorio, con il pane del forno a legna.",
     ],
     riconoscimenti: [
       {
         sigla: "PAT",
         descrizione:
-          "Pecorino del Pollino e Cacioricotta del Pollino sono specialità tradizionali del comprensorio iscritte all'elenco regionale.",
+          "Pecorino e Cacioricotta del Pollino sono PAT, formaggi di latte crudo stagionati su tavole di legno e in grotte.",
       },
     ],
     prodotti: [
@@ -111,21 +111,21 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Parchi",
     ordine: 2,
     sommario:
-      "L'altopiano boscoso al centro della Calabria, tra Sila Grande, Sila Greca e Sila Piccola.",
+      "Altopiano granitico di patate IGP e caciocavallo DOP, tra pascoli, faggete e caseifici di montagna.",
     racconto: [
-      "Il Parco Nazionale della Sila è stato istituito con la legge 344/1997 e l'Ente con DPR del 14 novembre 2002, raccogliendo l'eredità del Parco Nazionale della Calabria del 1968. Si estende su 73.695 ettari in 19 comuni delle province di Cosenza, Catanzaro e Crotone, sul più grande altopiano d'Europa, articolato in Sila Grande, Sila Greca e Sila Piccola.",
-      "I boschi coprono l'81% della superficie del Parco: il pino laricio interessa il 43% delle aree boscate e il faggio il 35%. Le cime principali sono il Monte Botte Donato (1.928 m) in Sila Grande e il Monte Gariglione (1.764 m) in Sila Piccola. La Riserva della Biosfera Sila è riconosciuta dal programma UNESCO Man and Biosphere.",
-      "L'altopiano è segnato da laghi, antichi mulini, abbazie e santuari; la pastorizia e la lavorazione del latte hanno costruito nei secoli un paesaggio di pascoli e caseifici. La patata della Sila è la produzione più identificativa, accanto ai formaggi e ai salumi della tradizione silana.",
+      "La Sila è un altopiano granitico che si apre tra i mille e i duemila metri, con suoli acidi, ricchi di humus sotto i boschi e poveri sulle creste. Il clima è fresco e piovoso, con inverni rigidi e gelate tardive che rallentano la vegetazione e concentrano gli zuccheri nei tuberi e nei frutti.",
+      "Sui pianori si alternano pascoli, patate, cereali e piccoli frutteti; il pino laricio e il faggio coprono gran parte del territorio e danno legname, funghi, castagne e piccoli frutti. Gli allevatori lavorano il latte in caciocavallo e provole, mentre i norcini insaccano la carne dei maiali allevati allo stato semibrado.",
+      "La Patata della Sila IGP è il simbolo dell'altopiano, coltivata in rotazione con i cereali e raccolta a fine estate; il Caciocavallo Silano DOP nasce negli stessi caseifici, con latte di vacca lavorato a mano. Funghi porcini, miele millefiori e biscotti di farina locale completano una filiera corta che vive di stagioni brevi e di lavoro familiare.",
     ],
     riconoscimenti: [
       {
         sigla: "DOP",
         descrizione:
-          "Il Caciocavallo Silano DOP è prodotto in un comprensorio che comprende la Sila e altri territori calabresi.",
+          "Il Caciocavallo Silano DOP nasce nei caseifici dell'altopiano, con latte di vacca lavorato a mano.",
       },
       {
         sigla: "IGP",
-        descrizione: "La Patata della Sila è tutelata come Indicazione Geografica Protetta.",
+        descrizione: "La Patata della Sila IGP è coltivata sui pianori dell'altopiano, in rotazione con i cereali.",
       },
     ],
     prodotti: [
@@ -149,22 +149,22 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Parchi",
     ordine: 3,
     sommario:
-      "Il massiccio granitico che chiude la Calabria, tra Mar Ionio, Mar Tirreno e Stretto di Messina.",
+      "Granito, terrazze e agrumi: l'Aspromonte produce bergamotto DOP, olio, castagne e formaggi di alpeggio.",
     racconto: [
-      "Il Parco Nazionale dell'Aspromonte è stato istituito con la legge 305/1989 e il suo Ente con DPR del 14 gennaio 1994; si estende su 64.544 ettari nella provincia di Reggio Calabria e interessa 37 comuni. Il massiccio appartiene all'Arco Calabro-Peloritano, un settore geologico distinto dall'Appennino circostante, e sale rapidamente dalle coste fino a Montalto, la cima più alta con i suoi 1.955 metri.",
-      "Il paesaggio alterna faggete, abetine, pinete, lecci e macchia mediterranea, con una biodiversità tra le più articolate d'Europa. Il Parco ospita specie come il lupo, l'aquila reale, il gufo reale e l'astore. Dal 21 aprile 2021 l'intero territorio del Parco è riconosciuto come Aspromonte UNESCO Global Geopark.",
-      "L'identità del massiccio nasce dall'incontro tra la montagna e il mare: i borghi grecanici e arbëreshë conservano lingua e riti, mentre l'artigianato e la cucina raccontano un'economia di pascolo, castagneto e olivicoltura. Nell'area di Reggio Calabria matura il bergamotto, agrume di cui l'Italia è di fatto l'unico produttore mondiale.",
+      "L'Aspromonte è un massiccio di granito e gneiss che scende ripido verso lo Stretto di Messina, con terrazze strappate al pendio e suoli sabbiosi nei fondovalle. L'escursione termica tra la montagna e il mare è forte: le notti fresche d'alta quota e l'aria umida della costa danno profumo agli agrumi e acidità agli oli.",
+      "Sulle fasce più basse crescono bergamotto, limoni e oliveti, spesso su muretti a secco; più in alto dominano castagneti, querceti e pascoli magri. Pastori e casari trasformano il latte di capra e pecora in formaggi di alpeggio, mentre le aziende familiari lavorano conserve, miele e torrone. Molte aziende vendono direttamente in azienda, con cassette preparate a mano e consegne settimanali nei paesi.",
+      "Il Bergamotto di Reggio Calabria DOP è l'eccellenza più nota: dalla buccia si estrae l'olio essenziale che alimenta profumeria e pasticceria. Il Torrone mielato di Bagnara Calabra è PAT, e accanto ai due marchi resistono la 'nduja di capra, i fichi secchi e le marmellate di agrumi che raccontano l'incontro tra montagna e mare.",
     ],
     riconoscimenti: [
       {
         sigla: "DOP",
         descrizione:
-          "Il Bergamotto di Reggio Calabria - Olio essenziale DOP ha zona di produzione provinciale.",
+          "Il Bergamotto di Reggio Calabria DOP si coltiva nella fascia costiera, dove il clima umido concentra l'olio essenziale nella buccia.",
       },
       {
         sigla: "PAT",
         descrizione:
-          "Il Torrone mielato di Bagnara Calabra è iscritto tra i Prodotti Agroalimentari Tradizionali della Calabria.",
+          "Il Torrone mielato di Bagnara Calabra è un dolce di miele e mandorle iscritto tra i PAT della Calabria.",
       },
     ],
     prodotti: [
@@ -189,26 +189,26 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Aree territoriali",
     ordine: 1,
     sommario:
-      "Il tratto tirrenico da Pizzo a Nicotera, con Tropea e il promontorio granitico di Capo Vaticano.",
+      "Terrazze sul Tirreno tra cipolla rossa IGP, pecorino DOP e 'nduja PAT: la dispensa della costa.",
     racconto: [
-      "La Costa degli Dei è il tratto di litorale tirrenico calabrese che va da Pizzo Calabro a Nicotera, per circa 55 chilometri, attraversando i comuni di Vibo Valentia, Briatico, Zambrone, Parghelia, Tropea, Ricadi, Joppolo e Nicotera. Il nome rimanda a una leggenda legata all'antica Hipponion, secondo cui gli dei avrebbero scelto questa costa per la sua bellezza.",
-      "Il paesaggio alterna spiagge di sabbia chiara, falesie a picco sul mare e calette raggiungibili solo via mare; a Capo Vaticano, nel comune di Ricadi, affiora il granito rosa lavorato dal vento e dal mare. A Tropea il Santuario di Santa Maria dell'Isola sorge su un promontorio quasi interamente circondato dall'acqua.",
-      "L'entroterra è agricolo e terrazzato: la cipolla rossa di Tropea è la coltura più riconoscibile del comprensorio, accanto a oliveti e agrumeti. La cucina costiera unisce pesce, conserve vegetali e i salumi piccanti dell'entroterra vibonese, come la 'nduja di Spilinga.",
+      "La Costa degli Dei è una fascia tirrenica di poco più di cinquanta chilometri, dove le colline terrazzate scendono al mare su sabbie chiare e granito rosa. Il clima è mite tutto l'anno, mitigato dalle brezze marine e dalle correnti calde, e le piogge autunnali ricaricano le falde che irrigano gli orti costieri.",
+      "Nei terrazzamenti si coltivano cipolla rossa, olivi, agrumi, fichi e vitigni a bacca bianca; l'entroterra alleva pecore e maiali che danno latte, formaggi e salumi piccanti. Le famiglie contadine tramandano la legatura dei bulbi, la spremitura a freddo e la lavorazione della 'nduja in modo ancora artigianale, con strumenti di legno.",
+      "La Cipolla Rossa di Tropea Calabria IGP è il prodotto guida, dolce e croccante, raccolta tra primavera ed estate; il Pecorino del Monte Poro DOP arriva dai pascoli collinari e la 'Nduja di Spilinga è PAT. Fileja, conserve di pomodoro e liquori di finocchietto completano la tavola di questa costa.",
     ],
     riconoscimenti: [
       {
         sigla: "IGP",
         descrizione:
-          "La Cipolla Rossa di Tropea Calabria è tutelata come Indicazione Geografica Protetta.",
+          "La Cipolla Rossa di Tropea Calabria IGP è coltivata nelle piane costiere e raccolta a mano tra primavera ed estate.",
       },
       {
         sigla: "DOP",
-        descrizione: "Il Pecorino del Monte Poro DOP nasce nell'entroterra collinare vibonese.",
+        descrizione: "Il Pecorino del Monte Poro DOP nasce dai pascoli collinari dell'entroterra vibonese.",
       },
       {
         sigla: "PAT",
         descrizione:
-          "La 'Nduja di Spilinga è una specialità tradizionale iscritta all'elenco regionale.",
+          "La 'Nduja di Spilinga è un salume piccante di carne e peperoncino, lavorato ancora a mano e iscritto tra i PAT.",
       },
     ],
     prodotti: [
@@ -231,21 +231,21 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Aree territoriali",
     ordine: 2,
     sommario:
-      "La pianura ionica di Kroton e del Marchesato, tra le foci del Neto e del Tacina.",
+      "Pianura ionica di cereali e oliveti, con Pecorino Crotonese DOP, olio DOP e finocchio IGP.",
     racconto: [
-      "La piana di Crotone si apre sul Mar Ionio, alla foce dell'Esaro, ed è delimitata dalle colline argillose del Marchesato e dalle pendici orientali della Sila. Il nome Marchesato deriva dal titolo dei Ruffo di Calabria, che fino al Quattrocento tennero come feudo la città e il suo territorio.",
-      "Kroton fu fondata alla fine dell'VIII secolo a.C. da coloni achei; nel V secolo raggiunse il massimo splendore e divenne uno dei centri più importanti della Magna Grecia. L'entroterra collinare, un tempo chiamato «granaio della Calabria» per la vocazione cerealicola, è oggi segnato dai calanchi, forme di erosione nelle argille plioceniche.",
-      "L'agricoltura della piana unisce cereali, ortaggi, uliveti e vigneti; la pastorizia dell'entroterra sostiene la produzione casearia, mentre sul promontorio di Capo Colonna restano le tracce del santuario dedicato a Hera Lacinia.",
+      "La piana di Crotone si stende tra la foce dell'Esaro e il mare Ionio, con terreni alluvionali profondi alternati alle argille del Marchesato, incise dai calanchi. L'acqua del Neto e del Tacina sostiene l'irrigazione, mentre l'estate lunga e secca concentra i sapori di ortaggi, olive e uve.",
+      "Cereali, ortaggi, uliveti e vigneti coprono la pianura, con frutteti e agrumeti nelle zone meglio esposte. Nell'entroterra collinare le greggi pascolano sulle stoppie e i caseifici lavorano il latte in pecorino, mentre i frantoi spremono olive raccolte a mano e a macchia.",
+      "Il Pecorino Crotonese DOP e l'Olio EVO Alto Crotonese DOP sono i due marchi del comprensorio, affiancati dal Finocchio di Isola Capo Rizzuto IGP e dall'Olio di Calabria IGP. La cucina locale unisce legumi, sardella e conserve di peperoni, in una filiera che va dal campo al frantoio, senza passaggi intermedi.",
     ],
     riconoscimenti: [
       {
         sigla: "DOP",
         descrizione:
-          "Pecorino Crotonese e Olio EVO Alto Crotonese sono denominazioni del comprensorio crotonese.",
+          "Pecorino Crotonese DOP e Olio EVO Alto Crotonese DOP nascono da greggi e oliveti del comprensorio.",
       },
       {
         sigla: "IGP",
-        descrizione: "Il Finocchio di Isola Capo Rizzuto è tutelato come IGP.",
+        descrizione: "Il Finocchio di Isola Capo Rizzuto IGP cresce nelle terre rosse della costa crotonese.",
       },
     ],
     prodotti: [
@@ -268,17 +268,17 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Aree territoriali",
     ordine: 3,
     sommario:
-      "La pianura alluvionale del Crati e del Coscile, dove sorsero Sibari, Thurii e Copia.",
+      "Alluvioni del Crati e del Coscile: riso, agrumi, clementine IGP e ortaggi tra canali e sole.",
     racconto: [
-      "La Piana di Sibari è la vasta pianura alluvionale della costa ionica cosentina, solcata dai fiumi Crati e Coscile (l'antico Sybaris) e circondata dal Pollino e dalle ultime propaggini della Sila Greca. Qui, nel 720 a.C., i coloni achei fondarono Sibari, una delle città più potenti della Magna Grecia.",
-      "Sibari fu distrutta nel 510 a.C. dai crotonesi; nel 444-443 a.C. sullo stesso sito nacque la colonia panellenica di Thurii e nel 193 a.C. la colonia latina di Copia. L'area archeologica di Sybaris-Thurii-Copiae conserva questa stratificazione di oltre dieci secoli ed è oggi Parco Archeologico della Sibaritide, con il Museo Archeologico Nazionale.",
-      "La bonifica novecentesca ha trasformato la pianura paludosa in terreno agricolo: riso, agrumi, ortaggi e cereali sono le colture prevalenti, in un paesaggio di campi regolari delimitati da canali.",
+      "La Piana di Sibari è una distesa alluvionale costruita dai fiumi Crati e Coscile, con terre profonde, ricche di limo e facili da irrigare. Il clima ionico, caldo e luminoso, e la grande disponibilità d'acqua rendono questa pianura una delle aree agricole più produttive della Calabria.",
+      "Nelle maglie regolari dei campi si alternano riso, agrumi, ortaggi, cereali e piccoli frutteti; le aziende lavorano il prodotto in loco, con essiccatoi e frantoi. La risicoltura, introdotta nella seconda metà del Novecento, è diventata una delle produzioni più riconoscibili.",
+      "Le Clementine di Calabria IGP e il Limone di Rocca Imperiale IGP sono i marchi principali, insieme al riso delle varietà Carnaroli e Arborio coltivato tra i canali. Le conserve vegetali, i legumi e l'olio extravergine completano un paniere che unisce acqua, sole e lavoro contadino.",
     ],
     riconoscimenti: [
       {
         sigla: "IGP",
         descrizione:
-          "Le Clementine di Calabria e il Limone di Rocca Imperiale sono tutelati come IGP.",
+          "Le Clementine di Calabria IGP maturano negli agrumeti della piana, tra canali e mare.",
       },
     ],
     prodotti: [
@@ -303,22 +303,22 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 1,
     sommario:
-      "La porta calabrese del Pollino, tra la Civita, il Castello Aragonese e la piana del Coscile.",
+      "La conca del Coscile e la sua cipolla bianca De.Co., tra orti, oliveti e conserve contadine.",
     racconto: [
-      "Castrovillari sorge a 362 metri di altitudine, su uno sperone roccioso che domina la piana del Coscile e guarda il massiccio del Pollino. Il nome deriva probabilmente dal latino medievale castrum villarum, «fortezza delle ville»; le prime tracce di insediamento risalgono al Paleolitico inferiore.",
-      "La città fu dominata da Normanni, Svevi, Angioini e Aragonesi e fino al 1806 appartenne al Conte di Cariati. Il centro storico, la Civita, conserva il Castello Aragonese, la Chiesa di Santa Maria del Castello con le grotte eremitiche, la Chiesa di San Giuliano (1264) e il Protoconvento Francescano (1220), oggi sede del Museo Archeologico.",
-      "L'agricoltura della conca è legata alla cipolla bianca, coltura identificativa del territorio, e alla tradizione ortofrutticola della piana. Il Carnevale di Castrovillari è l'evento pubblico più noto della città.",
+      "Castrovillari sorge su uno sperone di roccia che domina la conca del Coscile, dove i terreni alluvionali si mescolano a ciottoli. L'aria che scende dal Pollino porta escursioni termiche marcate, con notti fresche anche in estate: un clima che dà dolcezza alle cipolle e profumo ai vini.",
+      "Nella piana si coltivano cipolla bianca, ortaggi, cereali e foraggio, mentre sulle colline crescono oliveti e vigneti allevati a spalliera. Le aziende lavorano il prodotto in conserve, sottaceti e confetture, e i norcini insaccano la carne dei maiali allevati in zona.",
+      "La Cipolla Bianca di Castrovillari De.Co. è il simbolo della città, dolce e digeribile, celebrata anche dalla Ciotaredda PAT, una torta rustica di pasta e cipolla. La dolcezza e i filetti di cipolla, insieme all'olio del Pollino, raccontano una filiera orticola che resiste alla distribuzione.",
     ],
     riconoscimenti: [
       {
         sigla: "PAT",
         descrizione:
-          "La Ciotaredda di Castrovillari è iscritta all'elenco dei Prodotti Agroalimentari Tradizionali.",
+          "La Ciotaredda è una torta rustica di pasta e cipolla, iscritta tra i PAT della Calabria.",
       },
       {
         sigla: "DE.CO.",
         descrizione:
-          "La Cipolla Bianca di Castrovillari è tutelata da una Denominazione Comunale di Origine.",
+          "La Cipolla Bianca di Castrovillari De.Co. è dolce e digeribile, tutelata da una Denominazione Comunale di Origine.",
       },
     ],
     prodotti: [
@@ -341,17 +341,17 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 2,
     sommario:
-      "Il borgo a gradoni sotto il Pollino, citato come Muranum sulla lapide di Polla.",
+      "Borgo a gradoni del Pollino: orti, oliveti, caprini e pitta 'mpigliata tra i muretti a secco.",
     racconto: [
-      "Morano Calabro sorge a 694 metri di altitudine su un colle conico ai piedi del massiccio del Pollino, con le case disposte a gradoni che compongono uno dei profili più riconoscibili della Calabria. Il toponimo Muranum compare per la prima volta su una pietra miliare del II secolo a.C.; l'aggettivo «Calabro» fu aggiunto nel 1863 per distinguerlo da Morano sul Po.",
-      "Il borgo fu feudo dei Morano, dei Fasanella e di Antonello Fuscaldo, passò agli Aragonesi ai Sanseverino di Bisignano e nel 1614 agli Spinelli di Scalea, che lo tennero fino all'eversione della feudalità nel 1806. Conserva il castello di età normanna, la Collegiata dei Santi Pietro e Paolo, la chiesa di San Bernardino e i ruderi del Convento di Colloreto.",
-      "L'economia tradizionale è agro-pastorale: orti, oliveti e allevamento sostengono le produzioni casearie e le conserve della tradizione. Il borgo fa parte de I Borghi più belli d'Italia.",
+      "Morano Calabro si arrampica a gradoni su un colle conico ai piedi del Pollino, tra terrazze sostenute da muretti a secco e suoli ricchi di scheletro. L'altitudine e l'esposizione a sud garantiscono sole durante il giorno e notti fresche, condizioni ideali per ortaggi, olive e frutta.",
+      "Gli orti familiari producono fagioli, pomodori, peperoni e cavoli; più in alto si incontrano oliveti, castagneti e pascoli magri. Le capre e le pecore danno il latte per i formaggi di malga, mentre i maiali allevati allo stato brado alimentano la norcineria locale. Le castagne secche e le noci si conservano per l'inverno.",
+      "La Felciata di Morano e la Pitta 'mpigliata sono PAT: la prima è una frittata di uova e felci raccolte in primavera, la seconda un dolce di pasta sfoglia con miele, noci e uvetta. Caprino di Morano e soppressata del Pollino completano una dispensa di montagna fatta di gesti ripetuti ogni anno.",
     ],
     riconoscimenti: [
       {
         sigla: "PAT",
         descrizione:
-          "La Felciata di Morano e la Pitta 'mpigliata sono specialità iscritte all'elenco regionale.",
+          "La Felciata di Morano e la Pitta 'mpigliata sono PAT, preparate con felci di primavera, miele e noci.",
       },
     ],
     prodotti: [
@@ -374,17 +374,17 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 3,
     sommario:
-      "Il borgo d'alta quota del Pollino, con Santa Maria del Colle e il faro votivo di montagna.",
+      "Altopiano del Pollino tra lenticchie, fagioli e pecorino PAT, con il bocconotto come dolce simbolo.",
     racconto: [
-      "Mormanno sorge a 840 metri di altitudine, ai confini con la Basilicata, alle pendici del Monte Cerviero e sulla valle del Mercure. Il nome originario Miromagnum rimanda all'idea di «grande vista»: dal borgo lo sguardo abbraccia la catena del Pollino e il paesaggio montano circostante.",
-      "Il centro storico si articola sui colli Costa, San Michele, Torretta e San Rocco, con vicoli in pietra e portali scolpiti. Il cuore religioso è la Cattedrale di Santa Maria del Colle, eretta nel 1183 e ampliata fino all'impianto settecentesco a tre navate; poco fuori dall'abitato si trova il Faro Votivo dedicato ai caduti della Prima guerra mondiale.",
-      "L'economia storica è legata alla pastorizia e ai legumi: lenticchie e «poverelli bianchi» sono le produzioni più citate, accanto ai bocconotti, dolce simbolo della gastronomia locale. Il territorio comunale è interamente compreso nel Parco Nazionale del Pollino.",
+      "Mormanno si trova a quasi novecento metri, su un pianoro che guarda la valle del Mercure e le pendici del Monte Cerviero. I suoli sono sciolti e ben drenati, il clima è fresco e ventilato, con forti escursioni che favoriscono la maturazione lenta dei legumi e delle patate.",
+      "Lenticchie, fagioli e ceci sono le colture storiche, seminate a mano in piccoli appezzamenti e raccolte quando le piante sono secche. Attorno ai campi pascolano le greggi, e i casari producono pecorino e ricotta; gli apicoltori collocano le arnie sui prati di sulla in fiore. In autunno si raccolgono anche le castagne, che si essiccano nei metati.",
+      "Il Bocconotto di Mormanno e il Pecorino del Pollino sono PAT, dolce di pasta frolla con ripieno di cioccolato e confettura il primo, formaggio stagionato il secondo. Le lenticchie e i «poverelli bianchi» restano il cuore della tavola locale, con il miele di sulla a chiudere il pasto.",
     ],
     riconoscimenti: [
       {
         sigla: "PAT",
         descrizione:
-          "Il Bocconotto di Mormanno e il Pecorino del Pollino sono iscritti all'elenco regionale.",
+          "Il Bocconotto di Mormanno e il Pecorino del Pollino sono PAT: frolla al cioccolato e formaggio stagionato.",
       },
     ],
     prodotti: [
@@ -407,22 +407,22 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 4,
     sommario:
-      "Il comune lucano ai piedi del Pollino, sede dell'Ente Parco e dei fagioli bianchi DOP.",
+      "Orti del Mercure con Fagioli Bianchi e Melanzana Rossa DOP, peperone di Senise e conserve.",
     racconto: [
-      "Rotonda sorge a 580 metri di altitudine in provincia di Potenza, ai confini con la Calabria, e rientra nel Parco Nazionale del Pollino. Il Santuario di Santa Maria della Consolazione, iniziato nel 1558 e terminato nel 1574, sorge a circa un chilometro dal paese; le ali laterali ospitano la sede amministrativa dell'Ente Parco.",
-      "Il territorio comunale è compreso nella Valle del Mercure, il corridoio che collega il Pollino alla Basilicata. L'agricoltura è storicamente legata ai legumi e agli ortaggi, in un paesaggio di campi e pascoli ai piedi dei rilievi.",
-      "Due produzioni orticole del comune hanno ottenuto la Denominazione di Origine Protetta europea: i Fagioli Bianchi di Rotonda DOP, dagli ecotipi Fagiolo Bianco e Tondino (Poverello Bianco), e la Melanzana Rossa di Rotonda DOP.",
+      "Rotonda sorge a circa seicento metri, nella valle del Mercure, su terreni alluvionali che trattengono l'umidità e sulle prime pendici argillose del Pollino. L'acqua del fiume e le escursioni termiche creano l'ambiente giusto per gli ortaggi delicati.",
+      "Nelle campagne si coltivano fagioli, melanzane, peperoni e pomodori, spesso in rotazione con cereali e foraggio; le famiglie conservano i semi delle varietà locali e lavorano il raccolto in conserve. Accanto agli orti resistono piccoli frutteti e pascoli per le greggi.",
+      "I Fagioli Bianchi di Rotonda DOP, nelle varietà Fagiolo Bianco e Tondino, e la Melanzana Rossa di Rotonda DOP sono le due eccellenze riconosciute. Il Peperone di Senise IGP e il Crusco di Senise arrivano dalla vicina area lucana e completano una tradizione orticola di confine.",
     ],
     riconoscimenti: [
       {
         sigla: "DOP",
         descrizione:
-          "Fagioli Bianchi di Rotonda DOP — Reg. UE n. 240 dell'11.03.2011. Zona di produzione: Rotonda, Viggianello, Castelluccio Superiore e Castelluccio Inferiore.",
+          "Fagioli Bianchi di Rotonda DOP, dagli ecotipi Fagiolo Bianco e Tondino, coltivati nella valle del Mercure.",
       },
       {
         sigla: "DOP",
         descrizione:
-          "Melanzana Rossa di Rotonda DOP — Reg. UE n. 624 del 15.07.2010, provincia di Potenza.",
+          "Melanzana Rossa di Rotonda DOP, coltivata negli orti della valle tra Rotonda e Viggianello.",
       },
       {
         sigla: "IGP",
@@ -450,11 +450,11 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 5,
     sommario:
-      "Il borgo del Pollino cosentino noto per il Moscato al governo, Presidio Slow Food, e per le gole del Garga.",
+      "Moscato al governo Presidio Slow Food, fichi e olio: la dispensa del borgo ai piedi del Pollino.",
     racconto: [
-      "Saracena sorge sulle pendici del Pollino, in provincia di Cosenza, nella valle che scende verso la Piana di Sibari. Il paese conserva un impianto antico, raccolto attorno al centro storico e alle chiese che ne scandiscono la vita religiosa e sociale.",
-      "Il territorio è noto per il Moscato al governo di Saracena, un vino ottenuto da uve fatte appassire e poi rifermentate con il mosto fresco, una tecnica che i contadini hanno tramandato per generazioni. La produzione è riconosciuta come Presidio Slow Food, a tutela di un sapere agricolo raro.",
-      "Poco fuori dal paese si aprono le Gole del Garga, un canyon calcareo scavato dal torrente nel corso dei secoli, meta di escursioni che attraversano un paesaggio di pareti rocciose e vegetazione mediterranea.",
+      "Saracena si distende sulle pendici del Pollino, dove la valle scende verso la Piana di Sibari tra rilievi calcarei e terre rosse. L'esposizione a mezzogiorno e le notti fresche d'autunno danno l'escursione termica che matura le uve e essicca i fichi.",
+      "Nei terrazzamenti si coltivano olivi, fichi, vitigni e cereali, con orti di legumi e pomodori accanto alle case. La vendemmia tardiva e l'appassimento delle uve sono gesti tramandati di generazione in generazione, ancora fatti a mano in piccole partite.",
+      "Il Moscato al governo di Saracena nasce da uve fatte appassire e poi rifermentate con mosto fresco: un vino dolce e aromatico, Presidio Slow Food, che racconta la pazienza dei contadini del Pollino. Fichi secchi, olio e conserve chiudono la dispensa del borgo.",
     ],
     riconoscimenti: [],
     prodotti: [{ slug: "moscato-al-governo-di-saracena", riconoscimento: null }],
@@ -472,11 +472,11 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 6,
     sommario:
-      "Il borgo arbëreshë nel cuore del Parco del Pollino, porta d'accesso alle Gole del Raganello.",
+      "Borgo arbëreshë del Pollino: cereali, legumi, formaggi di capra e salumi dell'agricoltura di montagna.",
     racconto: [
-      "Civita sorge nel cuore del Parco Nazionale del Pollino, in provincia di Cosenza, ed è uno dei centri della minoranza arbëreshë giunta in Calabria tra il XV e il XVI secolo. La lingua, il rito bizantino e le tradizioni di questa comunità sono ancora parte viva dell'identità del paese.",
-      "Il borgo è stato inserito tra i Borghi più belli d'Italia per il suo impianto medievale e per il rapporto stretto con il paesaggio montano. L'economia è stata a lungo legata alla pastorizia e all'agricoltura di montagna, con la coltivazione di cereali e legumi nei terreni più accessibili.",
-      "Da Civita si raggiungono le Gole del Raganello, un canyon scavato dal torrente tra pareti calcaree che superano in alcuni tratti i duecento metri, meta di escursioni guidate e di interesse naturalistico per tutto l'anno.",
+      "Civita è un borgo arbëreshë aggrappato a una rupe nel cuore del Pollino, con terreni magri e ripidi, spesso raggiungibili solo a piedi. L'altitudine e l'ombra delle pareti calcaree rendono il clima fresco, con inverni nevosi e estati brevi che scandiscono semine e raccolte.",
+      "Nei piccoli appezzamenti si coltivano cereali, legumi, patate e ortaggi da serbo; gli ulivi e i castagni segnano i confini delle proprietà. Le famiglie allevano capre e pecore per il latte e lavorano il maiale in salumi da conservare tutto l'anno, secondo riti che accompagnano le feste.",
+      "La cucina arbëreshë unisce pane cotto nel forno a legna, formaggi di capra, salumi e dolci di miele e noci; il vino locale accompagna i piatti delle feste. Le Gole del Raganello restano il confine naturale di un'agricoltura di montagna che resiste con fatica.",
     ],
     riconoscimenti: [],
     prodotti: [],
@@ -494,16 +494,16 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 7,
     sommario:
-      "Il comune dell'Alto Ionio cosentino, dove si coltiva il Limone di Rocca Imperiale IGP sotto il Castello Svevo.",
+      "Agrumeti sul mare Ionio: il Limone di Rocca Imperiale IGP tra oliveti, orti e conserve di famiglia.",
     racconto: [
-      "Rocca Imperiale sorge su un promontorio affacciato sul Mar Ionio, nell'Alto Ionio cosentino. Il centro storico domina la costa dal Castello Svevo, fortificazione di epoca normanno-sveva che ne ha segnato la storia difensiva.",
-      "Il paesaggio agricolo è caratterizzato dagli agrumeti che scendono verso il mare. Il Limone di Rocca Imperiale è coltivato in questa fascia costiera, dove il clima mite e i terreni sciolti ne favoriscono la qualità.",
-      "Il limone ha ottenuto il riconoscimento di Indicazione Geografica Protetta, che tutela la zona di produzione e il metodo tradizionale di coltivazione lungo la costa ionica.",
+      "Rocca Imperiale si allunga su un promontorio sul Mar Ionio, con terreni sciolti che scendono verso la costa. Il clima mite, le brezze marine e l'esposizione a sud creano le condizioni ideali per gli agrumi.",
+      "Gli agrumeti si alternano a oliveti e piccoli orti, spesso su terrazze sostenute da muretti a secco; l'acqua è poca e va governata con cura. I contadini raccolgono a mano e consegnano i frutti freschi ai mercati.",
+      "Il Limone di Rocca Imperiale IGP è il simbolo del paese, coltivato lungo la costa ionica con un disciplinare che tutela il metodo tradizionale. Oli, conserve e liquori di limone chiudono la filiera.",
     ],
     riconoscimenti: [
       {
         sigla: "IGP",
-        descrizione: "Limone di Rocca Imperiale IGP — zona di produzione dell'Alto Ionio cosentino.",
+        descrizione: "Limone di Rocca Imperiale IGP: agrumeto costiero dell'Alto Ionio cosentino, raccolto a mano.",
       },
     ],
     prodotti: [{ slug: "igp-limone-rocca-imperiale", riconoscimento: "IGP" }],
@@ -521,13 +521,23 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 8,
     sommario:
-      "La città della Piana di Sibari, tra agrumeti, Liquirizia di Calabria DOP e il Castello Ducale con il Codex Purpureus.",
+      "Piana di Sibari tra agrumeti, risaie e Liquirizia di Calabria DOP, con le clementine IGP e l'olio.",
     racconto: [
-      "Corigliano-Rossano è il comune nato dalla fusione di Corigliano Calabro e Rossano, nella Piana di Sibari, sul versante ionico della Calabria settentrionale. La città unisce un centro storico medievale a una vasta pianura agricola.",
-      "Il territorio è da sempre legato alla coltivazione della liquirizia, la cui radice ha dato origine alla Liquirizia di Calabria DOP, e agli agrumeti che si estendono nella piana.",
-      "Il Castello Ducale di Corigliano domina il centro storico, mentre Rossano custodisce il Codex Purpureus, un codice miniato greco del VI secolo tra i più importanti manoscritti bizantini conservati in Italia.",
+      "Corigliano-Rossano occupa il cuore della Piana di Sibari, dove i terreni alluvionali del Crati e del Coscile arrivano al mare. L'acqua abbondante e il clima caldo rendono fertili anche le parcelle più piccole.",
+      "Nelle campagne si alternano agrumeti, oliveti, risaie e orti, con aziende familiari che trasformano in loco. La liquirizia cresce lungo i fossi e viene raccolta ed essiccata per ricavarne estratti e confetti.",
+      "La Liquirizia di Calabria DOP è il marchio più antico del comprensorio, affiancato dalle Clementine di Calabria IGP e dall'olio della piana. Agrumi, riso e radici compongono un paniere tra industria e agricoltura.",
     ],
-    riconoscimenti: [],
+    riconoscimenti: [
+      {
+        sigla: "DOP",
+        descrizione:
+          "La Liquirizia di Calabria DOP nasce dalla radice coltivata lungo i fossi della piana, essiccata e lavorata in estratti.",
+      },
+      {
+        sigla: "IGP",
+        descrizione: "Le Clementine di Calabria IGP maturano negli agrumeti della Piana di Sibari.",
+      },
+    ],
     prodotti: [{ slug: "liquirizia-calabria-dop-100g", riconoscimento: "DOP" }],
     immagine: {
       src: "/territorio/piana-di-sibari.jpg",
@@ -543,13 +553,19 @@ export const TERRITORI: Territorio[] = [
     gruppo: "Comuni",
     ordine: 9,
     sommario:
-      "La perla della Costa degli Dei, celebre per la Cipolla Rossa IGP e per il Santuario di Santa Maria dell'Isola.",
+      "La rupe della Cipolla Rossa IGP: orti, oliveti e fichi tra il mare e la piana costiera coltivata.",
     racconto: [
-      "Tropea si affaccia dalla rupe sulla Costa degli Dei, nel Vibonese, con il centro storico arroccato sopra il mare. Il suo impianto medievale conserva vicoli, palazzi e scorci che si aprono sulla spiaggia sottostante.",
-      "La Cipolla Rossa di Tropea IGP è coltivata nella piana costiera e raccolta nella primavera-estate. Il sapore dolce e la consistenza croccante la rendono una delle produzioni più riconoscibili della Calabria.",
-      "Il Santuario di Santa Maria dell'Isola sorge su uno sperone roccioso sul mare, raggiungibile dal centro storico, ed è uno dei simboli religiosi e paesaggistici della città.",
+      "Tropea si affaccia dalla rupe sulla Costa degli Dei, tra terreni sabbiosi e terrazzamenti sul mare. Il clima mite e le brezze costanti accompagnano le colture, e le piogge ricaricano le falde.",
+      "Nella piana costiera crescono cipolla rossa, olivi, agrumi e fichi, con orti di pomodori e peperoni; la raccolta è quasi manuale. Le famiglie lavorano conserve e liquori, e la pesca completa la tavola.",
+      "La Cipolla Rossa di Tropea IGP è il simbolo della città, dolce e croccante, tutelata da un disciplinare che regola la zona. Olio, fichi secchi e conserve raccontano una filiera breve tra mare e terra.",
     ],
-    riconoscimenti: [],
+    riconoscimenti: [
+      {
+        sigla: "IGP",
+        descrizione:
+          "La Cipolla Rossa di Tropea Calabria IGP è coltivata nelle piane costiere e raccolta a mano tra primavera ed estate.",
+      },
+    ],
     prodotti: [{ slug: "cipolla-di-tropea", riconoscimento: "IGP" }],
     immagine: {
       src: "/territorio/costa-degli-dei.jpg",

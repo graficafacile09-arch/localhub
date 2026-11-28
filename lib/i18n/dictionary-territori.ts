@@ -46,178 +46,260 @@ export const DIZIONARIO_TERRITORI: Record<string, string> = {
   "Veduta di Rotonda ai piedi del Pollino": "View of Rotonda at the foot of the Pollino",
 
   // ── Pollino ───────────────────────────────────────────────────────────
-  "Il Parco Nazionale del Pollino si estende su 192.565 ettari e comprende 56 comuni, 24 in Basilicata e 32 in Calabria, nelle province di Cosenza, Matera e Potenza.":
-    "The Pollino National Park covers 192,565 hectares and includes 56 municipalities, 24 in Basilicata and 32 in Calabria, in the provinces of Cosenza, Matera and Potenza.",
-  "È attraversato dai massicci del Pollino, dell'Orsomarso e dal Monte Alpi e va dal Mar Tirreno allo Ionio: da Cozzo del Pellegrino a Serra Dolcedorme, dai Piani di Campolongo, Novacco e Lanzo ai Piani del Pollino, dalle gole del Lao e del Raganello ai fiumi Argentino e Abatemarco.":
-    "It is crossed by the Pollino and Orsomarso massifs and by Monte Alpi, and runs from the Tyrrhenian Sea to the Ionian: from Cozzo del Pellegrino to Serra Dolcedorme, from the Piani di Campolongo, Novacco and Lanzo to the Piani del Pollino, from the Lao and Raganello gorges to the Argentino and Abatemarco rivers.",
-  "L'Ente Parco è stato istituito con DPR del 15 novembre 1993 e ha sede a Rotonda, nel Complesso Monumentale di Santa Maria della Consolazione; la seconda sede istituzionale è a Castrovillari, a Palazzo Gallo.":
-    "The Park Authority was established by Presidential Decree of 15 November 1993 and is based in Rotonda, in the Monumental Complex of Santa Maria della Consolazione; its second institutional seat is in Castrovillari, at Palazzo Gallo.",
-  "Il simbolo del Parco è il pino loricato, specie relicta che cresce sulle rupi d'alta quota.":
-    "The symbol of the Park is the loricate pine, a relict species that grows on high-altitude cliffs.",
-  "Dal 2015 il territorio è Geoparco Mondiale UNESCO.":
-    "Since 2015 the area has been a UNESCO Global Geopark.",
-  "Sul versante calabrese il paesaggio unisce faggete, castagneti, querceti e pascoli; l'economia tradizionale è legata a pastorizia, castanicoltura, olivicoltura e raccolta di erbe officinali.":
-    "On the Calabrian side the landscape combines beech woods, chestnut groves, oak woods and pastures; the traditional economy is linked to sheep farming, chestnut growing, olive growing and the gathering of medicinal herbs.",
-  "Le gole del Raganello e i piani di Campotenese sono tra i riferimenti più noti per la visita.":
-    "The Raganello gorges and the Campotenese plains are among the best-known places to visit.",
-  "Pecorino del Pollino e Cacioricotta del Pollino sono specialità tradizionali del comprensorio iscritte all'elenco regionale.":
-    "Pecorino del Pollino and Cacioricotta del Pollino are traditional specialities of the area, listed in the regional register.",
+  "Il Pollino è un massiccio calcareo che sale dai fondovalle fin quasi a duemila metri: sulle rupi il suolo è sottile, nei piani di Campotenese e del Mercure diventa terra profonda e fertile.":
+    "The Pollino is a limestone massif rising from the valley floors to almost two thousand metres: on the cliffs the soil is thin, while in the Campotenese and Mercure plains it becomes deep, fertile earth.",
+  "L'altitudine governa il clima, con estati fresche, inverni lunghi, forti escursioni tra giorno e notte e piogge che alimentano sorgenti, fiumi e torrenti che irrigano i pascoli.":
+    "Altitude governs the climate, with cool summers, long winters, strong day-night swings and rains that feed springs, rivers and streams that irrigate the pastures.",
+  "Nei piani si coltivano lenticchie, fagioli e cereali; alle quote medie resistono castagneti secolari, oliveti terrazzati e orti domestici.":
+    "On the plains lentils, beans and cereals are grown; at mid-altitude centuries-old chestnut groves, terraced olive groves and kitchen gardens survive.",
+  "La pastorizia transumante muove ancora le greggi tra i pascoli d'alta quota, dove i casari lavorano il latte in pecorino e cacioricotta, mentre dal bosco arrivano miele di castagno, funghi e erbe officinali raccolte a mano dai contadini del comprensorio.":
+    "Transhumant shepherding still moves the flocks across the high pastures, where cheesemakers turn the milk into pecorino and cacioricotta, while the woods yield chestnut honey, mushrooms and medicinal herbs gathered by hand by local farmers.",
+  "Il Pecorino del Pollino e il Cacioricotta del Pollino sono PAT, formaggi di latte crudo stagionati su tavole di legno e in grotte naturali.":
+    "Pecorino del Pollino and Cacioricotta del Pollino are PAT products, raw-milk cheeses matured on wooden boards and in natural caves.",
+  "Accanto a loro la soppressata, la pitta 'mpigliata e i legumi di Mormanno compongono una dispensa di montagna che tiene insieme allevatori, norcini e contadini dello stesso comprensorio, con il pane del forno a legna.":
+    "Alongside them, soppressata, pitta 'mpigliata and the pulses of Mormanno make up a mountain larder that brings together shepherds, pork butchers and farmers of the same area, with bread from the wood oven.",
+  "Pecorino e Cacioricotta del Pollino sono PAT, formaggi di latte crudo stagionati su tavole di legno e in grotte.":
+    "Pecorino and Cacioricotta del Pollino are PAT products, raw-milk cheeses matured on wooden boards and in caves.",
 
   // ── Sila ──────────────────────────────────────────────────────────────
-  "Il Parco Nazionale della Sila è stato istituito con la legge 344/1997 e l'Ente con DPR del 14 novembre 2002, raccogliendo l'eredità del Parco Nazionale della Calabria del 1968.":
-    "The Sila National Park was established by law 344/1997 and its Authority by Presidential Decree of 14 November 2002, taking over the legacy of the 1968 Calabria National Park.",
-  "Si estende su 73.695 ettari in 19 comuni delle province di Cosenza, Catanzaro e Crotone, sul più grande altopiano d'Europa, articolato in Sila Grande, Sila Greca e Sila Piccola.":
-    "It covers 73,695 hectares in 19 municipalities of the provinces of Cosenza, Catanzaro and Crotone, on the largest plateau in Europe, divided into Sila Grande, Sila Greca and Sila Piccola.",
-  "I boschi coprono l'81% della superficie del Parco: il pino laricio interessa il 43% delle aree boscate e il faggio il 35%.":
-    "Woods cover 81% of the Park: Laricio pine accounts for 43% of the wooded areas and beech for 35%.",
-  "Le cime principali sono il Monte Botte Donato (1.928 m) in Sila Grande e il Monte Gariglione (1.764 m) in Sila Piccola.":
-    "The main peaks are Monte Botte Donato (1,928 m) in Sila Grande and Monte Gariglione (1,764 m) in Sila Piccola.",
-  "La Riserva della Biosfera Sila è riconosciuta dal programma UNESCO Man and Biosphere.":
-    "The Sila Biosphere Reserve is recognised by the UNESCO Man and Biosphere programme.",
-  "L'altopiano è segnato da laghi, antichi mulini, abbazie e santuari; la pastorizia e la lavorazione del latte hanno costruito nei secoli un paesaggio di pascoli e caseifici.":
-    "The plateau is marked by lakes, old mills, abbeys and sanctuaries; sheep farming and dairy work have shaped a landscape of pastures and dairies over the centuries.",
-  "La patata della Sila è la produzione più identificativa, accanto ai formaggi e ai salumi della tradizione silana.":
-    "The Sila potato is the most distinctive production, alongside the cheeses and cured meats of the Sila tradition.",
-  "Il Caciocavallo Silano DOP è prodotto in un comprensorio che comprende la Sila e altri territori calabresi.":
-    "Caciocavallo Silano PDO is produced in an area that includes the Sila and other parts of Calabria.",
-  "La Patata della Sila è tutelata come Indicazione Geografica Protetta.":
-    "The Sila potato is protected as a Protected Geographical Indication.",
+  "La Sila è un altopiano granitico che si apre tra i mille e i duemila metri, con suoli acidi, ricchi di humus sotto i boschi e poveri sulle creste.":
+    "The Sila is a granite plateau opening between one and two thousand metres, with acid soils, rich in humus under the woods and poor on the ridges.",
+  "Il clima è fresco e piovoso, con inverni rigidi e gelate tardive che rallentano la vegetazione e concentrano gli zuccheri nei tuberi e nei frutti.":
+    "The climate is cool and rainy, with harsh winters and late frosts that slow vegetation and concentrate sugars in tubers and fruit.",
+  "Sui pianori si alternano pascoli, patate, cereali e piccoli frutteti; il pino laricio e il faggio coprono gran parte del territorio e danno legname, funghi, castagne e piccoli frutti.":
+    "On the plateaus pastures, potatoes, cereals and small orchards alternate; Laricio pine and beech cover much of the area and yield timber, mushrooms, chestnuts and soft fruit.",
+  "Gli allevatori lavorano il latte in caciocavallo e provole, mentre i norcini insaccano la carne dei maiali allevati allo stato semibrado.":
+    "Farmers turn the milk into caciocavallo and provole, while pork butchers cure the meat of pigs raised semi-wild.",
+  "La Patata della Sila IGP è il simbolo dell'altopiano, coltivata in rotazione con i cereali e raccolta a fine estate; il Caciocavallo Silano DOP nasce negli stessi caseifici, con latte di vacca lavorato a mano.":
+    "Patata della Sila PGI is the symbol of the plateau, grown in rotation with cereals and harvested in late summer; Caciocavallo Silano PDO comes from the same dairies, with cow's milk worked by hand.",
+  "Funghi porcini, miele millefiori e biscotti di farina locale completano una filiera corta che vive di stagioni brevi e di lavoro familiare.":
+    "Porcini mushrooms, millefiori honey and biscuits made with local flour complete a short supply chain that lives on brief seasons and family labour.",
+  "Il Caciocavallo Silano DOP nasce nei caseifici dell'altopiano, con latte di vacca lavorato a mano.":
+    "Caciocavallo Silano PDO is made in the dairies of the plateau, with cow's milk worked by hand.",
+  "La Patata della Sila IGP è coltivata sui pianori dell'altopiano, in rotazione con i cereali.":
+    "Patata della Sila PGI is grown on the plateaus of the uplands, in rotation with cereals.",
 
   // ── Aspromonte ────────────────────────────────────────────────────────
-  "Il Parco Nazionale dell'Aspromonte è stato istituito con la legge 305/1989 e il suo Ente con DPR del 14 gennaio 1994; si estende su 64.544 ettari nella provincia di Reggio Calabria e interessa 37 comuni.":
-    "The Aspromonte National Park was established by law 305/1989 and its Authority by Presidential Decree of 14 January 1994; it covers 64,544 hectares in the province of Reggio Calabria and involves 37 municipalities.",
-  "Il massiccio appartiene all'Arco Calabro-Peloritano, un settore geologico distinto dall'Appennino circostante, e sale rapidamente dalle coste fino a Montalto, la cima più alta con i suoi 1.955 metri.":
-    "The massif belongs to the Calabrian-Peloritan Arc, a geological sector distinct from the surrounding Apennines, and rises steeply from the coast up to Montalto, the highest peak at 1,955 metres.",
-  "Il paesaggio alterna faggete, abetine, pinete, lecci e macchia mediterranea, con una biodiversità tra le più articolate d'Europa.":
-    "The landscape alternates beech woods, fir woods, pine woods, holm oaks and Mediterranean scrub, with a biodiversity among the richest in Europe.",
-  "Il Parco ospita specie come il lupo, l'aquila reale, il gufo reale e l'astore.":
-    "The Park is home to species such as the wolf, the golden eagle, the eagle owl and the goshawk.",
-  "Dal 21 aprile 2021 l'intero territorio del Parco è riconosciuto come Aspromonte UNESCO Global Geopark.":
-    "Since 21 April 2021 the entire Park area has been recognised as the Aspromonte UNESCO Global Geopark.",
-  "L'identità del massiccio nasce dall'incontro tra la montagna e il mare: i borghi grecanici e arbëreshë conservano lingua e riti, mentre l'artigianato e la cucina raccontano un'economia di pascolo, castagneto e olivicoltura.":
-    "The identity of the massif comes from the meeting of mountain and sea: the Greek and Arbëreshë villages keep their language and rites alive, while crafts and cooking tell of an economy of pasture, chestnut groves and olive growing.",
-  "Nell'area di Reggio Calabria matura il bergamotto, agrume di cui l'Italia è di fatto l'unico produttore mondiale.":
-    "In the Reggio Calabria area bergamot ripens, a citrus fruit of which Italy is in practice the world's only producer.",
-  "Il Bergamotto di Reggio Calabria - Olio essenziale DOP ha zona di produzione provinciale.":
-    "Bergamotto di Reggio Calabria - Olio essenziale PDO has its production area within the province.",
-  "Il Torrone mielato di Bagnara Calabra è iscritto tra i Prodotti Agroalimentari Tradizionali della Calabria.":
-    "The honey torrone of Bagnara Calabra is listed among the Traditional Agri-food Products of Calabria.",
+  "L'Aspromonte è un massiccio di granito e gneiss che scende ripido verso lo Stretto di Messina, con terrazze strappate al pendio e suoli sabbiosi nei fondovalle.":
+    "Aspromonte is a massif of granite and gneiss dropping steeply towards the Strait of Messina, with terraces cut into the slope and sandy soils in the valley floors.",
+  "L'escursione termica tra la montagna e il mare è forte: le notti fresche d'alta quota e l'aria umida della costa danno profumo agli agrumi e acidità agli oli.":
+    "The temperature range between mountain and sea is wide: cool nights at altitude and the humid coastal air give fragrance to the citrus fruit and acidity to the oils.",
+  "Sulle fasce più basse crescono bergamotto, limoni e oliveti, spesso su muretti a secco; più in alto dominano castagneti, querceti e pascoli magri.":
+    "On the lower slopes bergamot, lemons and olive groves grow, often on dry-stone walls; higher up chestnut groves, oak woods and lean pastures dominate.",
+  "Pastori e casari trasformano il latte di capra e pecora in formaggi di alpeggio, mentre le aziende familiari lavorano conserve, miele e torrone.":
+    "Shepherds and cheesemakers turn goat's and sheep's milk into mountain cheeses, while family farms make preserves, honey and torrone.",
+  "Molte aziende vendono direttamente in azienda, con cassette preparate a mano e consegne settimanali nei paesi.":
+    "Many farms sell directly on site, with boxes packed by hand and weekly deliveries to the villages.",
+  "Il Bergamotto di Reggio Calabria DOP è l'eccellenza più nota: dalla buccia si estrae l'olio essenziale che alimenta profumeria e pasticceria.":
+    "Bergamotto di Reggio Calabria PDO is the best-known excellence: the essential oil extracted from the peel supplies perfumery and confectionery.",
+  "Il Torrone mielato di Bagnara Calabra è PAT, e accanto ai due marchi resistono la 'nduja di capra, i fichi secchi e le marmellate di agrumi che raccontano l'incontro tra montagna e mare.":
+    "Torrone mielato di Bagnara Calabra is a PAT product, and alongside the two designations the area still holds goat 'nduja, dried figs and citrus jams that tell of the meeting between mountain and sea.",
+  "Il Bergamotto di Reggio Calabria DOP si coltiva nella fascia costiera, dove il clima umido concentra l'olio essenziale nella buccia.":
+    "Bergamotto di Reggio Calabria PDO is grown along the coastal strip, where the humid climate concentrates the essential oil in the peel.",
+  "Il Torrone mielato di Bagnara Calabra è un dolce di miele e mandorle iscritto tra i PAT della Calabria.":
+    "Torrone mielato di Bagnara Calabra is a sweet of honey and almonds listed among the PAT products of Calabria.",
 
   // ── Costa degli Dei ───────────────────────────────────────────────────
-  "La Costa degli Dei è il tratto di litorale tirrenico calabrese che va da Pizzo Calabro a Nicotera, per circa 55 chilometri, attraversando i comuni di Vibo Valentia, Briatico, Zambrone, Parghelia, Tropea, Ricadi, Joppolo e Nicotera.":
-    "The Costa degli Dei is the stretch of Calabrian Tyrrhenian coastline running from Pizzo Calabro to Nicotera, about 55 kilometres, through the municipalities of Vibo Valentia, Briatico, Zambrone, Parghelia, Tropea, Ricadi, Joppolo and Nicotera.",
-  "Il nome rimanda a una leggenda legata all'antica Hipponion, secondo cui gli dei avrebbero scelto questa costa per la sua bellezza.":
-    "The name refers to a legend linked to ancient Hipponion, according to which the gods chose this coast for its beauty.",
-  "Il paesaggio alterna spiagge di sabbia chiara, falesie a picco sul mare e calette raggiungibili solo via mare; a Capo Vaticano, nel comune di Ricadi, affiora il granito rosa lavorato dal vento e dal mare.":
-    "The landscape alternates pale sand beaches, cliffs dropping straight to the sea and coves reachable only by boat; at Capo Vaticano, in the municipality of Ricadi, pink granite shaped by wind and sea comes to the surface.",
-  "A Tropea il Santuario di Santa Maria dell'Isola sorge su un promontorio quasi interamente circondato dall'acqua.":
-    "In Tropea the Sanctuary of Santa Maria dell'Isola stands on a promontory almost entirely surrounded by water.",
-  "L'entroterra è agricolo e terrazzato: la cipolla rossa di Tropea è la coltura più riconoscibile del comprensorio, accanto a oliveti e agrumeti.":
-    "The hinterland is farmed and terraced: the red onion of Tropea is the most recognisable crop of the area, alongside olive groves and citrus orchards.",
-  "La cucina costiera unisce pesce, conserve vegetali e i salumi piccanti dell'entroterra vibonese, come la 'nduja di Spilinga.":
-    "Coastal cooking combines fish, vegetable preserves and the spicy cured meats of the Vibo hinterland, such as the 'nduja of Spilinga.",
-  "La Cipolla Rossa di Tropea Calabria è tutelata come Indicazione Geografica Protetta.":
-    "The Red Onion of Tropea Calabria is protected as a Protected Geographical Indication.",
-  "Il Pecorino del Monte Poro DOP nasce nell'entroterra collinare vibonese.":
-    "Pecorino del Monte Poro PDO comes from the hilly hinterland of Vibo Valentia.",
-  "La 'Nduja di Spilinga è una specialità tradizionale iscritta all'elenco regionale.":
-    "The 'Nduja of Spilinga is a traditional speciality listed in the regional register.",
+  "La Costa degli Dei è una fascia tirrenica di poco più di cinquanta chilometri, dove le colline terrazzate scendono al mare su sabbie chiare e granito rosa.":
+    "The Costa degli Dei is a Tyrrhenian strip of just over fifty kilometres, where terraced hills drop to the sea over pale sands and pink granite.",
+  "Il clima è mite tutto l'anno, mitigato dalle brezze marine e dalle correnti calde, e le piogge autunnali ricaricano le falde che irrigano gli orti costieri.":
+    "The climate is mild all year round, softened by sea breezes and warm currents, and the autumn rains recharge the aquifers that irrigate the coastal gardens.",
+  "Nei terrazzamenti si coltivano cipolla rossa, olivi, agrumi, fichi e vitigni a bacca bianca; l'entroterra alleva pecore e maiali che danno latte, formaggi e salumi piccanti.":
+    "On the terraces red onion, olives, citrus fruit, figs and white grape vines are grown; the hinterland raises sheep and pigs that provide milk, cheese and spicy cured meats.",
+  "Le famiglie contadine tramandano la legatura dei bulbi, la spremitura a freddo e la lavorazione della 'nduja in modo ancora artigianale, con strumenti di legno.":
+    "Farming families still hand down the tying of the bulbs, cold pressing and the making of 'nduja in a craft manner, with wooden tools.",
+  "La Cipolla Rossa di Tropea Calabria IGP è il prodotto guida, dolce e croccante, raccolta tra primavera ed estate; il Pecorino del Monte Poro DOP arriva dai pascoli collinari e la 'Nduja di Spilinga è PAT.":
+    "Cipolla Rossa di Tropea Calabria PGI is the flagship product, sweet and crisp, harvested between spring and summer; Pecorino del Monte Poro PDO comes from the hilly pastures and 'Nduja di Spilinga is a PAT product.",
+  "Fileja, conserve di pomodoro e liquori di finocchietto completano la tavola di questa costa.":
+    "Fileja, tomato preserves and wild-fennel liqueurs complete the table of this coast.",
+  "La Cipolla Rossa di Tropea Calabria IGP è coltivata nelle piane costiere e raccolta a mano tra primavera ed estate.":
+    "Cipolla Rossa di Tropea Calabria PGI is grown on the coastal plains and picked by hand between spring and summer.",
+  "Il Pecorino del Monte Poro DOP nasce dai pascoli collinari dell'entroterra vibonese.":
+    "Pecorino del Monte Poro PDO comes from the hilly pastures of the Vibo hinterland.",
+  "La 'Nduja di Spilinga è un salume piccante di carne e peperoncino, lavorato ancora a mano e iscritto tra i PAT.":
+    "'Nduja di Spilinga is a spicy salami of meat and chilli, still worked by hand and listed among PAT products.",
 
   // ── Piana di Crotone ──────────────────────────────────────────────────
-  "La piana di Crotone si apre sul Mar Ionio, alla foce dell'Esaro, ed è delimitata dalle colline argillose del Marchesato e dalle pendici orientali della Sila.":
-    "The plain of Crotone opens onto the Ionian Sea at the mouth of the Esaro, bordered by the clay hills of the Marchesato and the eastern slopes of the Sila.",
-  "Il nome Marchesato deriva dal titolo dei Ruffo di Calabria, che fino al Quattrocento tennero come feudo la città e il suo territorio.":
-    "The name Marchesato comes from the title of the Ruffo di Calabria, who held the city and its territory as a fief until the fifteenth century.",
-  "Kroton fu fondata alla fine dell'VIII secolo a.C. da coloni achei; nel V secolo raggiunse il massimo splendore e divenne uno dei centri più importanti della Magna Grecia.":
-    "Kroton was founded at the end of the 8th century BC by Achaean colonists; in the 5th century it reached its greatest splendour and became one of the most important centres of Magna Graecia.",
-  "L'entroterra collinare, un tempo chiamato «granaio della Calabria» per la vocazione cerealicola, è oggi segnato dai calanchi, forme di erosione nelle argille plioceniche.":
-    "The hilly hinterland, once called the «granary of Calabria» for its grain growing, is today marked by calanchi, forms of erosion in the Pliocene clays.",
-  "L'agricoltura della piana unisce cereali, ortaggi, uliveti e vigneti; la pastorizia dell'entroterra sostiene la produzione casearia, mentre sul promontorio di Capo Colonna restano le tracce del santuario dedicato a Hera Lacinia.":
-    "The farming of the plain combines cereals, vegetables, olive groves and vineyards; sheep farming in the hinterland supports dairy production, while on the promontory of Capo Colonna traces remain of the sanctuary dedicated to Hera Lacinia.",
-  "Pecorino Crotonese e Olio EVO Alto Crotonese sono denominazioni del comprensorio crotonese.":
-    "Pecorino Crotonese and Olio EVO Alto Crotonese are designations of the Crotone area.",
-  "Il Finocchio di Isola Capo Rizzuto è tutelato come IGP.":
-    "The fennel of Isola Capo Rizzuto is protected as a PGI.",
+  "La piana di Crotone si stende tra la foce dell'Esaro e il mare Ionio, con terreni alluvionali profondi alternati alle argille del Marchesato, incise dai calanchi.":
+    "The plain of Crotone stretches between the mouth of the Esaro and the Ionian Sea, with deep alluvial soils alternating with the clays of the Marchesato, carved by calanchi.",
+  "L'acqua del Neto e del Tacina sostiene l'irrigazione, mentre l'estate lunga e secca concentra i sapori di ortaggi, olive e uve.":
+    "Water from the Neto and Tacina supports irrigation, while the long dry summer concentrates the flavour of vegetables, olives and grapes.",
+  "Cereali, ortaggi, uliveti e vigneti coprono la pianura, con frutteti e agrumeti nelle zone meglio esposte.":
+    "Cereals, vegetables, olive groves and vineyards cover the plain, with orchards and citrus groves in the best-exposed areas.",
+  "Nell'entroterra collinare le greggi pascolano sulle stoppie e i caseifici lavorano il latte in pecorino, mentre i frantoi spremono olive raccolte a mano e a macchia.":
+    "In the hilly hinterland flocks graze the stubble and dairies turn the milk into pecorino, while mills press olives picked by hand and by beating.",
+  "Il Pecorino Crotonese DOP e l'Olio EVO Alto Crotonese DOP sono i due marchi del comprensorio, affiancati dal Finocchio di Isola Capo Rizzuto IGP e dall'Olio di Calabria IGP.":
+    "Pecorino Crotonese PDO and Olio EVO Alto Crotonese PDO are the two designations of the area, alongside Finocchio di Isola Capo Rizzuto PGI and Olio di Calabria PGI.",
+  "La cucina locale unisce legumi, sardella e conserve di peperoni, in una filiera che va dal campo al frantoio, senza passaggi intermedi.":
+    "Local cooking combines pulses, sardella and pepper preserves, in a supply chain that runs from field to mill without middlemen.",
+  "Pecorino Crotonese DOP e Olio EVO Alto Crotonese DOP nascono da greggi e oliveti del comprensorio.":
+    "Pecorino Crotonese PDO and Olio EVO Alto Crotonese PDO come from the flocks and olive groves of the area.",
+  "Il Finocchio di Isola Capo Rizzuto IGP cresce nelle terre rosse della costa crotonese.":
+    "Finocchio di Isola Capo Rizzuto PGI grows in the red soils of the Crotone coast.",
 
   // ── Piana di Sibari ───────────────────────────────────────────────────
-  "La Piana di Sibari è la vasta pianura alluvionale della costa ionica cosentina, solcata dai fiumi Crati e Coscile (l'antico Sybaris) e circondata dal Pollino e dalle ultime propaggini della Sila Greca.":
-    "The Piana di Sibari is the wide alluvial plain of the Cosenza Ionian coast, cut by the Crati and Coscile rivers (the ancient Sybaris) and surrounded by the Pollino and the last foothills of the Sila Greca.",
-  "Qui, nel 720 a.C., i coloni achei fondarono Sibari, una delle città più potenti della Magna Grecia.":
-    "Here, in 720 BC, Achaean colonists founded Sybaris, one of the most powerful cities of Magna Graecia.",
-  "Sibari fu distrutta nel 510 a.C. dai crotonesi; nel 444-443 a.C. sullo stesso sito nacque la colonia panellenica di Thurii e nel 193 a.C. la colonia latina di Copia.":
-    "Sybaris was destroyed in 510 BC by the Crotonians; in 444-443 BC the panhellenic colony of Thurii was founded on the same site, and in 193 BC the Latin colony of Copia.",
-  "L'area archeologica di Sybaris-Thurii-Copiae conserva questa stratificazione di oltre dieci secoli ed è oggi Parco Archeologico della Sibaritide, con il Museo Archeologico Nazionale.":
-    "The archaeological area of Sybaris-Thurii-Copiae preserves this stratification of more than ten centuries and is today the Sibaritide Archaeological Park, with the National Archaeological Museum.",
-  "La bonifica novecentesca ha trasformato la pianura paludosa in terreno agricolo: riso, agrumi, ortaggi e cereali sono le colture prevalenti, in un paesaggio di campi regolari delimitati da canali.":
-    "Twentieth-century land reclamation turned the marshy plain into farmland: rice, citrus fruit, vegetables and cereals are the main crops, in a landscape of regular fields bordered by canals.",
-  "Le Clementine di Calabria e il Limone di Rocca Imperiale sono tutelati come IGP.":
-    "The Clementines of Calabria and the Lemon of Rocca Imperiale are protected as PGIs.",
+  "La Piana di Sibari è una distesa alluvionale costruita dai fiumi Crati e Coscile, con terre profonde, ricche di limo e facili da irrigare.":
+    "The Piana di Sibari is an alluvial expanse built by the Crati and Coscile rivers, with deep soils rich in silt and easy to irrigate.",
+  "Il clima ionico, caldo e luminoso, e la grande disponibilità d'acqua rendono questa pianura una delle aree agricole più produttive della Calabria.":
+    "The Ionian climate, warm and bright, and the plentiful water make this plain one of the most productive farming areas in Calabria.",
+  "Nelle maglie regolari dei campi si alternano riso, agrumi, ortaggi, cereali e piccoli frutteti; le aziende lavorano il prodotto in loco, con essiccatoi e frantoi.":
+    "In the regular grid of the fields rice, citrus fruit, vegetables, cereals and small orchards alternate; farms process the produce on site, with dryers and mills.",
+  "La risicoltura, introdotta nella seconda metà del Novecento, è diventata una delle produzioni più riconoscibili.":
+    "Rice growing, introduced in the second half of the twentieth century, has become one of the most recognisable productions.",
+  "Le Clementine di Calabria IGP e il Limone di Rocca Imperiale IGP sono i marchi principali, insieme al riso delle varietà Carnaroli e Arborio coltivato tra i canali.":
+    "Clementine di Calabria PGI and Limone di Rocca Imperiale PGI are the main designations, together with Carnaroli and Arborio rice grown among the canals.",
+  "Le conserve vegetali, i legumi e l'olio extravergine completano un paniere che unisce acqua, sole e lavoro contadino.":
+    "Vegetable preserves, pulses and extra virgin olive oil complete a basket that combines water, sun and farmers' work.",
+  "Le Clementine di Calabria IGP maturano negli agrumeti della piana, tra canali e mare.":
+    "Clementine di Calabria PGI ripen in the citrus groves of the plain, among canals and sea.",
 
   // ── Castrovillari ─────────────────────────────────────────────────────
-  "Castrovillari sorge a 362 metri di altitudine, su uno sperone roccioso che domina la piana del Coscile e guarda il massiccio del Pollino.":
-    "Castrovillari stands at 362 metres above sea level, on a rocky spur overlooking the plain of the Coscile and facing the Pollino massif.",
-  "Il nome deriva probabilmente dal latino medievale castrum villarum, «fortezza delle ville»; le prime tracce di insediamento risalgono al Paleolitico inferiore.":
-    "The name probably comes from the medieval Latin castrum villarum, «fortress of the villas»; the first traces of settlement date back to the Lower Palaeolithic.",
-  "La città fu dominata da Normanni, Svevi, Angioini e Aragonesi e fino al 1806 appartenne al Conte di Cariati.":
-    "The city was ruled by the Normans, Swabians, Angevins and Aragonese, and until 1806 it belonged to the Count of Cariati.",
-  "Il centro storico, la Civita, conserva il Castello Aragonese, la Chiesa di Santa Maria del Castello con le grotte eremitiche, la Chiesa di San Giuliano (1264) e il Protoconvento Francescano (1220), oggi sede del Museo Archeologico.":
-    "The old town, the Civita, preserves the Aragonese Castle, the Church of Santa Maria del Castello with its hermit caves, the Church of San Giuliano (1264) and the Franciscan Protoconvent (1220), today home to the Archaeological Museum.",
-  "L'agricoltura della conca è legata alla cipolla bianca, coltura identificativa del territorio, e alla tradizione ortofrutticola della piana.":
-    "The farming of the basin is linked to the white onion, the area's signature crop, and to the fruit and vegetable tradition of the plain.",
-  "Il Carnevale di Castrovillari è l'evento pubblico più noto della città.":
-    "The Carnival of Castrovillari is the city's best-known public event.",
-  "La Ciotaredda di Castrovillari è iscritta all'elenco dei Prodotti Agroalimentari Tradizionali.":
-    "The Ciotaredda of Castrovillari is listed in the register of Traditional Agri-food Products.",
-  "La Cipolla Bianca di Castrovillari è tutelata da una Denominazione Comunale di Origine.":
-    "The White Onion of Castrovillari is protected by a Municipal Designation of Origin.",
+  "Castrovillari sorge su uno sperone di roccia che domina la conca del Coscile, dove i terreni alluvionali si mescolano a ciottoli.":
+    "Castrovillari stands on a rocky spur overlooking the Coscile basin, where alluvial soils mix with pebbles.",
+  "L'aria che scende dal Pollino porta escursioni termiche marcate, con notti fresche anche in estate: un clima che dà dolcezza alle cipolle e profumo ai vini.":
+    "The air flowing down from the Pollino brings marked temperature swings, with cool nights even in summer: a climate that gives sweetness to the onions and fragrance to the wines.",
+  "Nella piana si coltivano cipolla bianca, ortaggi, cereali e foraggio, mentre sulle colline crescono oliveti e vigneti allevati a spalliera.":
+    "On the plain white onion, vegetables, cereals and fodder are grown, while olive groves and trellised vineyards cover the hills.",
+  "Le aziende lavorano il prodotto in conserve, sottaceti e confetture, e i norcini insaccano la carne dei maiali allevati in zona.":
+    "Farms process the produce into preserves, pickles and jams, and pork butchers cure the meat of pigs raised locally.",
+  "La Cipolla Bianca di Castrovillari De.Co. è il simbolo della città, dolce e digeribile, celebrata anche dalla Ciotaredda PAT, una torta rustica di pasta e cipolla.":
+    "Cipolla Bianca di Castrovillari De.Co. is the symbol of the town, sweet and easy to digest, also celebrated by Ciotaredda PAT, a rustic pie of dough and onion.",
+  "La dolcezza e i filetti di cipolla, insieme all'olio del Pollino, raccontano una filiera orticola che resiste alla distribuzione.":
+    "The sweetness and the onion fillets, together with Pollino oil, tell of a vegetable supply chain that holds out against large-scale retail.",
+  "La Ciotaredda è una torta rustica di pasta e cipolla, iscritta tra i PAT della Calabria.":
+    "Ciotaredda is a rustic pie of dough and onion, listed among the PAT products of Calabria.",
+  "La Cipolla Bianca di Castrovillari De.Co. è dolce e digeribile, tutelata da una Denominazione Comunale di Origine.":
+    "Cipolla Bianca di Castrovillari De.Co. is sweet and easy to digest, protected by a Municipal Designation of Origin.",
 
   // ── Morano Calabro ────────────────────────────────────────────────────
-  "Morano Calabro sorge a 694 metri di altitudine su un colle conico ai piedi del massiccio del Pollino, con le case disposte a gradoni che compongono uno dei profili più riconoscibili della Calabria.":
-    "Morano Calabro stands at 694 metres above sea level on a conical hill at the foot of the Pollino massif, its houses arranged in tiers to form one of the most recognisable profiles in Calabria.",
-  "Il toponimo Muranum compare per la prima volta su una pietra miliare del II secolo a.C.; l'aggettivo «Calabro» fu aggiunto nel 1863 per distinguerlo da Morano sul Po.":
-    "The place name Muranum appears for the first time on a milestone of the 2nd century BC; the adjective «Calabro» was added in 1863 to distinguish it from Morano sul Po.",
-  "Il borgo fu feudo dei Morano, dei Fasanella e di Antonello Fuscaldo, passò agli Aragonesi ai Sanseverino di Bisignano e nel 1614 agli Spinelli di Scalea, che lo tennero fino all'eversione della feudalità nel 1806.":
-    "The village was a fief of the Morano, the Fasanella and Antonello Fuscaldo, passed to the Aragonese, then to the Sanseverino of Bisignano and in 1614 to the Spinelli of Scalea, who held it until feudalism was abolished in 1806.",
-  "Conserva il castello di età normanna, la Collegiata dei Santi Pietro e Paolo, la chiesa di San Bernardino e i ruderi del Convento di Colloreto.":
-    "It preserves the Norman castle, the Collegiate Church of Saints Peter and Paul, the church of San Bernardino and the ruins of the Convent of Colloreto.",
-  "L'economia tradizionale è agro-pastorale: orti, oliveti e allevamento sostengono le produzioni casearie e le conserve della tradizione.":
-    "The traditional economy is based on farming and pastoralism: vegetable plots, olive groves and livestock support dairy production and traditional preserves.",
-  "Il borgo fa parte de I Borghi più belli d'Italia.":
-    "The village is part of I Borghi più belli d'Italia, the association of the most beautiful villages in Italy.",
-  "La Felciata di Morano e la Pitta 'mpigliata sono specialità iscritte all'elenco regionale.":
-    "The Felciata di Morano and the Pitta 'mpigliata are specialities listed in the regional register.",
+  "Morano Calabro si arrampica a gradoni su un colle conico ai piedi del Pollino, tra terrazze sostenute da muretti a secco e suoli ricchi di scheletro.":
+    "Morano Calabro climbs in tiers up a conical hill at the foot of the Pollino, among terraces held by dry-stone walls and stony soils.",
+  "L'altitudine e l'esposizione a sud garantiscono sole durante il giorno e notti fresche, condizioni ideali per ortaggi, olive e frutta.":
+    "Altitude and southern exposure guarantee sun during the day and cool nights, ideal conditions for vegetables, olives and fruit.",
+  "Gli orti familiari producono fagioli, pomodori, peperoni e cavoli; più in alto si incontrano oliveti, castagneti e pascoli magri.":
+    "Family gardens produce beans, tomatoes, peppers and cabbages; higher up come olive groves, chestnut groves and lean pastures.",
+  "Le capre e le pecore danno il latte per i formaggi di malga, mentre i maiali allevati allo stato brado alimentano la norcineria locale.":
+    "Goats and sheep provide milk for mountain cheeses, while pigs raised free-range supply the local pork butchery.",
+  "Le castagne secche e le noci si conservano per l'inverno.":
+    "Dried chestnuts and walnuts are stored for the winter.",
+  "La Felciata di Morano e la Pitta 'mpigliata sono PAT: la prima è una frittata di uova e felci raccolte in primavera, la seconda un dolce di pasta sfoglia con miele, noci e uvetta.":
+    "Felciata di Morano and Pitta 'mpigliata are PAT products: the first is an omelette of eggs and ferns gathered in spring, the second a pastry with honey, walnuts and raisins.",
+  "Caprino di Morano e soppressata del Pollino completano una dispensa di montagna fatta di gesti ripetuti ogni anno.":
+    "Caprino di Morano and soppressata del Pollino complete a mountain larder made of gestures repeated every year.",
+  "La Felciata di Morano e la Pitta 'mpigliata sono PAT, preparate con felci di primavera, miele e noci.":
+    "Felciata di Morano and Pitta 'mpigliata are PAT products, made with spring ferns, honey and walnuts.",
 
   // ── Mormanno ──────────────────────────────────────────────────────────
-  "Mormanno sorge a 840 metri di altitudine, ai confini con la Basilicata, alle pendici del Monte Cerviero e sulla valle del Mercure.":
-    "Mormanno stands at 840 metres above sea level, on the border with Basilicata, on the slopes of Monte Cerviero and in the Mercure valley.",
-  "Il nome originario Miromagnum rimanda all'idea di «grande vista»: dal borgo lo sguardo abbraccia la catena del Pollino e il paesaggio montano circostante.":
-    "The original name Miromagnum suggests the idea of a «great view»: from the village the eye takes in the Pollino range and the surrounding mountain landscape.",
-  "Il centro storico si articola sui colli Costa, San Michele, Torretta e San Rocco, con vicoli in pietra e portali scolpiti.":
-    "The old town is spread over the Costa, San Michele, Torretta and San Rocco hills, with stone alleys and carved portals.",
-  "Il cuore religioso è la Cattedrale di Santa Maria del Colle, eretta nel 1183 e ampliata fino all'impianto settecentesco a tre navate; poco fuori dall'abitato si trova il Faro Votivo dedicato ai caduti della Prima guerra mondiale.":
-    "The religious heart is the Cathedral of Santa Maria del Colle, built in 1183 and enlarged up to the eighteenth-century three-nave layout; just outside the town stands the Votive Lighthouse dedicated to the fallen of the First World War.",
-  "L'economia storica è legata alla pastorizia e ai legumi: lenticchie e «poverelli bianchi» sono le produzioni più citate, accanto ai bocconotti, dolce simbolo della gastronomia locale.":
-    "The historic economy is linked to sheep farming and pulses: lentils and «poverelli bianchi» are the most cited productions, alongside bocconotti, the sweet symbol of local gastronomy.",
-  "Il territorio comunale è interamente compreso nel Parco Nazionale del Pollino.":
-    "The municipal area lies entirely within the Pollino National Park.",
-  "Il Bocconotto di Mormanno e il Pecorino del Pollino sono iscritti all'elenco regionale.":
-    "The Bocconotto of Mormanno and Pecorino del Pollino are listed in the regional register.",
+  "Mormanno si trova a quasi novecento metri, su un pianoro che guarda la valle del Mercure e le pendici del Monte Cerviero.":
+    "Mormanno lies at almost nine hundred metres, on a plateau looking over the Mercure valley and the slopes of Monte Cerviero.",
+  "I suoli sono sciolti e ben drenati, il clima è fresco e ventilato, con forti escursioni che favoriscono la maturazione lenta dei legumi e delle patate.":
+    "The soils are loose and well drained, the climate cool and breezy, with strong temperature swings that favour the slow ripening of pulses and potatoes.",
+  "Lenticchie, fagioli e ceci sono le colture storiche, seminate a mano in piccoli appezzamenti e raccolte quando le piante sono secche.":
+    "Lentils, beans and chickpeas are the historic crops, sown by hand in small plots and harvested when the plants are dry.",
+  "Attorno ai campi pascolano le greggi, e i casari producono pecorino e ricotta; gli apicoltori collocano le arnie sui prati di sulla in fiore.":
+    "Flocks graze around the fields, and cheesemakers produce pecorino and ricotta; beekeepers place their hives on flowering sainfoin meadows.",
+  "In autunno si raccolgono anche le castagne, che si essiccano nei metati.":
+    "In autumn chestnuts are also gathered and dried in the metati.",
+  "Il Bocconotto di Mormanno e il Pecorino del Pollino sono PAT, dolce di pasta frolla con ripieno di cioccolato e confettura il primo, formaggio stagionato il secondo.":
+    "Bocconotto di Mormanno and Pecorino del Pollino are PAT products: the first a shortcrust pastry filled with chocolate and jam, the second a matured cheese.",
+  "Le lenticchie e i «poverelli bianchi» restano il cuore della tavola locale, con il miele di sulla a chiudere il pasto.":
+    "Lentils and «poverelli bianchi» remain the heart of the local table, with sainfoin honey to close the meal.",
+  "Il Bocconotto di Mormanno e il Pecorino del Pollino sono PAT: frolla al cioccolato e formaggio stagionato.":
+    "Bocconotto di Mormanno and Pecorino del Pollino are PAT products: chocolate shortcrust and matured cheese.",
 
   // ── Rotonda ───────────────────────────────────────────────────────────
-  "Rotonda sorge a 580 metri di altitudine in provincia di Potenza, ai confini con la Calabria, e rientra nel Parco Nazionale del Pollino.":
-    "Rotonda stands at 580 metres above sea level in the province of Potenza, on the border with Calabria, and lies within the Pollino National Park.",
-  "Il Santuario di Santa Maria della Consolazione, iniziato nel 1558 e terminato nel 1574, sorge a circa un chilometro dal paese; le ali laterali ospitano la sede amministrativa dell'Ente Parco.":
-    "The Sanctuary of Santa Maria della Consolazione, begun in 1558 and completed in 1574, stands about a kilometre from the village; its side wings house the administrative headquarters of the Park Authority.",
-  "Il territorio comunale è compreso nella Valle del Mercure, il corridoio che collega il Pollino alla Basilicata.":
-    "The municipal area lies in the Mercure Valley, the corridor linking the Pollino to Basilicata.",
-  "L'agricoltura è storicamente legata ai legumi e agli ortaggi, in un paesaggio di campi e pascoli ai piedi dei rilievi.":
-    "Farming has historically been linked to pulses and vegetables, in a landscape of fields and pastures at the foot of the mountains.",
-  "Due produzioni orticole del comune hanno ottenuto la Denominazione di Origine Protetta europea: i Fagioli Bianchi di Rotonda DOP, dagli ecotipi Fagiolo Bianco e Tondino (Poverello Bianco), e la Melanzana Rossa di Rotonda DOP.":
-    "Two vegetable productions of the municipality have obtained the European Protected Designation of Origin: the Fagioli Bianchi di Rotonda PDO, from the Fagiolo Bianco and Tondino (Poverello Bianco) ecotypes, and the Melanzana Rossa di Rotonda PDO.",
-  "Fagioli Bianchi di Rotonda DOP — Reg. UE n. 240 dell'11.03.2011. Zona di produzione: Rotonda, Viggianello, Castelluccio Superiore e Castelluccio Inferiore.":
-    "Fagioli Bianchi di Rotonda PDO — EU Reg. no. 240 of 11.03.2011. Production area: Rotonda, Viggianello, Castelluccio Superiore and Castelluccio Inferiore.",
-  "Melanzana Rossa di Rotonda DOP — Reg. UE n. 624 del 15.07.2010, provincia di Potenza.":
-    "Melanzana Rossa di Rotonda PDO — EU Reg. no. 624 of 15.07.2010, province of Potenza.",
+  "Rotonda sorge a circa seicento metri, nella valle del Mercure, su terreni alluvionali che trattengono l'umidità e sulle prime pendici argillose del Pollino.":
+    "Rotonda stands at about six hundred metres, in the Mercure valley, on alluvial soils that hold moisture and on the first clay slopes of the Pollino.",
+  "L'acqua del fiume e le escursioni termiche creano l'ambiente giusto per gli ortaggi delicati.":
+    "River water and temperature swings create the right environment for delicate vegetables.",
+  "Nelle campagne si coltivano fagioli, melanzane, peperoni e pomodori, spesso in rotazione con cereali e foraggio; le famiglie conservano i semi delle varietà locali e lavorano il raccolto in conserve.":
+    "In the countryside beans, aubergines, peppers and tomatoes are grown, often in rotation with cereals and fodder; families keep the seeds of local varieties and turn the harvest into preserves.",
+  "Accanto agli orti resistono piccoli frutteti e pascoli per le greggi.":
+    "Beside the gardens, small orchards and pastures for the flocks survive.",
+  "I Fagioli Bianchi di Rotonda DOP, nelle varietà Fagiolo Bianco e Tondino, e la Melanzana Rossa di Rotonda DOP sono le due eccellenze riconosciute.":
+    "Fagioli Bianchi di Rotonda PDO, in the Fagiolo Bianco and Tondino varieties, and Melanzana Rossa di Rotonda PDO are the two recognised excellences.",
+  "Il Peperone di Senise IGP e il Crusco di Senise arrivano dalla vicina area lucana e completano una tradizione orticola di confine.":
+    "Peperone di Senise PGI and Crusco di Senise come from the nearby Lucanian area and complete a borderland vegetable tradition.",
+  "Fagioli Bianchi di Rotonda DOP, dagli ecotipi Fagiolo Bianco e Tondino, coltivati nella valle del Mercure.":
+    "Fagioli Bianchi di Rotonda PDO, from the Fagiolo Bianco and Tondino ecotypes, grown in the Mercure valley.",
+  "Melanzana Rossa di Rotonda DOP, coltivata negli orti della valle tra Rotonda e Viggianello.":
+    "Melanzana Rossa di Rotonda PDO, grown in the gardens of the valley between Rotonda and Viggianello.",
   "Peperone di Senise e Crusco di Senise sono IGP della vicina area lucana del Pollino.":
     "Peperone di Senise and Crusco di Senise are PGIs from the nearby Lucanian area of the Pollino.",
+
+  // ── Saracena ──────────────────────────────────────────────────────────
+  "Saracena si distende sulle pendici del Pollino, dove la valle scende verso la Piana di Sibari tra rilievi calcarei e terre rosse.":
+    "Saracena lies on the slopes of the Pollino, where the valley drops towards the Piana di Sibari among limestone ridges and red earth.",
+  "L'esposizione a mezzogiorno e le notti fresche d'autunno danno l'escursione termica che matura le uve e essicca i fichi.":
+    "Southern exposure and cool autumn nights provide the temperature range that ripens the grapes and dries the figs.",
+  "Nei terrazzamenti si coltivano olivi, fichi, vitigni e cereali, con orti di legumi e pomodori accanto alle case.":
+    "On the terraces olives, figs, vines and cereals are grown, with gardens of pulses and tomatoes beside the houses.",
+  "La vendemmia tardiva e l'appassimento delle uve sono gesti tramandati di generazione in generazione, ancora fatti a mano in piccole partite.":
+    "The late harvest and the drying of the grapes are gestures handed down from generation to generation, still done by hand in small batches.",
+  "Il Moscato al governo di Saracena nasce da uve fatte appassire e poi rifermentate con mosto fresco: un vino dolce e aromatico, Presidio Slow Food, che racconta la pazienza dei contadini del Pollino.":
+    "Moscato al governo di Saracena is made from grapes left to dry and then refermented with fresh must: a sweet, aromatic wine, a Slow Food Presidium, that tells of the patience of Pollino farmers.",
+  "Fichi secchi, olio e conserve chiudono la dispensa del borgo.":
+    "Dried figs, oil and preserves close the larder of the village.",
+
+  // ── Civita ────────────────────────────────────────────────────────────
+  "Civita è un borgo arbëreshë aggrappato a una rupe nel cuore del Pollino, con terreni magri e ripidi, spesso raggiungibili solo a piedi.":
+    "Civita is an Arbëreshë village clinging to a crag in the heart of the Pollino, with thin, steep soils often reachable only on foot.",
+  "L'altitudine e l'ombra delle pareti calcaree rendono il clima fresco, con inverni nevosi e estati brevi che scandiscono semine e raccolte.":
+    "Altitude and the shade of the limestone walls keep the climate cool, with snowy winters and short summers that set the rhythm of sowing and harvesting.",
+  "Nei piccoli appezzamenti si coltivano cereali, legumi, patate e ortaggi da serbo; gli ulivi e i castagni segnano i confini delle proprietà.":
+    "In the small plots cereals, pulses, potatoes and storage vegetables are grown; olives and chestnuts mark the boundaries of the properties.",
+  "Le famiglie allevano capre e pecore per il latte e lavorano il maiale in salumi da conservare tutto l'anno, secondo riti che accompagnano le feste.":
+    "Families raise goats and sheep for milk and cure pork into salami to last all year, following rites that accompany the feasts.",
+  "La cucina arbëreshë unisce pane cotto nel forno a legna, formaggi di capra, salumi e dolci di miele e noci; il vino locale accompagna i piatti delle feste.":
+    "Arbëreshë cooking combines bread baked in the wood oven, goat's cheese, cured meats and sweets of honey and walnuts; local wine accompanies the feast-day dishes.",
+  "Le Gole del Raganello restano il confine naturale di un'agricoltura di montagna che resiste con fatica.":
+    "The Gole del Raganello remain the natural boundary of a mountain farming that holds on with difficulty.",
+
+  // ── Rocca Imperiale ───────────────────────────────────────────────────
+  "Rocca Imperiale si allunga su un promontorio sul Mar Ionio, con terreni sciolti che scendono verso la costa.":
+    "Rocca Imperiale stretches along a promontory on the Ionian Sea, with loose soils dropping towards the coast.",
+  "Il clima mite, le brezze marine e l'esposizione a sud creano le condizioni ideali per gli agrumi.":
+    "The mild climate, sea breezes and southern exposure create ideal conditions for citrus fruit.",
+  "Gli agrumeti si alternano a oliveti e piccoli orti, spesso su terrazze sostenute da muretti a secco; l'acqua è poca e va governata con cura.":
+    "Citrus groves alternate with olive groves and small gardens, often on terraces held by dry-stone walls; water is scarce and must be managed with care.",
+  "I contadini raccolgono a mano e consegnano i frutti freschi ai mercati.":
+    "Farmers pick by hand and deliver fresh fruit to the markets.",
+  "Il Limone di Rocca Imperiale IGP è il simbolo del paese, coltivato lungo la costa ionica con un disciplinare che tutela il metodo tradizionale.":
+    "Limone di Rocca Imperiale PGI is the symbol of the village, grown along the Ionian coast under a production code that protects the traditional method.",
+  "Oli, conserve e liquori di limone chiudono la filiera.":
+    "Oils, preserves and lemon liqueurs complete the supply chain.",
+  "Limone di Rocca Imperiale IGP: agrumeto costiero dell'Alto Ionio cosentino, raccolto a mano.":
+    "Limone di Rocca Imperiale PGI: a coastal citrus grove of the upper Ionian Cosenza area, picked by hand.",
+
+  // ── Corigliano-Rossano ────────────────────────────────────────────────
+  "Corigliano-Rossano occupa il cuore della Piana di Sibari, dove i terreni alluvionali del Crati e del Coscile arrivano al mare.":
+    "Corigliano-Rossano occupies the heart of the Piana di Sibari, where the alluvial soils of the Crati and Coscile reach the sea.",
+  "L'acqua abbondante e il clima caldo rendono fertili anche le parcelle più piccole.":
+    "Abundant water and the warm climate make even the smallest plots fertile.",
+  "Nelle campagne si alternano agrumeti, oliveti, risaie e orti, con aziende familiari che trasformano in loco.":
+    "In the countryside citrus groves, olive groves, rice fields and gardens alternate, with family farms processing on site.",
+  "La liquirizia cresce lungo i fossi e viene raccolta ed essiccata per ricavarne estratti e confetti.":
+    "Liquorice grows along the ditches and is gathered and dried to obtain extracts and sweets.",
+  "La Liquirizia di Calabria DOP è il marchio più antico del comprensorio, affiancato dalle Clementine di Calabria IGP e dall'olio della piana.":
+    "Liquirizia di Calabria PDO is the oldest designation of the area, alongside Clementine di Calabria PGI and the oil of the plain.",
+  "Agrumi, riso e radici compongono un paniere tra industria e agricoltura.":
+    "Citrus fruit, rice and roots make up a basket poised between industry and farming.",
+  "La Liquirizia di Calabria DOP nasce dalla radice coltivata lungo i fossi della piana, essiccata e lavorata in estratti.":
+    "Liquirizia di Calabria PDO comes from the root grown along the ditches of the plain, dried and processed into extracts.",
+  "Le Clementine di Calabria IGP maturano negli agrumeti della Piana di Sibari.":
+    "Clementine di Calabria PGI ripen in the citrus groves of the Piana di Sibari.",
+
+  // ── Tropea ────────────────────────────────────────────────────────────
+  "Tropea si affaccia dalla rupe sulla Costa degli Dei, tra terreni sabbiosi e terrazzamenti sul mare.":
+    "Tropea looks out from its cliff over the Costa degli Dei, among sandy soils and terraces above the sea.",
+  "Il clima mite e le brezze costanti accompagnano le colture, e le piogge ricaricano le falde.":
+    "The mild climate and steady breezes accompany the crops, and the rains recharge the aquifers.",
+  "Nella piana costiera crescono cipolla rossa, olivi, agrumi e fichi, con orti di pomodori e peperoni; la raccolta è quasi manuale.":
+    "On the coastal plain red onion, olives, citrus fruit and figs grow, with gardens of tomatoes and peppers; harvesting is almost entirely manual.",
+  "Le famiglie lavorano conserve e liquori, e la pesca completa la tavola.":
+    "Families make preserves and liqueurs, and fishing completes the table.",
+  "La Cipolla Rossa di Tropea IGP è il simbolo della città, dolce e croccante, tutelata da un disciplinare che regola la zona.":
+    "Cipolla Rossa di Tropea PGI is the symbol of the town, sweet and crisp, protected by a production code that governs the area.",
+  "Olio, fichi secchi e conserve raccontano una filiera breve tra mare e terra.":
+    "Olive oil, dried figs and preserves tell of a short supply chain between sea and land.",
 };
