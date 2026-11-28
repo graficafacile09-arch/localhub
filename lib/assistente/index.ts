@@ -184,10 +184,10 @@ import {
   selezionaProdottiSuggeritiPino,
   famigliaProdottoPino,
       vinoDaAppendereAlimento,
-    mancaRicettaAlimento,
+        mancaRicettaAlimento,
     ricettaCalabreseDiRiserva,
-
 } from "./suggerimenti-catalogo";
+import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
   rilevaDomandaAggregata,
@@ -3930,9 +3930,19 @@ export async function chatConAssistente(
     // della sezione vino, così la risposta non resta mai con il solo vino.
     const rispostaSenzaRicetta =
       famigliaChef === "alimento" && mancaRicettaAlimento(rispostaChefBase);
+    // Scheda vino senza testo utile (rate limit): ricetta della sua tipologia,
+    // mai la frittata di cipolla, che resta solo per gli alimenti.
+    const rispostaVinoSenzaTesto =
+      famigliaChef === "vino" && mancaRicettaAlimento(rispostaChefBase);
     const rispostaConRicetta = rispostaSenzaRicetta
       ? ricettaCalabreseDiRiserva(soggettoPagina ?? domanda)
-      : rispostaChefBase;
+      : rispostaVinoSenzaTesto
+        ? ricettaFallbackPerVino(
+            soggettoPagina ?? domanda,
+            "",
+            suggerimentiChef.map((s) => ({ nome: s.nome, slug: s.slug }))
+          )
+        : rispostaChefBase;
     const vinoMancante =
       famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaConRicetta) : null;
     const rispostaChef = vinoMancante

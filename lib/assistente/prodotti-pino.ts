@@ -222,20 +222,107 @@ export function bloccoDolceFinitoPino(query: string): string {
   ].join("\n");
 }
 
+/** Tipologia del vino aperto: determina il piatto e l'abbinamento. */
+export type TipologiaVinoPino = "bianco" | "rosato" | "rosso" | "dolce-passito";
+
+/**
+ * Tipologia del vino dal nome e dalla descrizione. I passiti, il moscato e i
+ * liquori hanno la precedenza sul colore; poi rosato, rosso e bianco.
+ */
+export function tipologiaVinoPino(nome: string, descrizione = ""): TipologiaVinoPino {
+  const testo = normalizza(`${nome} ${descrizione}`);
+  if (/(?:^|[^a-zà-ü])(passit\w*|moscat\w*|governo|liquor\w*|dolce|vendemmia tardiva)(?![a-zà-ü])/.test(testo)) return "dolce-passito";
+  if (/(?:^|[^a-zà-ü])(rosat\w*|rose)(?![a-zà-ü])/.test(testo)) return "rosato";
+  if (/(?:^|[^a-zà-ü])(rossi?|riserva|ciro|cir[oò]|nero|aglianico|gaglioppo|magliocco)(?![a-zà-ü])/.test(testo)) return "rosso";
+  return "bianco";
+}
+
+/** Piatto e abbinamento calibrati sulla tipologia del vino. */
+const ABBINAMENTI_VINO_PINO: Record<TipologiaVinoPino, { piatto: string; abbinamenti: string }> = {
+  bianco: {
+    piatto: "un piatto di mare o delicato, es. Linguine con alici di Scilla, mollica tostata e finocchietto, oppure Baccalà alla cosentina",
+    abbinamenti: "alicette, olio extravergine d'oliva, formaggi freschi",
+  },
+  rosato: {
+    piatto: "un piatto versatile e saporito, es. Fileja con cipolla rossa di Tropea, 'nduja dolce e ricotta affumicata, oppure Polpette di melanzane calabresi",
+    abbinamenti: "salumi, formaggi e conserve compatibili",
+  },
+  rosso: {
+    piatto: "un piatto ricco e strutturato, es. Maccheroni al ferretto con ragù di suino nero calabrese e Caciocavallo Silano DOP, oppure Tagliere di Soppressata di Calabria DOP, Capocollo e Pecorino Crotonese stagionato",
+    abbinamenti: "salumi e formaggi stagionati",
+  },
+  "dolce-passito": {
+    piatto: "nessun piatto salato: l'abbinamento è con i dolci tipici calabresi, es. Piparelle di Villa San Giovanni, Bocconotti di Mormanno, Pitta 'mpigliata o Fichi di Cosenza DOP",
+    abbinamenti: "dolci tipici presenti nel catalogo",
+  },
+};
+
 /**
  * Blocco per un vino o una bevanda aperta: vietato abbinare altri vini o
- * liquori; si propone un piatto calabrese e solo cibi gastronomici del catalogo.
+ * liquori; il piatto e i cibi del catalogo dipendono dalla tipologia del vino.
  * Restituisce una stringa vuota quando la domanda non riguarda un vino.
  */
-export function bloccoVinoProdottoPino(query: string): string {
+export function bloccoVinoProdottoPino(query: string, descrizione = ""): string {
   if (eProdottoFinitoPino(query) || !eBevandaProdottoPino(query)) return "";
 
+  const tipo = tipologiaVinoPino(query, descrizione);
+  const regole = ABBINAMENTI_VINO_PINO[tipo];
   return [
-    "QUESTO È UN VINO O UNA BEVANDA — DIVIETO ASSOLUTO DI ABBINARE ALTRI VINI:",
+    `QUESTO È UN VINO (${tipo.toUpperCase()}) — DIVIETO ASSOLUTO DI ABBINARE ALTRI VINI:`,
     "- NON abbinare mai un altro vino o liquore: niente altre etichette, passiti, amari o liquori come abbinamento.",
-    "- Proponi un piatto tradizionale calabrese da cucinare con questo vino.",
-    "- Abbina esclusivamente prodotti gastronomici dal catalogo (formaggi come Pecorino del Pollino o Caciocavallo Silano, salumi come Soppressata, Capocollo o 'Nduja, pasta, conserve, stocco, funghi porcini), linkati con /prodotto/[slug] da <suggerimenti_catalogo>.",
+    `- Proponi ${regole.piatto}.`,
+    `- Abbina esclusivamente prodotti gastronomici dal catalogo (${regole.abbinamenti}), linkati con /prodotto/[slug] da <suggerimenti_catalogo>.`,
   ].join("\n");
+}
+
+/** Ricetta calabrese di riserva per ogni tipologia di vino, mai la frittata di cipolla. */
+const RICETTE_VINO_PINO: Record<TipologiaVinoPino, { nome: string; ingredienti: string; preparazione: string }> = {
+  bianco: {
+    nome: "Linguine con alici di Scilla, mollica tostata e finocchietto",
+    ingredienti: "320 g di linguine, 300 g di alici fresche, 80 g di mollica di pane tostata, 1 mazzetto di finocchietto selvatico, 1 spicchio d'aglio, olio extravergine, peperoncino, sale.",
+    preparazione: "Pulisci le alici e falle sfumare con aglio e olio. Lessa le linguine, saltale con le alici, il finocchietto tritato e un pizzico di peperoncino. Completa con la mollica tostata.",
+  },
+  rosato: {
+    nome: "Polpette di melanzane calabresi",
+    ingredienti: "4 melanzane lunghe, 100 g di pane raffermo, 80 g di pecorino grattugiato, 2 uova, 1 spicchio d'aglio, basilico, olio per friggere, sale.",
+    preparazione: "Cuoci le melanzane al vapore e schiacciale. Unisci pane ammollato e strizzato, pecorino, uova, aglio tritato, basilico e sale. Forma le polpette, infarinale e friggile.",
+  },
+  rosso: {
+    nome: "Maccheroni al ferretto con ragù di suino nero calabrese",
+    ingredienti: "400 g di maccheroni al ferretto, 400 g di polpa di suino nero calabrese, 1 cipolla, 1 carota, 1 costa di sedano, 500 g di passata di pomodoro, vino rosso, Caciocavallo Silano DOP grattugiato, olio, sale, pepe.",
+    preparazione: "Rosola la carne nell'olio con il battuto di cipolla, carota e sedano. Sfuma con il vino, aggiungi la passata e cuoci per almeno 2 ore a fuoco basso. Lessa i maccheroni, condiscili con il ragù e il Caciocavallo grattugiato.",
+  },
+  "dolce-passito": {
+    nome: "Abbinamento con dolci tipici calabresi",
+    ingredienti: "Piparelle di Villa San Giovanni, Bocconotti di Mormanno o Pitta 'mpigliata, Fichi di Cosenza DOP.",
+    preparazione: "Nessuna cottura: servi il vino a temperatura adeguata con i dolci tipici, scegliendo tra i dolci presenti nel catalogo.",
+  },
+};
+
+/**
+ * Paracadute per una scheda vino quando il modello non risponde: restituisce la
+ * ricetta della tipologia giusta, con i prodotti gastronomici reali del catalogo.
+ * Mai la frittata di cipolla: quella resta solo per gli alimenti.
+ */
+export function ricettaFallbackPerVino(
+  nomeVino: string,
+  descrizioneVino: string,
+  suggerimentiCatalogo: { nome: string; slug: string }[]
+): string {
+  const tipo = tipologiaVinoPino(nomeVino, descrizioneVino);
+  const ricetta = RICETTE_VINO_PINO[tipo];
+  const cibi = suggerimentiCatalogo
+    // Per un passito si linkano i dolci del catalogo; per gli altri vini, cibi salati.
+    .filter((s) => !eBevandaProdottoPino(s.nome))
+    .filter((s) => (tipo === "dolce-passito" ? eProdottoFinitoPino(s.nome) : !eProdottoFinitoPino(s.nome)))
+    .slice(0, 3)
+    .map((s) => `[${s.nome}](/prodotto/${s.slug})`);
+  return [
+    `**1. La Ricetta: ${ricetta.nome}**`,
+    `- *Ingredienti (4 pers.):* ${ricetta.ingredienti}`,
+    `- *Preparazione:* ${ricetta.preparazione}`,
+    cibi.length > 0 ? `**Prodotti dal catalogo da abbinare:** ${cibi.join(", ")}.` : "",
+  ].filter(Boolean).join("\n");
 }
 
 /**
