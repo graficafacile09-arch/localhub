@@ -41,7 +41,7 @@ const RE_DOLCE_FINITO =
  * alimento da cucinare.
  */
 const RE_BEVANDA =
-  /\b(vin[oi]|vitign[oi]|cirò|ciro|gaglioppo|magliocco|mantonico|greco|aglianico|savuto|bivongi|verbicaro|pecorello|moscato|grappa|distillat|birra|spumante|passito)\b/;
+  /\b(vin[oi]|vitign[oi]|cir[oò]|gaglioppo|magliocco|mantonico|montonico|greco|aglianico|savuto|bivongi|verbicaro|pecorello|moscato|grappa|distillat\w*|birra|spumante|passito|doc)(?![a-zà-ü])/;
 
 /** Vero per un dolce o un prodotto finito pronto al consumo. */
 export function eProdottoFinitoPino(nome: string): boolean {
@@ -223,6 +223,22 @@ export function bloccoDolceFinitoPino(query: string): string {
 }
 
 /**
+ * Blocco per un vino o una bevanda aperta: vietato abbinare altri vini o
+ * liquori; si propone un piatto calabrese e solo cibi gastronomici del catalogo.
+ * Restituisce una stringa vuota quando la domanda non riguarda un vino.
+ */
+export function bloccoVinoProdottoPino(query: string): string {
+  if (eProdottoFinitoPino(query) || !eBevandaProdottoPino(query)) return "";
+
+  return [
+    "QUESTO È UN VINO O UNA BEVANDA — DIVIETO ASSOLUTO DI ABBINARE ALTRI VINI:",
+    "- NON abbinare mai un altro vino o liquore: niente altre etichette, passiti, amari o liquori come abbinamento.",
+    "- Proponi un piatto tradizionale calabrese da cucinare con questo vino.",
+    "- Abbina esclusivamente prodotti gastronomici dal catalogo (formaggi come Pecorino del Pollino o Caciocavallo Silano, salumi come Soppressata, Capocollo o 'Nduja, pasta, conserve, stocco, funghi porcini), linkati con /prodotto/[slug] da <suggerimenti_catalogo>.",
+  ].join("\n");
+}
+
+/**
  * Blocco di istruzioni per gli alimenti da cucinare: una ricetta completa e un
  * vino concreto, mai una descrizione organolettica o un consiglio soft.
  */
@@ -233,6 +249,7 @@ export function bloccoAlimentoDaCucinarePino(query: string): string {
     "ALIMENTO DA CUCINARE — RISPOSTA IN DUE SEZIONI, NIENTE DESCRIZIONI GENERICHE:",
     "- È vietato limitarsi a una descrizione organolettica del prodotto o a consigli soft e generici («si può usare in insalata o nei soffritti», «ottimo con i formaggi»).",
     "- LIMITE FERREO: massimo 150-180 parole totali, senza introduzioni né chiacchiere organolettiche.",
+    "- REGOLA #1: prima scrivi SEMPRE la ricetta, poi il vino. Mai la sezione vino senza la ricetta.",
     "- Schema obbligatorio, in quest'ordine:",
     "  **1. La Ricetta: [Titolo]**",
     "  - *Ingredienti (4 pers.):* elenco sintetico su 1-2 righe.",

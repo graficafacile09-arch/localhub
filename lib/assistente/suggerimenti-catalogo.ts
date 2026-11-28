@@ -77,12 +77,50 @@ export function vinoDaAppendereAlimento(
   return vino;
 }
 
+/**
+ * Paracadute sulla ricetta di un alimento: vero quando la risposta non contiene
+ * una ricetta completa (ingredienti o preparazione mancanti, o il messaggio di
+ * cortesia al posto del testo), per esempio dopo un rate limit di Groq.
+ */
+export function mancaRicettaAlimento(testo: string): boolean {
+  const t = testo.toLowerCase();
+  const haIngredienti = /ingredienti/.test(t);
+  const haPreparazione = /preparazione|procedimento/.test(t);
+  const cortesia = /non riesco a rispondere|riprova tra poco|i can't answer this right now/.test(t);
+  return cortesia || !haIngredienti || !haPreparazione;
+}
+
+/**
+ * Ricetta calabrese di riserva, calibrata sull'alimento. Per gli ortaggi noti
+ * usa una ricetta dedicata; per il resto una ricetta generica sull'ingrediente.
+ */
+export function ricettaCalabreseDiRiserva(nome: string): string {
+  const n = nome.toLowerCase();
+  if (/cipoll/.test(n)) {
+    return [
+      "**1. La Ricetta: Frittata calabrese con Cipolla bianca di Castrovillari e Pecorino del Pollino**",
+      "- *Ingredienti (4 pers.):* 6 uova, 2 cipolle bianche di Castrovillari, 80 g di Pecorino del Pollino grattugiato, 3 cucchiai di olio extravergine, sale e pepe.",
+      "- *Preparazione:* affetta sottilmente le cipolle e falle appassire piano nell'olio per 20 minuti, finché sono dolci. Sbatti le uova con il pecorino, sale e pepe, versa sulle cipolle e cuoci a fuoco basso con coperchio per 8-10 minuti. Gira o finisci sotto il grill fino a dorare.",
+    ].join("\n");
+  }
+  return [
+    `**1. La Ricetta: ${nome} alla calabrese**`,
+    `- *Ingredienti (4 pers.):* 400 g di ${nome}, 3 cucchiai di olio extravergine d'oliva, 1 spicchio d'aglio, sale, pepe e un pizzico di peperoncino.`,
+    `- *Preparazione:* pulisci e taglia ${nome} a pezzi regolari. Soffriggi l'aglio nell'olio, aggiungi il prodotto, sala e cuoci a fuoco medio con coperchio finché è tenero, circa 20 minuti. Termina con peperoncino e un filo d'olio a crudo.`,
+  ].join("\n");
+}
+
 export function selezionaProdottiSuggeritiPino(
-  suggerimenti: SuggerimentoCatalogo[],
+  suggerimentiGrezzi: SuggerimentoCatalogo[],
   testo: string,
   massimo = 3,
   famiglia: CategoriaProdottoPino | null = null
 ): ProdottoRicerca[] {
+  // Su un vino non si abbinano altri vini o liquori: restano solo i cibi.
+  const suggerimenti =
+    famiglia === "vino"
+      ? suggerimentiGrezzi.filter((s) => !eBevandaSuggerimento(s))
+      : suggerimentiGrezzi;
   const normalizzato = normalizzaTesto(testo);
   const citati = suggerimenti.filter((s) => {
     const nome = normalizzaTesto(s.nome);
@@ -107,6 +145,12 @@ export function selezionaProdottiSuggeritiPino(
 
 function eVinoCalabreseSuggerimento(s: SuggerimentoCatalogo): boolean {
   return eBevandaProdottoPino(`${s.nome} ${s.categoria ?? ""}`) && !eProdottoFinitoPino(s.nome);
+}
+
+/** Vero per vini, passiti e liquori: su un vino non vanno mai abbinati. */
+function eBevandaSuggerimento(s: SuggerimentoCatalogo): boolean {
+  const testo = `${s.nome} ${s.categoria ?? ""}`;
+  return eBevandaProdottoPino(testo) || /\b(liquor\w*|amar[oi])\b/.test(normalizzaTesto(testo));
 }
 
 type RigaProdottoCatalogo = {
@@ -372,7 +416,10 @@ export async function recuperaSuggerimentiCatalogoDinamici(
         : Promise.resolve([] as RigaProdottoCatalogo[]),
     ]);
     const righe = deduplicaPerSlug([...vini, ...mirati, ...recenti]);
-    const tutti = righe.filter((p) => Boolean(p.slug));
+    // Su un vino il catalogo offre solo cibo: nessun altro vino o liquore.
+    const tutti = righe.filter(
+      (p) => Boolean(p.slug) && !(famiglia === "vino" && eBevandaAbbinamentoPino(p))
+    );
     const ordinati = ordinaCandidatiPino(tutti, famiglia);
 
     // Filtro per parola chiave senza risultati: il catalogo attivo resta visibile

@@ -183,7 +183,10 @@ import {
   componiRispostaChefPino,
   selezionaProdottiSuggeritiPino,
   famigliaProdottoPino,
-  vinoDaAppendereAlimento,
+      vinoDaAppendereAlimento,
+    mancaRicettaAlimento,
+    ricettaCalabreseDiRiserva,
+
 } from "./suggerimenti-catalogo";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
@@ -3922,11 +3925,19 @@ export async function chatConAssistente(
     // Post-controllo deterministico su un alimento: il vino calabrese del
     // catalogo deve comparire nella risposta. Se il modello non l'ha linkato,
     // lo aggiungiamo in fondo, con lo stesso schema della sezione vino.
-    const vinoMancante =
-      famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaChefBase) : null;
-    const rispostaChef = vinoMancante
-      ? `${rispostaChefBase}\n\n**2. Il Vino Abbinato**\nTi consiglio [${vinoMancante.nome}](/prodotto/${vinoMancante.slug}), perfetto per bilanciare la dolcezza e l'aromaticità del piatto.`
+    // Paracadute sulla ricetta: se la risposta non ha ingredienti e preparazione
+    // (rate limit, testo troncato, cortesia), la ricetta di riserva entra prima
+    // della sezione vino, così la risposta non resta mai con il solo vino.
+    const rispostaSenzaRicetta =
+      famigliaChef === "alimento" && mancaRicettaAlimento(rispostaChefBase);
+    const rispostaConRicetta = rispostaSenzaRicetta
+      ? ricettaCalabreseDiRiserva(soggettoPagina ?? domanda)
       : rispostaChefBase;
+    const vinoMancante =
+      famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaConRicetta) : null;
+    const rispostaChef = vinoMancante
+      ? `${rispostaConRicetta}\n\n**2. Il Vino Abbinato**\nTi consiglio [${vinoMancante.nome}](/prodotto/${vinoMancante.slug}), perfetto per bilanciare la dolcezza e l'aromaticità del piatto.`
+      : rispostaConRicetta;
     return esci("chef_territorio_ai", {
       risposta: rispostaChef,
       negozi: [],
