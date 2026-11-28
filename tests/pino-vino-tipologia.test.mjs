@@ -6,6 +6,17 @@ import {
   tipologiaVinoPino,
 } from "../lib/assistente/prodotti-pino.ts";
 import { selezionaProdottiSuggeritiPino } from "../lib/assistente/suggerimenti-catalogo.ts";
+import { categoriaProdottoPino } from "../lib/assistente/prodotti-pino.ts";
+import { ricettaCalabreseDiRiserva } from "../lib/assistente/suggerimenti-catalogo.ts";
+
+test("peperoncino e spezie sono alimenti da cucinare, con ricetta dedicata", () => {
+  assert.equal(categoriaProdottoPino("Peperoncino di Calabria IGP"), "alimento");
+  assert.equal(categoriaProdottoPino("Crusco di Senise in polvere"), "alimento");
+  const ricetta = ricettaCalabreseDiRiserva("Peperoncino di Calabria IGP");
+  assert.match(ricetta, /La Ricetta/);
+  assert.match(ricetta, /Spaghetti aglio, olio e Peperoncino di Calabria IGP/);
+  assert.ok(!/frittata/i.test(ricetta), "peperoncino con frittata di cipolla");
+});
 
 const CATALOGO = [
   { nome: "Pecorino del Pollino", slug: "pecorino-pollino", categoria: "Formaggi" },

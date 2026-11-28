@@ -103,6 +103,13 @@ export function ricettaCalabreseDiRiserva(nome: string): string {
       "- *Preparazione:* affetta sottilmente le cipolle e falle appassire piano nell'olio per 20 minuti, finché sono dolci. Sbatti le uova con il pecorino, sale e pepe, versa sulle cipolle e cuoci a fuoco basso con coperchio per 8-10 minuti. Gira o finisci sotto il grill fino a dorare.",
     ].join("\n");
   }
+  if (/peperoncin|peperon|crusco|spezi|erba|origan|finocchiet/.test(n)) {
+    return [
+      `**1. La Ricetta: Spaghetti aglio, olio e ${nome} calabrese**`,
+      `- *Ingredienti (4 pers.):* 320 g di spaghetti, 5 cucchiai di olio extravergine d'oliva, 2 spicchi d'aglio, 1 cucchiaino di ${nome} calabrese, prezzemolo tritato, sale.`,
+      `- *Preparazione:* lessa gli spaghetti in acqua salata. Scalda l'olio con l'aglio a fettine senza farlo scurire, aggiungi ${nome} e spegni subito. Scola la pasta al dente, saltala nel condimento con un mestolo di acqua di cottura e il prezzemolo.`,
+    ].join("\n");
+  }
   return [
     `**1. La Ricetta: ${nome} alla calabrese**`,
     `- *Ingredienti (4 pers.):* 400 g di ${nome}, 3 cucchiai di olio extravergine d'oliva, 1 spicchio d'aglio, sale, pepe e un pizzico di peperoncino.`,
@@ -233,6 +240,14 @@ const TERMINI_COMPLEMENTI_ALIMENTO = [
   "guanciale",
   "peperoncino",
   "pane",
+  // Ingredienti-chiave delle ricette: così il modello ha gli slug per linkarli.
+  "pasta",
+  "fileja",
+  "cipolla",
+  "patata",
+  "fagiol",
+  "nduja",
+  "salumi",
 ];
 
 // Cibo gastronomico da abbinare quando la domanda è su un vino.
