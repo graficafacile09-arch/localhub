@@ -1,0 +1,46 @@
+/**
+ * RADICISCAN — RICONGIUNGIMENTO DELLE PAROLE SPEZZATE DALL'OCR
+ *
+ * Nessuna rete: la funzione è pura.
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+
+const { normalizzaNomeProdottoRadiciScan } = await import(
+  "@/lib/radiscan/normalizza-testo-ocr"
+);
+
+test("ricongiunge Salsiccia spezzata da uno spazio", () => {
+  assert.equal(
+    normalizzaNomeProdottoRadiciScan("Sal siccia di Calabria DOP"),
+    "Salsiccia di Calabria DOP"
+  );
+});
+
+test("ricongiunge Soppressata sillabata con trattino", () => {
+  assert.equal(
+    normalizzaNomeProdottoRadiciScan("Soppres-sata di Calabria"),
+    "Soppressata di Calabria"
+  );
+});
+
+test("ricongiunge Caciocavallo spezzato da spazio", () => {
+  assert.equal(
+    normalizzaNomeProdottoRadiciScan("Cacioca vallo Silano"),
+    "Caciocavallo Silano"
+  );
+});
+
+test("lascia invariati i nomi già corretti e non tocca il resto del testo", () => {
+  assert.equal(
+    normalizzaNomeProdottoRadiciScan("Pecorino Crotonese DOP"),
+    "Pecorino Crotonese DOP"
+  );
+});
+
+test("riduce gli spazi multipli e i caratteri di controllo", () => {
+  assert.equal(
+    normalizzaNomeProdottoRadiciScan("  Sal   siccia\u0001  di Calabria "),
+    "Salsiccia di Calabria"
+  );
+});

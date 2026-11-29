@@ -1,4 +1,5 @@
 import { SCHEMI_QUALITA } from "./fonti";
+import { normalizzaNomeProdottoRadiciScan } from "./normalizza-testo-ocr";
 import type { RiconoscimentoAi } from "./tipi";
 
 /**
@@ -304,6 +305,8 @@ export function analizzaOutputModello(testo: string): EsitoSchema {
     MAX_TESTO_BREVE
   );
   if (!prodotto) return { ok: false, motivo: "campo prodotto assente o vuoto" };
+  // Ricongiunge le parole spezzate dall'OCR (es. "Sal siccia" → "Salsiccia").
+  const prodottoNormalizzato = normalizzaNomeProdottoRadiciScan(prodotto);
 
   // Il modello a volte scambia la dicitura del bollino per il nome della
   // denominazione. In quel caso il nome del prodotto è l'unico dato leggibile:
@@ -317,7 +320,7 @@ export function analizzaOutputModello(testo: string): EsitoSchema {
     avvisi.push(
       "denominazione_proposta generica: usato il nome del prodotto come denominazione"
     );
-    denominazioneProposta = prodotto;
+    denominazioneProposta = prodottoNormalizzato;
   }
 
   const codiceBarreGrezzo = testoNormalizzato(
@@ -329,7 +332,7 @@ export function analizzaOutputModello(testo: string): EsitoSchema {
     ok: true,
     valore: {
       riconoscimento: {
-        prodotto,
+        prodotto: prodottoNormalizzato,
         categoria: testoNormalizzato(leggi("categoria", "category"), MAX_TESTO),
         denominazioneProposta,
         territorioProposto: testoNormalizzato(

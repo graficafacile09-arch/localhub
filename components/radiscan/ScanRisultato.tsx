@@ -25,6 +25,7 @@ import type {
   SintesiVerificaWeb,
   ValutazioneProvenienza,
 } from "@/lib/radiscan/tipi";
+import { normalizzaNomeProdottoRadiciScan } from "@/lib/radiscan/normalizza-testo-ocr";
 import {
   denominazioneUfficialmenteRegistrata,
   ETICHETTE_GRUPPO,
@@ -1091,7 +1092,9 @@ export default function ScanRisultato({
     ? ({ DOP: "Denominazione di Origine Protetta", PDO: "Denominazione di Origine Protetta", IGP: "Indicazione Geografica Protetta", PGI: "Indicazione Geografica Protetta", STG: "Specialità Tradizionale Garantita", TSG: "Specialità Tradizionale Garantita" } as Record<string, string>)[siglaUe] ?? null
     : null;
   const titoloUfficiale = rimuoviSiglaFinale(
-    riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
+    normalizzaNomeProdottoRadiciScan(
+      riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
+    )
   );
   const Icona = stile.icona;
 
