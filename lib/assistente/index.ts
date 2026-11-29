@@ -52,7 +52,7 @@ import {
 } from "./apprendimento";
 import { alternativeBisognoPino, rilevaBisognoPino } from "./bisogni";
 import { rispostaIdentitaPino } from "./identity";
-import { costruisciEntitaCorrentePino } from "./entita-corrente";
+import { costruisciEntitaCorrentePino, slugEntitaCorrente } from "./entita-corrente";
 import { rispostaSalutoPino, rispostaRelazionalePino, rispostaPreferenzaLinguaPino } from "./greetings";
 import {
   CATEGORIE_REGALO,
@@ -3978,12 +3978,18 @@ export async function chatConAssistente(
       vinoScelto && !hasVinoReale
         ? `${rispostaConRicetta}\n\n**Il Vino Abbinato**\nPer esaltare al meglio questo piatto ti consiglio [${vinoScelto.nome}](/prodotto/${vinoScelto.slug}): fresco, equilibrato e perfetto per accompagnare i profumi calabresi.`
         : rispostaConRicetta;
+    // Il prodotto aperto in pagina non deve auto-linkarsi: né il titolo della
+    // scheda né il nome ripetuto nella ricetta diventano link a se stesso.
+    const entitaPagina = slugEntitaCorrente(paginaCorrente);
     const { testoArricchito: rispostaChef, prodottiCollegati } = applicaLinkCatalogoInRisposta(
       rispostaPrimaDelLink,
-      catalogoAttivo
+      catalogoAttivo,
+      { slugEscluso: entitaPagina?.tipo === "prodotto" ? entitaPagina.slug : null }
     );
     const cardChef = selezionaProdottiSuggeritiPino(suggerimentiChef, rispostaChef, 3, famigliaChef);
-    const cardCollegate = prodottiCollegati.slice(0, 4).map((p) => ({
+    // Una ricetta può citare molti ingredienti: ogni ingrediente linkato deve
+    // avere la sua mini-card, non solo i primi quattro.
+    const cardCollegate = prodottiCollegati.slice(0, 8).map((p) => ({
       id: p.id,
       slug: p.slug,
       negozio_id: p.negozio_id,
@@ -3993,7 +3999,7 @@ export async function chatConAssistente(
       prezzo: p.prezzo ?? 0,
       negozio_nome: "",
       immagine_principale: p.immagine,
-      ha_varianti: Array.isArray(p.varianti) && p.varianti.length > 0,
+      ha_varianti: p.ha_varianti === true || (Array.isArray(p.varianti) && p.varianti.length > 0),
       quantita_disponibile: p.quantita,
       quantita_riservata: null,
     }));
@@ -4011,7 +4017,9 @@ export async function chatConAssistente(
             prezzo: vinoScelto.prezzo ?? 0,
             negozio_nome: "",
             immagine_principale: vinoScelto.immagine,
-            ha_varianti: Array.isArray(vinoScelto.varianti) && vinoScelto.varianti.length > 0,
+            ha_varianti:
+              vinoScelto.ha_varianti === true ||
+              (Array.isArray(vinoScelto.varianti) && vinoScelto.varianti.length > 0),
             quantita_disponibile: vinoScelto.quantita,
             quantita_riservata: null,
           }]
@@ -4020,7 +4028,7 @@ export async function chatConAssistente(
       ...cardCollegate,
       ...cardVino,
       ...cardChef.filter((c) => !idCard.has(String(c.slug)) && c.slug !== vinoScelto?.slug),
-    ].slice(0, 4);
+    ].slice(0, 8);
     return esci("chef_territorio_ai", {
       risposta: rispostaChef,
       negozi: [],

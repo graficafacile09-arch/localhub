@@ -61,3 +61,76 @@ test("senza catalogo o testo vuoto restituisce il testo invariato", () => {
   });
   assert.equal(applicaLinkCatalogoInRisposta("", catalogo).testoArricchito, "");
 });
+
+// ─── Ingredienti culinari → prodotti reali (con i Presìdi Slow Food) ───────────
+
+const presidio = (nome, slug) => ({ ...prodotto(nome, slug), negozio_slug: "slow-food-shop" });
+
+const catalogoPresidi = [
+  presidio("Aglio rosa di Nicastro", "aglio-rosa-di-nicastro"),
+  presidio("Olio extravergine Oliva geracese", "oliva-geracese"),
+  presidio("Fagiolo poverello bianco", "fagiolo-poverello"),
+  presidio("Caciocavallo di Ciminà", "caciocavallo-di-cimina"),
+  presidio("Melanzana violetta di Longobardi", "melanzana-violetta-di-longobardi"),
+  presidio("Arancia bionda tardiva di Trebisacce", "arancia-bionda-tardiva-di-trebisacce"),
+  presidio("Cipolla bianca di Castrovillari", "cipolla-bianca-di-castrovillari"),
+  presidio("Pomodorino siccagno di Zagarise", "pomodorino-seccagno-di-zagarise"),
+  prodotto("Cipolla di Tropea", "cipolla-di-tropea"),
+  prodotto("Fagioli Bianchi di Rotonda DOP", "fagioli-bianchi-rotonda-dop"),
+  prodotto("Caciocavallo Silano DOP", "caciocavallo-silano-dop"),
+  prodotto("Olio EVO Alto Crotonese DOP", "dop-olio-alto-crotonese"),
+];
+
+test("una ricetta con ingredienti base collega i Presìdi reali e le relative card", () => {
+  const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+    "Ingredienti: aglio, olio extravergine, fagioli e caciocavallo.",
+    catalogoPresidi
+  );
+  assert.ok(testoArricchito.includes("[aglio](/prodotto/aglio-rosa-di-nicastro)"));
+  assert.ok(
+    testoArricchito.includes("[olio extravergine](/prodotto/oliva-geracese)")
+  );
+  assert.ok(testoArricchito.includes("[fagioli](/prodotto/fagiolo-poverello)"));
+  assert.ok(testoArricchito.includes("[caciocavallo](/prodotto/caciocavallo-di-cimina)"));
+  // Card cliccabili sotto il messaggio: una per ingrediente collegato.
+  assert.deepEqual(prodottiCollegati.map((p) => p.slug), [
+    "aglio-rosa-di-nicastro",
+    "fagiolo-poverello",
+    "caciocavallo-di-cimina",
+    "oliva-geracese",
+  ]);
+});
+
+test("il Presidio Slow Food vince sui prodotti generici della stessa radice", () => {
+  const { prodottiCollegati } = applicaLinkCatalogoInRisposta(
+    "Servi con cipolla, melanzane e pomodorini.",
+    catalogoPresidi
+  );
+  assert.deepEqual(prodottiCollegati.map((p) => p.slug).sort(), [
+    "cipolla-bianca-di-castrovillari",
+    "melanzana-violetta-di-longobardi",
+    "pomodorino-seccagno-di-zagarise",
+  ]);
+});
+
+test("le forme plurali delle ricette trovano il prodotto singolare", () => {
+  const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+    "Aggiungi le arance a fine cottura.",
+    catalogoPresidi
+  );
+  assert.ok(testoArricchito.includes("[arance](/prodotto/arancia-bionda-tardiva-di-trebisacce)"));
+  assert.deepEqual(prodottiCollegati.map((p) => p.slug), ["arancia-bionda-tardiva-di-trebisacce"]);
+});
+
+test("non collega il prodotto aperto in pagina né i titoli", () => {
+  const testo = "# Aglio rosa di Nicastro\nIngredienti: aglio e olio extravergine.";
+  const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+    testo,
+    catalogoPresidi,
+    { slugEscluso: "aglio-rosa-di-nicastro" }
+  );
+  assert.ok(testoArricchito.startsWith("# Aglio rosa di Nicastro\n"));
+  assert.ok(!testoArricchito.includes("[aglio](/prodotto/aglio-rosa-di-nicastro)"));
+  assert.ok(testoArricchito.includes("[olio extravergine](/prodotto/oliva-geracese)"));
+  assert.deepEqual(prodottiCollegati.map((p) => p.slug), ["oliva-geracese"]);
+});

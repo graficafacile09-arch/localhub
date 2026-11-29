@@ -272,6 +272,14 @@ const TERMINI_COMPLEMENTI_ALIMENTO = [
   "fagiol",
   "nduja",
   "salumi",
+  // Presìdi Slow Food e ingredienti base delle ricette: aglio, melanzana,
+  // pomodorino, arancia, caprino entrano anche nella lettura mirata.
+  "aglio",
+  "melanzan",
+  "pomodor",
+  "arancia",
+  "caprin",
+  "piparelle",
 ];
 
 // Cibo gastronomico da abbinare quando la domanda è su un vino.
@@ -384,9 +392,21 @@ async function cercaProdottiCatalogo(
   return (data ?? []) as unknown as RigaProdottoCatalogo[];
 }
 
+// Negozio dei Presìdi Slow Food della Calabria: va sempre interrogato e i suoi
+// prodotti vanno preferiti negli abbinamenti.
+const SLUG_NEGOZIO_PRESIDI = "slow-food-shop";
+
+/** Vero per un Presidio Slow Food, un DOP/IGP o una De.Co. del catalogo. */
+function ePresidioPino(p: RigaProdottoCatalogo, idsPresidi: string[]): boolean {
+  if (idsPresidi.includes(String(p.negozio_id))) return true;
+  const nome = normalizzaTesto(p.nome);
+  return /\b(dop|igp|presidio)\b/.test(nome) || /\bd\.?e\.?c\.?o\.?\b/.test(nome);
+}
+
 function ordinaCandidatiPino(
   righe: RigaProdottoCatalogo[],
-  famiglia: CategoriaProdottoPino
+  famiglia: CategoriaProdottoPino,
+  idsPresidi: string[] = []
 ): RigaProdottoCatalogo[] {
   // Dolci e prodotti finiti: solo passiti, vini dolci e liquori, i più vicini
   // all'abbinamento per primi (Moscato al Governo, Greco di Bianco, liquori).
@@ -404,17 +424,27 @@ function ordinaCandidatiPino(
       .slice(0, 3);
     const complementi = righe
       .filter((p) => !eBevandaAbbinamentoPino(p) && eComplementoAlimentoPino(p))
-      .sort(
-        (a, b) =>
-          punteggioTermini(a, TERMINI_COMPLEMENTI_ALIMENTO) -
-          punteggioTermini(b, TERMINI_COMPLEMENTI_ALIMENTO)
-      );
+      .sort((a, b) => {
+        // I Presìdi Slow Food, DOP, IGP e De.Co. vengono prima: sono gli
+        // ingredienti che Pino deve citare quando la ricetta li richiede.
+        const presidio = Number(ePresidioPino(b, idsPresidi)) - Number(ePresidioPino(a, idsPresidi));
+        return presidio !== 0
+          ? presidio
+          : punteggioTermini(a, TERMINI_COMPLEMENTI_ALIMENTO) -
+              punteggioTermini(b, TERMINI_COMPLEMENTI_ALIMENTO);
+      });
     return [...vini, ...complementi];
   }
-  // Domanda su un vino: il cibo gastronomico di categorie note viene prima.
+  // Domanda su un vino: il cibo gastronomico di categorie note viene prima,
+  // con i Presìdi in testa.
   return righe
     .filter((p) => !eBevandaAbbinamentoPino(p) && String(p.categoria ?? "").trim() !== "")
-    .sort((a, b) => punteggioTermini(a, TERMINI_CIBO_VINO) - punteggioTermini(b, TERMINI_CIBO_VINO));
+    .sort((a, b) => {
+      const presidio = Number(ePresidioPino(b, idsPresidi)) - Number(ePresidioPino(a, idsPresidi));
+      return presidio !== 0
+        ? presidio
+        : punteggioTermini(a, TERMINI_CIBO_VINO) - punteggioTermini(b, TERMINI_CIBO_VINO);
+    });
 }
 
 /**
@@ -432,20 +462,25 @@ export async function recuperaSuggerimentiCatalogoDinamici(
     const db = createAdminSupabaseClient();
     const { data: negoziAttivi } = await db
       .from("negozi")
-      .select("id, nome")
+      .select("id, nome, slug")
       .eq("attivo", true)
       .is("deleted_at", null)
       .limit(500);
-    const negozi = (negoziAttivi ?? []) as { id: string; nome: string }[];
+    const negozi = (negoziAttivi ?? []) as { id: string; nome: string; slug: string | null }[];
     if (negozi.length === 0) return [];
     const nomeNegozio = new Map(negozi.map((n) => [String(n.id), n.nome]));
 
     const idsNegozi = negozi.map((n) => String(n.id));
+    // Slow Food Shop: interrogato sempre a parte, così i 14 Presìdi entrano
+    // nei suggerimenti anche quando le query per termine non li pescano.
+    const idsPresidi = negozi
+      .filter((n) => n.slug === SLUG_NEGOZIO_PRESIDI)
+      .map((n) => String(n.id));
 
     // Due letture in parallelo: una mirata sui termini dell'abbinamento (così i
     // passiti e le etichette calabresi entrano anche se sono righe vecchie) e
     // una recente come rete di sicurezza quando il catalogo non ha quei termini.
-    const [mirati, recenti, vini] = await Promise.all([
+    const [mirati, recenti, vini, presidi] = await Promise.all([
       cercaProdottiCatalogo(db, idsNegozi, terminiMiratiPino(famiglia), 60),
       cercaProdottiCatalogo(db, idsNegozi, null, 200),
       // Per un alimento: lettura dedicata ai vini calabresi, così la bottiglia
@@ -453,13 +488,17 @@ export async function recuperaSuggerimentiCatalogoDinamici(
       famiglia === "alimento"
         ? cercaProdottiCatalogo(db, idsNegozi, TERMINI_VINI_CALABRESI_DEDICATI, 40)
         : Promise.resolve([] as RigaProdottoCatalogo[]),
+      // Presìdi Slow Food: sempre presenti, prima degli altri suggerimenti.
+      idsPresidi.length > 0
+        ? cercaProdottiCatalogo(db, idsPresidi, null, 40)
+        : Promise.resolve([] as RigaProdottoCatalogo[]),
     ]);
-    const righe = deduplicaPerSlug([...vini, ...mirati, ...recenti]);
+    const righe = deduplicaPerSlug([...vini, ...presidi, ...mirati, ...recenti]);
     // Su un vino il catalogo offre solo cibo: nessun altro vino o liquore.
     const tutti = righe.filter(
       (p) => Boolean(p.slug) && !(famiglia === "vino" && eBevandaAbbinamentoPino(p))
     );
-    const ordinati = ordinaCandidatiPino(tutti, famiglia);
+    const ordinati = ordinaCandidatiPino(tutti, famiglia, idsPresidi);
 
     // Filtro per parola chiave senza risultati: il catalogo attivo resta visibile
     // con gastronomia e bevande, così il suggerimento non torna mai vuoto.
