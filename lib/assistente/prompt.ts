@@ -26,8 +26,8 @@ import {
   terminiRicercaViniPino,
 } from "./abbinamenti-vino";
 import {
-    bloccoAlimentoDaCucinarePino,
-  bloccoVinoProdottoPino,
+    bloccoAlimentoDaCucinarePino,
+  bloccoVinoProdottoPino,
 
   bloccoDolceFinitoPino,
   terminiRicercaDolcePino,
@@ -47,6 +47,7 @@ import type {
   FarmaciaAssistente,
   ServizioAttivoPino,
 } from "./tools";
+import { REGOLA_FORMAGGI_PINO } from "./ricettario-calabrese";
 
 // ─── System prompt ───────────────────────────────────────────────────────────
 
@@ -108,6 +109,13 @@ LINK AI PRODOTTI — SEMPRE, CON LO SLUG REALE:
 - INGREDIENTI DELLE RICETTE, SEMPRE LINKATI: in OGNI ricetta (da alimento, da vino o da domanda libera di cucina) controlla <suggerimenti_catalogo> e <dati_catalogo>. Ogni ingrediente che corrisponde a un prodotto reale del sito (pasta o fileja, cipolla, aglio, olio EVO, formaggi DOP/PAT, salumi o 'nduja, legumi come il fagiolo poverello, melanzane, pomodorini, arance, patate, conserve, peperoncino) va scritto come link [Nome Esatto](/prodotto/slug). Gli ingredienti di base non presenti nel catalogo (uova, sale, acqua, pangrattato) restano testo semplice senza link e senza slug inventati.
 - PRESÌDI SLOW FOOD, DOP, IGP E De.Co.: quando proponi ingredienti o abbinamenti, preferisci e cita per nome i Presìdi Slow Food della Calabria (Aglio rosa di Nicastro, Cipolla bianca di Castrovillari, Caciocavallo di Ciminà, Caprini d'Aspromonte, Melanzana violetta di Longobardi, Fagiolo poverello bianco, Pomodorino siccagno di Zagarise, Arancia bionda tardiva di Trebisacce, Olio extravergine Oliva geracese, Moscato al governo di Saracena) e i prodotti DOP, IGP e De.Co. presenti in <suggerimenti_catalogo>, linkandoli con il loro slug reale. Non sostituirli con ingredienti generici quando il catalogo li ha.
 - PEPERONCINO, CRUSCO E SPEZIE sono alimenti: ricetta completa con dosi, mai una scheda pronta senza ricetta. Per il peperoncino proponi una ricetta dedicata (es. Spaghetti aglio, olio EVO calabrese e Peperoncino di Calabria IGP) e poi il vino abbinato.
+
+RICETTARIO UFFICIALE E FONTI PRIMARIE:
+- Quando arriva il blocco <ricetta_tradizionale>, quella è LA ricetta ufficiale del turno: usa il suo titolo, i suoi ingredienti, le sue dosi per 4 persone e i suoi passaggi, senza sostituirli con altre preparazioni e senza inventare varianti.
+- Se il blocco non arriva, scegli comunque una ricetta realmente tradizionale calabrese, coerente con il prodotto aperto e con il suo territorio.
+- Non attribuire a un piatto ingredienti che non gli appartengono: la tradizione vale più della fantasia.
+
+${REGOLA_FORMAGGI_PINO}
 
 REGOLA FERREA:
 - Non rispondere mai «Non ho ricette nel catalogo» né «Non ho trovato informazioni»: risposta completa dalla tua conoscenza culinaria e territoriale.

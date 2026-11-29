@@ -193,6 +193,13 @@ import {
   estraiNomeProdottoPulito,
 } from "./suggerimenti-catalogo";
 import { garantisciVinoAbbinatoPino } from "./garanzia-vino";
+import {
+  cercaRicettaTradizionaleCalabrese,
+  componiRicettaTradizionalePino,
+  contieneErroreCarneDiCavalloPino,
+  formattaRicettaTradizionalePerPrompt,
+  idsRicetteGiaPropostePino,
+} from "./ricettario-calabrese";
 import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
@@ -3912,6 +3919,28 @@ export async function chatConAssistente(
       recuperaSuggerimentiCatalogoDinamici(contestoEntita || soggettoPagina, domanda),
       recuperaContestoTerritorioESito(domanda),
     ]);
+    // Ricetta autentica dal ricettario calabrese: è la fonte primaria del turno
+    // di cucina. La rotazione usa i titoli già comparsi in chat, così «un'altra
+    // ricetta» non ripropone la stessa e non pesca mai un piatto a caso.
+    const nomeProdottoChef =
+      soggettoPagina ?? estraiNomeProdottoPulito(domanda);
+    const vuoleRicettaCalabrese =
+      famigliaChef === "alimento" ||
+      (famigliaChef !== "vino" &&
+        famigliaChef !== "dolce" &&
+        isRichiestaChefSommelierOTerritorio(domanda));
+    const ricettaTradizionale = vuoleRicettaCalabrese
+      ? cercaRicettaTradizionaleCalabrese(
+          domanda,
+          nomeProdottoChef,
+          idsRicetteGiaPropostePino(
+            storico.map((messaggio) => messaggio.content).join("\n")
+          )
+        )
+      : null;
+    const bloccoRicettaTradizionale = ricettaTradizionale
+      ? formattaRicettaTradizionalePerPrompt(ricettaTradizionale)
+      : "";
     const bloccoSuggerimentiChef =
       suggerimentiChef.length > 0
         ? `<suggerimenti_catalogo>\n${suggerimentiChef
@@ -3926,6 +3955,7 @@ export async function chatConAssistente(
       storico,
       blocchi: [
         contestoEntita,
+        bloccoRicettaTradizionale,
         bloccoSuggerimentiChef,
         formattaContestoTerritorioESito(contestoTerritorioChef),
       ].filter(Boolean).join("\n\n"),
@@ -3944,21 +3974,31 @@ export async function chatConAssistente(
     // Paracadute sulla ricetta: se la risposta non ha ingredienti e preparazione
     // (rate limit, testo troncato, cortesia), la ricetta di riserva entra prima
     // della sezione vino, così la risposta non resta mai con il solo vino.
+    // Errore gastronomico bloccato: se il modello trasforma un formaggio in
+    // carne di cavallo, la ricetta autentica del ricettario prende il suo posto.
+    const rispostaChefSicura =
+      famigliaChef === "alimento" &&
+      ricettaTradizionale &&
+      contieneErroreCarneDiCavalloPino(rispostaChefBase)
+        ? componiRicettaTradizionalePino(ricettaTradizionale)
+        : rispostaChefBase;
     const rispostaSenzaRicetta =
-      famigliaChef === "alimento" && mancaRicettaAlimento(rispostaChefBase);
+      famigliaChef === "alimento" && mancaRicettaAlimento(rispostaChefSicura);
     // Scheda vino senza testo utile (rate limit): ricetta della sua tipologia,
     // mai la frittata di cipolla, che resta solo per gli alimenti.
     const rispostaVinoSenzaTesto =
-      famigliaChef === "vino" && mancaRicettaAlimento(rispostaChefBase);
+      famigliaChef === "vino" && mancaRicettaAlimento(rispostaChefSicura);
     const rispostaConRicetta = rispostaSenzaRicetta
-      ? ricettaCalabreseDiRiserva(soggettoPagina ?? estraiNomeProdottoPulito(domanda))
+      ? ricettaTradizionale
+        ? componiRicettaTradizionalePino(ricettaTradizionale)
+        : ricettaCalabreseDiRiserva(nomeProdottoChef)
       : rispostaVinoSenzaTesto
         ? ricettaFallbackPerVino(
             soggettoPagina ?? estraiNomeProdottoPulito(domanda),
             "",
             suggerimentiChef.map((s) => ({ nome: s.nome, slug: s.slug }))
           )
-        : rispostaChefBase;
+        : rispostaChefSicura;
     // Il prodotto aperto in pagina non deve auto-linkarsi: né il titolo della
     // scheda né il nome ripetuto nella ricetta diventano link a se stesso.
     const slugPagina = entitaPagina?.tipo === "prodotto" ? entitaPagina.slug : null;

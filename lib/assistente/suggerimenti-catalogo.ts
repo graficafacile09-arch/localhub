@@ -13,6 +13,10 @@ import { callGroqText } from "@/lib/ai/groq";
 import type { ProdottoRicerca } from "@/lib/ricerca-ai";
 import { buildFinalPrompt } from "./prompt";
 import {
+  cercaRicettaTradizionaleCalabrese,
+  componiRicettaTradizionalePino,
+} from "./ricettario-calabrese";
+import {
   categoriaProdottoPino,
   eBevandaDaAbbinarePino,
   eProdottoFinitoPino,
@@ -134,6 +138,10 @@ export function ricettaCalabreseDiRiserva(input: string): string {
       `- *Preparazione:* lessa gli spaghetti in acqua salata. Scalda l'olio con l'aglio a fettine senza farlo scurire, aggiungi ${nome} e spegni subito. Scola la pasta al dente, saltala nel condimento con un mestolo di acqua di cottura e il prezzemolo.`,
     ].join("\n");
   }
+  // Prodotto non coperto dai rami storici: la ricetta arriva dal ricettario
+  // tradizionale, non più da un template «prodotto alla calabrese».
+  const ricetta = cercaRicettaTradizionaleCalabrese(nome, nome);
+  if (ricetta) return componiRicettaTradizionalePino(ricetta);
   return [
     `**1. La Ricetta: ${nome} alla calabrese**`,
     `- *Ingredienti (4 pers.):* 400 g di ${nome}, 3 cucchiai di olio extravergine d'oliva, 1 spicchio d'aglio, sale, pepe e un pizzico di peperoncino.`,
