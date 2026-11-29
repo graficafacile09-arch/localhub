@@ -28,6 +28,7 @@ import {
 } from "./quote";
 import { VERSIONE_PROMPT } from "./prompt";
 import { estraiImmagine } from "./richiesta";
+import { normalizzaOggettoRisultatoRadiciScan } from "./normalizza-testo-ocr";
 import type { RepositoryRadiciScan, RigaAnalisi } from "./repository";
 import type {
   EsitoAnalisi,
@@ -421,7 +422,11 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
       }
     }
 
-    const { esito, meta, cache } = lavoro;
+    // Normalizzazione su tutto l'esito, anche quello letto dalla cache: una
+    // scansione salvata con una variante OCR spezzata viene ripulita in uscita.
+    const esitoPulito = normalizzaOggettoRisultatoRadiciScan(lavoro.esito);
+    const { meta, cache } = lavoro;
+    const esito = esitoPulito;
 
     // ── Rigenerazione della riga di archivio (una sola volta) ────────────
     let riga: RigaAnalisi;

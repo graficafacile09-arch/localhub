@@ -51,12 +51,44 @@ function applicaRegola(testo: string, canonica: string, sorgente: string): strin
  * caratteri di controllo.
  */
 export function normalizzaNomeProdottoRadiciScan(testo: string): string {
-  let risultato = testo
+  const pulito = testo
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+  return applicaRegoleProdotti(pulito);
+}
+
+/**
+ * Applica tutte le regole di ricongiungimento senza modificare il layout del
+ * testo (a capo, spazi). Usata sui testi lunghi, come l'OCR completo.
+ */
+function applicaRegoleProdotti(testo: string): string {
+  let risultato = testo;
   for (const [canonica, sorgente] of REGOLE_PRODOTTI) {
     risultato = applicaRegola(risultato, canonica, sorgente);
   }
   return risultato;
+}
+
+/**
+ * Normalizza ricorsivamente ogni stringa di un oggetto (o array) senza mutare
+ * l'originale. Le chiavi e i valori non stringa restano invariati, così la
+ * funzione può essere applicata all'intero esito di RadiciScan, incluso quello
+ * letto dalla cache. Le stringhe conservano a capo e spazi.
+ */
+export function normalizzaOggettoRisultatoRadiciScan<T>(valore: T): T {
+  if (typeof valore === "string") {
+    return applicaRegoleProdotti(valore) as T;
+  }
+  if (Array.isArray(valore)) {
+    return valore.map((voce) => normalizzaOggettoRisultatoRadiciScan(voce)) as T;
+  }
+  if (valore !== null && typeof valore === "object") {
+    const copia: Record<string, unknown> = {};
+    for (const [chiave, voce] of Object.entries(valore)) {
+      copia[chiave] = normalizzaOggettoRisultatoRadiciScan(voce);
+    }
+    return copia as T;
+  }
+  return valore;
 }

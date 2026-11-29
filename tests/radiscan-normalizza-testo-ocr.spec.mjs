@@ -6,9 +6,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const { normalizzaNomeProdottoRadiciScan } = await import(
-  "@/lib/radiscan/normalizza-testo-ocr"
-);
+const { normalizzaNomeProdottoRadiciScan, normalizzaOggettoRisultatoRadiciScan } =
+  await import("@/lib/radiscan/normalizza-testo-ocr");
 
 test("ricongiunge Salsiccia spezzata da uno spazio", () => {
   assert.equal(
@@ -56,4 +55,19 @@ test("corregge le varianti OCR con lettere mancanti all'inizio del testo", () =>
   assert.equal(normalizzaNomeProdottoRadiciScan("sal iccia"), "Salsiccia");
   assert.equal(normalizzaNomeProdottoRadiciScan("sal iccia di Calabria DOP"), "Salsiccia di Calabria DOP");
   assert.equal(normalizzaNomeProdottoRadiciScan("soppre ata di Calabria"), "Soppressata di Calabria");
+});
+
+test("normalizza ricorsivamente ogni stringa dell'esito senza mutarne l'originale", () => {
+  const originale = {
+    prodotto: "Sal siccia",
+    spiegazione: "Il nome è soppre ata di Calabria",
+    annidato: { lista: ["capo collo", 7, null] },
+    testoOcr: "Sal siccia\nDOP",
+  };
+  const pulito = normalizzaOggettoRisultatoRadiciScan(originale);
+  assert.equal(pulito.prodotto, "Salsiccia");
+  assert.equal(pulito.spiegazione, "Il nome è soppressata di Calabria");
+  assert.deepEqual(pulito.annidato.lista, ["Capocollo", 7, null]);
+  assert.equal(pulito.testoOcr, "Salsiccia\nDOP");
+  assert.equal(originale.prodotto, "Sal siccia");
 });
