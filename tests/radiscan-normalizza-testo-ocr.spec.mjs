@@ -51,3 +51,9 @@ test("riduce gli spazi multipli e i caratteri di controllo", () => {
     "Salsiccia di Calabria"
   );
 });
+
+test("corregge le varianti OCR con lettere mancanti all'inizio del testo", () => {
+  assert.equal(normalizzaNomeProdottoRadiciScan("sal iccia"), "Salsiccia");
+  assert.equal(normalizzaNomeProdottoRadiciScan("sal iccia di Calabria DOP"), "Salsiccia di Calabria DOP");
+  assert.equal(normalizzaNomeProdottoRadiciScan("soppre ata di Calabria"), "Soppressata di Calabria");
+});

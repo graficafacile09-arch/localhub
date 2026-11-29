@@ -843,7 +843,7 @@ function BloccoMultifonte({ esito }: { esito: EsitoAnalisi }) {
           </p>
           <p className="mt-2 text-sm font-bold text-[#1b3624]">
             {barcode.trovato
-              ? `${barcode.nome ?? "Prodotto senza nome"}${barcode.marchio ? ` · ${barcode.marchio}` : ""}`
+              ? `${normalizzaNomeProdottoRadiciScan(barcode.nome ?? "Prodotto senza nome")}${barcode.marchio ? ` · ${barcode.marchio}` : ""}`
               : "Nessuna scheda trovata"}
           </p>
           <p className="mt-1 text-xs leading-5 text-[#57534e]">
@@ -1059,7 +1059,7 @@ export default function ScanRisultato({
       }
     : riscontroDeCo
       ? {
-          titolo: `${riconoscimento.prodotto} — riconoscimento De.Co. documentato`,
+          titolo: `${normalizzaNomeProdottoRadiciScan(riconoscimento.prodotto ?? "")} — riconoscimento De.Co. documentato`,
           descrizione:
             "Le fonti lette documentano il riconoscimento comunale De.Co. per questo prodotto e territorio. La De.Co. non è una DOP, IGP o STG e non certifica la singola confezione, il lotto o il produttore.",
         }
@@ -1068,11 +1068,11 @@ export default function ScanRisultato({
           titolo: "DOP/IGP con riscontri online",
           descrizione: denominazioneLetta
             ? "Sono state trovate fonti online pertinenti che riportano questa denominazione come DOP/IGP. È un riscontro positivo sulla presenza della denominazione nelle fonti; la conferma del registro ufficiale e l'autenticità della singola confezione restano controlli separati."
-            : `Le fonti online pertinenti associano il nome prodotto specifico "${riconoscimento.prodotto}" a una denominazione DOP/IGP. La denominazione non è stata letta in etichetta: il riscontro riguarda il nome del prodotto, non una certificazione ufficiale. La conferma del registro e l'autenticità della singola confezione restano controlli separati.`,
+            : `Le fonti online pertinenti associano il nome prodotto specifico "${normalizzaNomeProdottoRadiciScan(riconoscimento.prodotto ?? "")}" a una denominazione DOP/IGP. La denominazione non è stata letta in etichetta: il riscontro riguarda il nome del prodotto, non una certificazione ufficiale. La conferma del registro e l'autenticità della singola confezione restano controlli separati.`,
         }
       : certificazioneBiologica
         ? {
-            titolo: `${riconoscimento.prodotto} — biologico dichiarato in etichetta`,
+            titolo: `${normalizzaNomeProdottoRadiciScan(riconoscimento.prodotto ?? "")} — biologico dichiarato in etichetta`,
             descrizione:
               "L'etichetta riporta la certificazione biologica" +
               (codiceBio ? ` con il codice dell'organismo di controllo ${codiceBio}` : "") +
@@ -1219,7 +1219,7 @@ export default function ScanRisultato({
       <div className="p-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="text-lg font-black leading-tight text-[#1b3624] md:text-xl">
-            {riconoscimento.prodotto?.trim() || "Prodotto non identificato"}
+            {normalizzaNomeProdottoRadiciScan(riconoscimento.prodotto?.trim() ?? "") || "Prodotto non identificato"}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
             {dichiaratoBio ? (
@@ -1240,7 +1240,7 @@ export default function ScanRisultato({
         <dl className="mt-4 grid gap-2 sm:grid-cols-2">
           <Campo
             etichetta="Denominazione letta"
-            valore={riconoscimento.denominazioneProposta}
+            valore={riconoscimento.denominazioneProposta ? normalizzaNomeProdottoRadiciScan(riconoscimento.denominazioneProposta) : riconoscimento.denominazioneProposta}
           />
           <Campo
             etichetta="Territorio indicato"
@@ -1444,7 +1444,7 @@ export function ScanRisultatoProgressivo({
             <p className="text-sm font-black text-[#1b3624]">Prodotto riconosciuto</p>
           </div>
           <p className="mt-2 text-sm font-bold leading-6 text-[#1b3624] break-words">
-            {riconoscimento.prodotto || "Non leggibile"}
+            {riconoscimento.prodotto ? normalizzaNomeProdottoRadiciScan(riconoscimento.prodotto) : "Non leggibile"}
           </p>
           <dl className="mt-2 grid gap-x-4 gap-y-1 text-xs leading-5 text-[#57534e] sm:grid-cols-2">
             {riconoscimento.produttore ? (
@@ -1456,7 +1456,7 @@ export function ScanRisultatoProgressivo({
             {riconoscimento.denominazioneProposta ? (
               <div className="min-w-0">
                 <dt className="font-semibold text-[#1b3624]">Denominazione letta</dt>
-                <dd className="break-words">{riconoscimento.denominazioneProposta}</dd>
+                <dd className="break-words">{normalizzaNomeProdottoRadiciScan(riconoscimento.denominazioneProposta)}</dd>
               </div>
             ) : null}
             {riconoscimento.categoria ? (

@@ -14,32 +14,35 @@
  * della parola; la parola canonica viene scritta al suo posto.
  */
 const REGOLE_PRODOTTI: ReadonlyArray<readonly [string, string]> = [
-  ["Salsiccia", "Sal[\\s-]*s*i[\\s-]*c+[\\s-]*ia"],
-  ["Soppressata", "Sop+[\\s-]*r[\\s-]*e[\\s-]*s*[\\s-]*s*[\\s-]*a[\\s-]*t[\\s-]*a"],
-  ["Capocollo", "Capo[\\s-]*c+[\\s-]*o[\\s-]*l+[\\s-]*o"],
-  ["Caciocavallo", "Cacio[\\s-]*ca[\\s-]*val+o"],
-  ["Pecorino", "Pecor[\\s-]*ino"],
-  ["Peperoncino", "Peperon[\\s-]*cino"],
-  ["Cipolla", "Cipol[\\s-]*la"],
-  ["Bergamotto", "Berga[\\s-]*mot+o"],
-  ["Liquirizia", "Liqui[\\s-]*rizia"],
-  ["Clementine", "Clem[\\s-]*entine"],
-  ["Moscato", "Mosc[\\s-]*ato"],
-  ["Pancetta", "Pan[\\s-]*c[\\s-]*e+[\\s-]*t+[\\s-]*a"],
-  ["Guanciale", "Guanc[\\s-]*iale"],
+  ["Salsiccia", "sal[\\s-]*s?[\\s-]*i[\\s-]*c+[\\s-]*i?a"],
+  ["Soppressata", "sop+[\\s-]*r+[\\s-]*e[\\s-]*s*[\\s-]*s*[\\s-]*a[\\s-]*t+[\\s-]*a"],
+  ["Capocollo", "capo[\\s-]*c?[\\s-]*ol+o"],
+  ["Caciocavallo", "cacio[\\s-]*ca[\\s-]*val+o"],
+  ["Pecorino", "pecor[\\s-]*ino"],
+  ["Peperoncino", "peperon[\\s-]*c?[\\s-]*ino"],
+  ["Cipolla", "cipol[\\s-]*l?[\\s-]*a"],
+  ["Bergamotto", "berga[\\s-]*mot+o"],
+  ["Liquirizia", "liqui[\\s-]*rizia"],
+  ["Clementine", "clem[\\s-]*entine"],
+  ["Moscato", "mosc[\\s-]*ato"],
+  ["Pancetta", "pan[\\s-]*c?[\\s-]*e[\\s-]*t+[\\s-]*a"],
+  ["Guanciale", "guanc[\\s-]*iale"],
 ];
 
 /**
- * Applica una regola: sostituisce ogni occorrenza con la parola canonica,
- * mantenendo l'iniziale maiuscola se la parola letta la aveva.
+ * Applica una regola: sostituisce ogni occorrenza con la parola canonica.
+ * La maiuscola iniziale viene mantenuta se la parola letta la aveva oppure
+ * se la parola si trova all'inizio del testo (nome prodotto in apertura).
  */
 function applicaRegola(testo: string, canonica: string, sorgente: string): string {
   const schema = new RegExp(`\\b${sorgente}\\b`, "gi");
-  return testo.replace(schema, (trovato) =>
-    trovato.charAt(0) === trovato.charAt(0).toUpperCase()
+  return testo.replace(schema, (trovato, offset: number) => {
+    const inizioTesto = offset === 0;
+    const maiuscola = trovato.charAt(0) === trovato.charAt(0).toUpperCase();
+    return inizioTesto || maiuscola
       ? canonica
-      : canonica.charAt(0).toLowerCase() + canonica.slice(1)
-  );
+      : canonica.charAt(0).toLowerCase() + canonica.slice(1);
+  });
 }
 
 /**
