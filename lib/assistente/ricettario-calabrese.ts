@@ -1521,6 +1521,47 @@ const RICETTE_PER_ID = new Map(
 const RE_ALTRA_RICETTA =
   /\b(?:un'?altra|altra|un'?altra volta|diversa|differente)\b[^.?!]*\bricett|\b(?:ricetta|ricette)\b[^.?!]*\b(?:diversa|altra)\b/;
 
+/** Vero se la domanda è una richiesta di rotazione («un'altra ricetta»). */
+export function richiedeAltraRicettaPino(testo: string): boolean {
+  return RE_ALTRA_RICETTA.test(normalizza(testo ?? ""));
+}
+
+/**
+ * Normalizza un testo di conversazione per confrontarlo con i titoli delle
+ * ricette: toglie i link markdown (l'auto-linker li inserisce anche DENTRO il
+ * titolo), gli URL e la punteggiatura, ma conserva lettere, numeri e apostrofi.
+ */
+function normalizzaRicettaTesto(testo: string): string {
+  return normalizza(
+    String(testo ?? "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/https?:\/\/\S+/gi, " ")
+      .replace(/\/prodotto\/[\w-]+/gi, " ")
+      .replace(/[*_`~#>|]+/g, " ")
+      .replace(/[^\p{L}\p{N}'\s]+/gu, " ")
+  );
+}
+
+/** Parole troppo comuni per identificare una ricetta da sole. */
+const PAROLE_NON_DISTINTIVE = new Set([
+  "della", "dello", "delle", "degli", "dei", "del", "con", "senza",
+  "alla", "alle", "allo", "agli", "nel", "nella", "nelle", "negli",
+  "sulla", "sulle", "sullo", "sugli", "dal", "dalla", "dalle", "dagli",
+  "questo", "questa", "questi", "queste", "come", "anche", "dopo",
+  "prima", "quando", "sono", "essere", "fare", "fatto", "poi", "gia",
+  "solo", "ogni", "tutti", "tutte", "molto", "poco", "calabrese",
+  "calabresi", "tradizione", "tradizionale", "ricetta", "ricette",
+  "piatto", "piatti", "cucina", "cucinare", "preparare", "preparazione",
+]);
+
+/** Token significativi di un titolo o di una risposta. */
+function tokensDistintivi(testo: string): string[] {
+  return normalizzaRicettaTesto(testo)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length >= 4 && !PAROLE_NON_DISTINTIVE.has(token));
+}
+
 /** Parole che spostano la scelta su mare, montagna o dolce. */
 const GRUPPI_RICETTA: { forma: RegExp; parole: string[] }[] = [
   {
@@ -1582,6 +1623,12 @@ function punteggioRicetta(
   return punteggio;
 }
 
+type VoceRicetta = {
+  ricetta: RicettaTradizionaleCalabrese;
+  indice: number;
+  punteggio: number;
+};
+
 /**
  * Sceglie la ricetta tradizionale più pertinente.
  *
@@ -1601,45 +1648,38 @@ export function cercaRicettaTradizionaleCalabrese(
   const domanda = normalizza(query ?? "");
   const nomeProdotto = normalizza(nomeProdottoCorrente ?? "");
 
-  const classificate = RICETTARIO_CALABRESE.map((ricetta, indice) => ({
+  const valuta = (ricetta: RicettaTradizionaleCalabrese, indice: number) => ({
     ricetta,
     indice,
     punteggio: punteggioRicetta(ricetta, nomeProdotto, domanda),
-  })).filter((voce) => voce.punteggio > 0);
+  });
+  const perPertinenza = (a: VoceRicetta, b: VoceRicetta) =>
+    b.punteggio - a.punteggio || a.indice - b.indice;
 
-  // Prodotto riconosciuto: si resta su ricette che lo citano davvero.
-  if (nomeProdotto && classificate.length > 0) {
-    const ordinate = classificate.sort(
-      (a, b) => b.punteggio - a.punteggio || a.indice - b.indice
-    );
-    const preferita = ordinate.find((voce) => !esclusi.has(voce.ricetta.id));
-    return (preferita ?? ordinate[0]).ricetta;
-  }
+  // Le ricette già proposte escono PRIMA dello scoring: non possono più
+  // vincere per punteggio né essere ripescate per errore.
+  const disponibili = RICETTARIO_CALABRESE.map(valuta).filter(
+    (voce) => !esclusi.has(voce.ricetta.id)
+  );
+  const pertinenti = disponibili
+    .filter((voce) => voce.punteggio > 0)
+    .sort(perPertinenza);
+
+  // Prodotto riconosciuto: vince la ricetta disponibile che lo cita davvero.
+  if (nomeProdotto && pertinenti.length > 0) return pertinenti[0].ricetta;
 
   // Richiesta esplicita di un'altra ricetta: si scorre il ricettario.
   if (esclusi.size > 0 || RE_ALTRA_RICETTA.test(domanda)) {
-    const disponibili = RICETTARIO_CALABRESE.filter(
-      (ricetta) => !esclusi.has(ricetta.id)
-    );
-    if (classificate.length > 0) {
-      const ordinate = classificate
-        .filter((voce) => !esclusi.has(voce.ricetta.id))
-        .sort((a, b) => b.punteggio - a.punteggio || a.indice - b.indice);
-      if (ordinate.length > 0) return ordinate[0].ricetta;
-    }
-    if (disponibili.length > 0) return disponibili[0];
-    // Tutte già proposte: si riparte dalla prima pertinente.
-    return (classificate[0] ?? { ricetta: RICETTARIO_CALABRESE[0] }).ricetta;
+    if (pertinenti.length > 0) return pertinenti[0].ricetta;
+    if (disponibili.length > 0) return disponibili[0].ricetta;
+    // Tutte già proposte: solo ora si riparte dalla più pertinente.
+    const tutte = RICETTARIO_CALABRESE.map(valuta).sort(perPertinenza);
+    return (tutte.find((voce) => voce.punteggio > 0) ?? tutte[0]).ricetta;
   }
 
-  // Prodotto non riconosciuto dal ricettario ma domanda generica di cucina.
-  if (classificate.length > 0) {
-    return classificate.sort(
-      (a, b) => b.punteggio - a.punteggio || a.indice - b.indice
-    )[0].ricetta;
-  }
-
-  // «Dammi una ricetta tipica calabrese»: la prima della tradizione.
+  // Domanda generica di cucina: la ricetta disponibile più pertinente.
+  if (pertinenti.length > 0) return pertinenti[0].ricetta;
+  if (disponibili.length > 0) return disponibili[0].ricetta;
   return RICETTARIO_CALABRESE[0];
 }
 
@@ -1681,10 +1721,19 @@ export function ricettaTradizionalePerId(
  * nel testo. Serve alla rotazione di «un'altra ricetta» senza stato esterno.
  */
 export function idsRicetteGiaPropostePino(testo: string): string[] {
-  const normalizzato = normalizza(testo ?? "");
-  return RICETTARIO_CALABRESE.filter((ricetta) =>
-    normalizzato.includes(normalizza(ricetta.titolo))
-  ).map((ricetta) => ricetta.id);
+  const normalizzato = normalizzaRicettaTesto(testo ?? "");
+  if (!normalizzato) return [];
+  const vocabolario = new Set(tokensDistintivi(normalizzato));
+  return RICETTARIO_CALABRESE.filter((ricetta) => {
+    const titolo = normalizzaRicettaTesto(ricetta.titolo);
+    // Titolo esatto (con link markdown già rimossi).
+    if (titolo && normalizzato.includes(titolo)) return true;
+    // Titolo parafrasato o spezzato dai link: bastano i token distintivi.
+    const tokens = tokensDistintivi(ricetta.titolo);
+    if (tokens.length === 0) return false;
+    const trovati = tokens.filter((token) => vocabolario.has(token)).length;
+    return trovati >= Math.max(2, Math.ceil(tokens.length * 0.6));
+  }).map((ricetta) => ricetta.id);
 }
 
 /**

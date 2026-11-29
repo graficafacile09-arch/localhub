@@ -196,6 +196,70 @@ test("il rilevatore dell'errore gastronomico non colpisce il caciocavallo", () =
   );
 });
 
+test("rotazione: titolo linkato dall'auto-linker e titolo parafrasato sono riconosciuti", () => {
+  // L'auto-linker inserisce i link DENTRO il titolo della ricetta: il match
+  // esatto sul titolo falliva e la rotazione riproponeva lo stesso piatto.
+  const prima = cercaRicettaTradizionaleCalabrese(
+    "Che ricetta con il Caciocavallo di Ciminà?",
+    "Caciocavallo di Ciminà"
+  );
+  assert.ok(prima);
+  const titoloConLink = prima.titolo.replace(
+    /([A-Za-zÀ-ù']{4,})/,
+    (parola) => `[${parola}](/prodotto/${parola.toLowerCase()})`
+  );
+  const rispostaTurno1 = `**1. La Ricetta: ${titoloConLink}**\n\n- *Ingredienti:* ...`;
+  const giaProposte = idsRicetteGiaPropostePino(rispostaTurno1);
+  assert.ok(
+    giaProposte.includes(prima.id),
+    `titolo linkato non riconosciuto: ${rispostaTurno1}`
+  );
+
+  // Parafrasi del modello: poche parole del titolo, nessun link.
+  assert.ok(
+    idsRicetteGiaPropostePino(
+      "Ecco la **pasta 'mpacchiuse al caciocavallo di Ciminà**, piatto del Pollino."
+    ).includes("pasta-mpacchiuse-caciocavallo")
+  );
+  assert.ok(
+    idsRicetteGiaPropostePino(
+      "Per secondo: [Pecorino del Pollino](/prodotto/pecorino-del-pollino) al forno con miele e noci."
+    ).includes("pecorino-pollino-forno-miele")
+  );
+
+  const seconda = cercaRicettaTradizionaleCalabrese(
+    "Dammi un'altra ricetta",
+    "Caciocavallo di Ciminà",
+    giaProposte
+  );
+  assert.ok(seconda);
+  assert.notEqual(seconda.id, prima.id);
+});
+
+test("le ricette già proposte sono escluse prima dello scoring", () => {
+  const prodotto = "Caciocavallo di Ciminà";
+  const usate = ricettePerProdotto(prodotto).map((ricetta) => ricetta.id);
+  assert.ok(usate.length > 0);
+  const successiva = cercaRicettaTradizionaleCalabrese(
+    `Che ricetta con il ${prodotto}?`,
+    prodotto,
+    usate
+  );
+  assert.ok(successiva);
+  assert.ok(
+    !usate.includes(successiva.id),
+    `ripescata una ricetta già proposta (${successiva.id}) mentre altre erano disponibili`
+  );
+  // Esaurite davvero tutte le ricette, si riparte senza restituire null.
+  assert.ok(
+    cercaRicettaTradizionaleCalabrese(
+      `Che ricetta con il ${prodotto}?`,
+      prodotto,
+      RICETTARIO_CALABRESE.map((ricetta) => ricetta.id)
+    )
+  );
+});
+
 test("la ricetta di riserva usa il ricettario, non il template generico", () => {
   const pecorino = ricettaCalabreseDiRiserva("Pecorino del Pollino");
   assert.match(pecorino, /pecorino del pollino/i);

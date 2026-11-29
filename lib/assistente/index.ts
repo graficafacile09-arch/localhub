@@ -199,6 +199,8 @@ import {
   contieneErroreCarneDiCavalloPino,
   formattaRicettaTradizionalePerPrompt,
   idsRicetteGiaPropostePino,
+  ricettePerProdotto,
+  richiedeAltraRicettaPino,
 } from "./ricettario-calabrese";
 import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
@@ -3922,8 +3924,20 @@ export async function chatConAssistente(
     // Ricetta autentica dal ricettario calabrese: è la fonte primaria del turno
     // di cucina. La rotazione usa i titoli già comparsi in chat, così «un'altra
     // ricetta» non ripropone la stessa e non pesca mai un piatto a caso.
+    // Se la scheda prodotto non è aperta (chat libera), «un'altra ricetta»
+    // eredita il prodotto del turno precedente: altrimenti ruoterebbe su un
+    // piatto di un altro territorio.
+    const prodottoRicettaPrecedente = richiedeAltraRicettaPino(domanda)
+      ? ([...storico]
+          .reverse()
+          .filter((messaggio) => messaggio.role === "user")
+          .map((messaggio) => estraiNomeProdottoPulito(messaggio.content))
+          .find((nome) => nome && ricettePerProdotto(nome).length > 0) ?? null)
+      : null;
     const nomeProdottoChef =
-      soggettoPagina ?? estraiNomeProdottoPulito(domanda);
+      soggettoPagina ??
+      prodottoRicettaPrecedente ??
+      estraiNomeProdottoPulito(domanda);
     const vuoleRicettaCalabrese =
       famigliaChef === "alimento" ||
       (famigliaChef !== "vino" &&
