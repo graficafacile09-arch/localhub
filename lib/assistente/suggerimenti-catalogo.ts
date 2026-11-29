@@ -14,7 +14,7 @@ import type { ProdottoRicerca } from "@/lib/ricerca-ai";
 import { buildFinalPrompt } from "./prompt";
 import {
   categoriaProdottoPino,
-  eBevandaProdottoPino,
+  eBevandaDaAbbinarePino,
   eProdottoFinitoPino,
   type CategoriaProdottoPino,
 } from "./prodotti-pino";
@@ -175,13 +175,12 @@ export function selezionaProdottiSuggeritiPino(
 }
 
 function eVinoCalabreseSuggerimento(s: SuggerimentoCatalogo): boolean {
-  return eBevandaProdottoPino(`${s.nome} ${s.categoria ?? ""}`) && !eProdottoFinitoPino(s.nome);
+  return eBevandaDaAbbinarePino(s.nome, s.categoria ?? "") && !eProdottoFinitoPino(s.nome);
 }
 
 /** Vero per vini, passiti e liquori: su un vino non vanno mai abbinati. */
 function eBevandaSuggerimento(s: SuggerimentoCatalogo): boolean {
-  const testo = `${s.nome} ${s.categoria ?? ""}`;
-  return eBevandaProdottoPino(testo) || /\b(liquor\w*|amar[oi])\b/.test(normalizzaTesto(testo));
+  return eBevandaDaAbbinarePino(s.nome, s.categoria ?? "");
 }
 
 type RigaProdottoCatalogo = {
@@ -301,7 +300,7 @@ const TERMINI_CIBO_VINO = [
  * non scambia «Cipolla bianca di Castrovillari» per un vino bianco.
  */
 export function entitaEVino(entita: string | null | undefined): boolean {
-  return eBevandaProdottoPino(String(entita ?? ""));
+  return categoriaProdottoPino(String(entita ?? "")) === "vino";
 }
 
 function normalizzaTesto(testo: string): string {
@@ -312,16 +311,19 @@ function normalizzaTesto(testo: string): string {
     .trim();
 }
 
-/** Vero per passiti, vini dolci e liquori: l'abbinamento di un dolce. */
+/**
+ * Vero per un prodotto che si beve: vini, passiti e liquori. Usa la stessa
+ * classificazione della garanzia del vino (nome + categoria reale), non il
+ * solo nome: «Pecorino del Pollino PAT» resta un alimento.
+ */
 function eBevandaAbbinamentoPino(p: RigaProdottoCatalogo): boolean {
-  const testo = `${p.nome} ${p.categoria ?? ""}`;
-  return eBevandaProdottoPino(testo) || /\b(liquor\w*|amar[oi])\b/.test(normalizzaTesto(testo));
+  return eBevandaDaAbbinarePino(p.nome, p.categoria ?? "");
 }
 
 /** Vero per un'etichetta di vino (i liquori restano fuori). */
 function eVinoPino(p: RigaProdottoCatalogo): boolean {
   const testo = `${p.nome} ${p.categoria ?? ""}`;
-  return eBevandaProdottoPino(testo) && !eProdottoFinitoPino(testo);
+  return categoriaProdottoPino(p.nome, p.categoria ?? "") === "vino" && !eProdottoFinitoPino(testo);
 }
 
 /** Vero per formaggi, salumi, olio e altri ingredienti da portare in tavola. */
@@ -349,13 +351,29 @@ function terminiMiratiPino(famiglia: CategoriaProdottoPino): string[] {
   }
 }
 
-/** Famiglia del prodotto corrente: il modello chiede sempre il caso giusto. */
+/**
+ * Famiglia del prodotto corrente: il modello chiede sempre il caso giusto.
+ *
+ * Il blocco `<entita_corrente>` contiene anche descrizione e istruzione (che
+ * per un alimento nominano espressamente il vino): classificare l'intero testo
+ * trasformava ogni formaggio o salume in una «bevanda» e faceva saltare la
+ * garanzia dell'abbinamento. Si leggono soltanto le righe `Nome:` e
+ * `Categoria:` della scheda; senza scheda aperta vale il prodotto tra
+ * virgolette della domanda, altrimenti la domanda stessa.
+ */
 export function famigliaProdottoPino(
   entitaCorrente: string | null | undefined,
   query: string
 ): CategoriaProdottoPino {
-  const entita = String(entitaCorrente ?? "").trim();
-  return categoriaProdottoPino(entita || query);
+  const entita = String(entitaCorrente ?? "");
+  const nome = entita.match(/^Nome:\s*(.+)$/m)?.[1]?.trim();
+  if (nome) {
+    const categoria = entita.match(/^Categoria:\s*(.+)$/m)?.[1]?.trim() ?? "";
+    return categoriaProdottoPino(nome, categoria);
+  }
+  const domanda = String(query ?? "");
+  const virgolettato = domanda.match(/«([^»]+)»/)?.[1]?.trim();
+  return categoriaProdottoPino(virgolettato || domanda);
 }
 
 function deduplicaPerSlug(righe: RigaProdottoCatalogo[]): RigaProdottoCatalogo[] {

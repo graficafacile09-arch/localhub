@@ -192,6 +192,7 @@ import {
     ricettaCalabreseDiRiserva,
   estraiNomeProdottoPulito,
 } from "./suggerimenti-catalogo";
+import { garantisciVinoAbbinatoPino } from "./garanzia-vino";
 import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
@@ -615,17 +616,6 @@ async function conTimeoutPino<T>(promessa: Promise<T>, ms: number, ripiego: T): 
   } finally {
     clearTimeout(timer);
   }
-}
-
-/** Vino o liquore reale del catalogo: si abbina sempre a un alimento o dolce. */
-function eVinoOLiquoreCatalogo(prodotto: { nome: string; descrizione: string | null }): boolean {
-  const n = `${prodotto.nome} ${prodotto.descrizione ?? ""}`.toLowerCase();
-  return /\b(vino|vini|rosso|bianco|ros[eè]|passito|liquor\w*|amar[oi]|magliocco|cir[oò]|moscato|montonico|lacrima|timpa)\b/.test(n) || /\bdoc\b|\bigp\b/.test(n);
-}
-
-/** Vero se la risposta contiene un link /prodotto/[slug] con quello slug. */
-function linkAProdottoPresente(testo: string, slug: string): boolean {
-  return testo.includes(`/prodotto/${slug}`);
 }
 
 function normalizzaMessaggi(messages: MessaggioAssistente[]): MessaggioAssistente[] {
@@ -3905,7 +3895,17 @@ export async function chatConAssistente(
   // Chef, sommelier e territorio: corsia diretta verso la generazione AI.
   // Va prima del planner e della ricerca prodotti: altrimenti «qual è una
   // ricetta tipica calabrese» finisce su una scheda prodotto a caso.
-  if (isRichiestaChefSommelierOTerritorio(domanda) && !richiestaGuidaAttrazioniPino(domanda)) {
+  const entitaPagina = slugEntitaCorrente(paginaCorrente);
+  // Click dal float di una scheda prodotto: la domanda precompilata contiene
+  // sempre «nome prodotto». È un turno di cucina/abbinamento per definizione e
+  // non può essere dirottato su conoscenza, disciplinari o catalogo dai filtri
+  // PAT/DOP/IGP/De.Co.: entra sempre e comunque in Chef & Sommelier.
+  const clickDaSchedaProdotto =
+    entitaPagina?.tipo === "prodotto" && /«[^»]+»/.test(domanda);
+  if (
+    clickDaSchedaProdotto ||
+    (isRichiestaChefSommelierOTerritorio(domanda) && !richiestaGuidaAttrazioniPino(domanda))
+  ) {
     const budgetChef = creaBudgetAIPino();
     const famigliaChef = famigliaProdottoPino(contestoEntita || soggettoPagina, domanda);
     const [suggerimentiChef, contestoTerritorioChef] = await Promise.all([
@@ -3959,50 +3959,46 @@ export async function chatConAssistente(
             suggerimentiChef.map((s) => ({ nome: s.nome, slug: s.slug }))
           )
         : rispostaChefBase;
-    // Auto-linker: ogni prodotto del catalogo citato nel testo diventa un link
-    // reale /prodotto/[slug]; i collegati diventano card cliccabili.
-    const catalogoAttivo = await caricaProdottiAttiviCatalogo();
-    // Garanzia universale: ogni alimento o dolce chiude con un vino o liquore
-    // reale del catalogo, anche quando il testo cita altri link /prodotto/.
-    const vinoScelto =
-      famigliaChef === "alimento" || famigliaChef === "dolce"
-        ? catalogoAttivo.find(
-            (p) => eVinoOLiquoreCatalogo(p) && !linkAProdottoPresente(rispostaConRicetta, p.slug)
-          ) ??
-          catalogoAttivo.find((p) => eVinoOLiquoreCatalogo(p))
-        : null;
-    const hasVinoReale = catalogoAttivo.some(
-      (p) => eVinoOLiquoreCatalogo(p) && linkAProdottoPresente(rispostaConRicetta, p.slug)
-    );
-    const rispostaPrimaDelLink =
-      vinoScelto && !hasVinoReale
-        ? `${rispostaConRicetta}\n\n**Il Vino Abbinato**\nPer esaltare al meglio questo piatto ti consiglio [${vinoScelto.nome}](/prodotto/${vinoScelto.slug}): fresco, equilibrato e perfetto per accompagnare i profumi calabresi.`
-        : rispostaConRicetta;
     // Il prodotto aperto in pagina non deve auto-linkarsi: né il titolo della
     // scheda né il nome ripetuto nella ricetta diventano link a se stesso.
-    const entitaPagina = slugEntitaCorrente(paginaCorrente);
+    const slugPagina = entitaPagina?.tipo === "prodotto" ? entitaPagina.slug : null;
+    // Garanzia universale e inaggirabile: ogni alimento o dolce chiude con un
+    // vino o liquore REALE del catalogo attivo (nome + categoria, non la
+    // descrizione), con link e card, anche se il testo linka altri prodotti.
+    const catalogoAttivo = await caricaProdottiAttiviCatalogo();
+    const { risposta: rispostaPrimaDelLink, vinoScelto } = garantisciVinoAbbinatoPino({
+      risposta: rispostaConRicetta,
+      famiglia: famigliaChef,
+      catalogo: catalogoAttivo,
+      slugEscluso: slugPagina,
+    });
+    // Auto-linker: ogni prodotto del catalogo citato nel testo diventa un link
+    // reale /prodotto/[slug]; i collegati diventano card cliccabili.
     const { testoArricchito: rispostaChef, prodottiCollegati } = applicaLinkCatalogoInRisposta(
       rispostaPrimaDelLink,
       catalogoAttivo,
-      { slugEscluso: entitaPagina?.tipo === "prodotto" ? entitaPagina.slug : null }
+      { slugEscluso: slugPagina }
     );
     const cardChef = selezionaProdottiSuggeritiPino(suggerimentiChef, rispostaChef, 3, famigliaChef);
     // Una ricetta può citare molti ingredienti: ogni ingrediente linkato deve
-    // avere la sua mini-card, non solo i primi quattro.
-    const cardCollegate = prodottiCollegati.slice(0, 8).map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      negozio_id: p.negozio_id,
-      nome: p.nome,
-      descrizione: p.descrizione,
-      categoria: null,
-      prezzo: p.prezzo ?? 0,
-      negozio_nome: "",
-      immagine_principale: p.immagine,
-      ha_varianti: p.ha_varianti === true || (Array.isArray(p.varianti) && p.varianti.length > 0),
-      quantita_disponibile: p.quantita,
-      quantita_riservata: null,
-    }));
+    // avere la sua mini-card, non solo i primi quattro. Se serve la card del
+    // vino si tiene uno slot libero, così il taglio a 8 non la elimina mai.
+    const cardCollegate = prodottiCollegati
+      .slice(0, vinoScelto ? 7 : 8)
+      .map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        negozio_id: p.negozio_id,
+        nome: p.nome,
+        descrizione: p.descrizione,
+        categoria: null,
+        prezzo: p.prezzo ?? 0,
+        negozio_nome: "",
+        immagine_principale: p.immagine,
+        ha_varianti: p.ha_varianti === true || (Array.isArray(p.varianti) && p.varianti.length > 0),
+        quantita_disponibile: p.quantita,
+        quantita_riservata: null,
+      }));
     const idCard = new Set(cardCollegate.map((c) => String(c.slug)));
     // Il vino scelto deve comparire anche tra le mini-card cliccabili.
     const cardVino =

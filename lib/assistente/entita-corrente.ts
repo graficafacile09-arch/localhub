@@ -66,6 +66,11 @@ export async function costruisciEntitaCorrentePino(
       const righe = [
         `Tipo: prodotto`,
         `Nome: ${testo(p.nome, 120)}`,
+        // La categoria merceologica è il dato che distingue un vino da un
+        // formaggio: senza, la famiglia del turno veniva dedotta dal testo
+        // dell'istruzione (che per gli alimenti nomina il vino) e la garanzia
+        // dell'abbinamento scattava sul prodotto sbagliato.
+        `Categoria: ${testo((p as { categoria?: unknown }).categoria, 80)}`,
         `Descrizione: ${testo(p.descrizione_completa ?? p.descrizione)}`,
         `Prezzo: ${typeof p.prezzo === "number" ? `${p.prezzo} €` : ""}`,
         `Territorio: ${testo(p.territorio, 120)}`,

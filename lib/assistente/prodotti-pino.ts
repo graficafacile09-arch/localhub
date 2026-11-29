@@ -88,6 +88,23 @@ export function categoriaProdottoPino(
   return "alimento";
 }
 
+/** Vero per un liquore o un amaro: chiusura da abbinare, non piatto da cucinare. */
+const RE_LIQUORE = /\b(liquor\w*|amar[oi]|grappa|distillat\w*)\b/;
+
+export function eLiquoreProdottoPino(nome: string, categoria = ""): boolean {
+  return RE_LIQUORE.test(normalizza(`${nome} ${categoria}`));
+}
+
+/**
+ * Vero per un prodotto che si beve e che può chiudere un abbinamento: vini,
+ * passiti, spumanti e liquori/amari. È la classificazione unica usata dalla
+ * garanzia del vino e dalle card: un formaggio DOP non passa più per una
+ * bottiglia solo perché la descrizione o l'istruzione nominano il vino.
+ */
+export function eBevandaDaAbbinarePino(nome: string, categoria = ""): boolean {
+  return categoriaProdottoPino(nome, categoria) === "vino" || eLiquoreProdottoPino(nome, categoria);
+}
+
 /**
  * Domanda precompilata della scheda prodotto. Per i dolci e i prodotti finiti
  * chiede SOLO l'abbinamento enologico: niente ricette, nemmeno come spunto.

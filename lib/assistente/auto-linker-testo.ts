@@ -6,6 +6,8 @@ export type ProdottoCatalogo = {
   id: string;
   nome: string;
   slug: string;
+  /** Categoria merceologica reale: distingue vini e liquori dal cibo. */
+  categoria?: string | null;
   prezzo: number | null;
   immagine: string | null;
   descrizione: string | null;

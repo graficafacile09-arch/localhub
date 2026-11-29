@@ -24,7 +24,9 @@ export async function caricaProdottiAttiviCatalogo(): Promise<ProdottoCatalogo[]
     const db = createAdminSupabaseClient();
     const { data, error } = await db
       .from("prodotti")
-      .select("id, nome, slug, prezzo, immagine_principale, descrizione, negozio_id, ha_varianti, quantita_disponibile")
+      .select(
+        "id, nome, slug, categoria, prezzo, immagine_principale, descrizione, negozio_id, ha_varianti, quantita_disponibile"
+      )
       .eq("attivo", true)
       .not("slug", "is", null)
       .limit(2000);
@@ -44,6 +46,9 @@ export async function caricaProdottiAttiviCatalogo(): Promise<ProdottoCatalogo[]
         id: String(r.id),
         nome: String(r.nome),
         slug: String(r.slug),
+        // La categoria serve alla garanzia del vino: senza, un formaggio con
+        // «vino» nella descrizione veniva scambiato per una bottiglia.
+        categoria: (r.categoria as string | null) ?? null,
         prezzo: r.prezzo == null ? null : Number(r.prezzo),
         immagine: (r.immagine_principale as string | null) ?? null,
         descrizione: (r.descrizione as string | null) ?? null,
