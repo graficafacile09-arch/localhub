@@ -144,7 +144,7 @@ test("Pino legge i dati della pagina Territorio dalla fonte condivisa", () => {
   assert.ok(blocco);
   assert.match(blocco, /<conoscenza_territorio>/);
   assert.match(blocco, /Pollino/);
-  assert.match(blocco, /192\.565 ettari/);
+  assert.match(blocco, /Il Pollino è un massiccio calcareo che sale dai fondovalle/);
 });
 
 test("Pino legge il calendario stagionale e cita le fonti", () => {
