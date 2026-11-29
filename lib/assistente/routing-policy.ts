@@ -11,6 +11,7 @@ import { richiestaCucinaPino } from "./chef-sommelier";
 import { isWeatherQuery, isPharmacyQuery } from "./local-intents";
 const RE_ORARI_PARCHEGGI_CHEF = /\b(?:parcheggi\w*|orari)\b/i;
 import { richiestaAbbinamentoVinoPino } from "./abbinamenti-vino";
+import { richiedeItinerarioNaturalisticoPino } from "./itinerari-calabresi";
 
 const FOOD_PRODUCTS: readonly string[] = [
   ...SOGGETTI_ALIMENTARI_PINO,
@@ -194,6 +195,9 @@ export function isRichiestaChefSommelierOTerritorio(testo: string): boolean {
     richiestaCucinaPino(q) ||
     richiestaAbbinamentoVinoPino(q) ||
     richiestaParchiPino(q) ||
+    // Escursioni, trekking, sentieri, weekend nei parchi e «luoghi da
+    // visitare in Calabria» passano alla Guida Naturalistica di Pino.
+    richiedeItinerarioNaturalisticoPino(q) ||
     RE_TERRITORIO_CHEF_PINO.test(q)
   );
 }
@@ -235,7 +239,10 @@ export const REGOLE_ROUTING_PINO: readonly RegolaRoutingPino[] = [
     motivo: "intento_guida",
     quando: (query) =>
       RE_INTENTO_GUIDA_PINO.test(String(query ?? "")) &&
-      !RE_PARCHI_PINO.test(String(query ?? "")),
+      !RE_PARCHI_PINO.test(String(query ?? "")) &&
+      // «Cosa vedere in Sila», «luoghi da visitare in Calabria»: non sono il
+      // catalogo attrazioni ma la Guida Naturalistica con itinerari reali.
+      !richiedeItinerarioNaturalisticoPino(String(query ?? "")),
   },
 ];
 

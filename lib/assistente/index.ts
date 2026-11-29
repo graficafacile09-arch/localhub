@@ -202,6 +202,15 @@ import {
   ricettePerProdotto,
   richiedeAltraRicettaPino,
 } from "./ricettario-calabrese";
+import {
+  cercaItinerarioNaturalisticoCalabrese,
+  formattaItinerarioNaturalisticoPerPrompt,
+  formattaItinerarioNaturalisticoRisposta,
+  idsItinerariGiaPropostiPino,
+  itinerarioVuoleCibo,
+  richiedeAltroItinerarioPino,
+  richiedeItinerarioNaturalisticoPino,
+} from "./itinerari-calabresi";
 import { ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
@@ -3938,11 +3947,32 @@ export async function chatConAssistente(
       soggettoPagina ??
       prodottoRicettaPrecedente ??
       estraiNomeProdottoPulito(domanda);
+    // Guida naturalistica: l'itinerario reale è la fonte primaria del turno.
+    // «Un altro itinerario» eredita l'area della richiesta precedente, così la
+    // rotazione non salta da un parco all'altro.
+    const itinerarioNaturalistico = richiedeItinerarioNaturalisticoPino(domanda)
+      ? cercaItinerarioNaturalisticoCalabrese(
+          richiedeAltroItinerarioPino(domanda)
+            ? `${ultimaQuerySostanziale(storico)} ${domanda}`
+            : domanda,
+          idsItinerariGiaPropostiPino(
+            storico.map((messaggio) => messaggio.content).join("\n")
+          )
+        )
+      : null;
+    // Itinerario puro (natura, sentieri): niente ricetta e niente chiusura
+    // vino, che restano solo quando la richiesta parla di cibo o degustazioni.
+    const itinerarioNaturalisticoSenzaCibo =
+      Boolean(itinerarioNaturalistico) && !itinerarioVuoleCibo(domanda);
+    const bloccoItinerarioNaturalistico = itinerarioNaturalistico
+      ? formattaItinerarioNaturalisticoPerPrompt(itinerarioNaturalistico)
+      : "";
     const vuoleRicettaCalabrese =
-      famigliaChef === "alimento" ||
-      (famigliaChef !== "vino" &&
-        famigliaChef !== "dolce" &&
-        isRichiestaChefSommelierOTerritorio(domanda));
+      !itinerarioNaturalistico &&
+      (famigliaChef === "alimento" ||
+        (famigliaChef !== "vino" &&
+          famigliaChef !== "dolce" &&
+          isRichiestaChefSommelierOTerritorio(domanda)));
     const ricettaTradizionale = vuoleRicettaCalabrese
       ? cercaRicettaTradizionaleCalabrese(
           domanda,
@@ -3969,6 +3999,7 @@ export async function chatConAssistente(
       storico,
       blocchi: [
         contestoEntita,
+        bloccoItinerarioNaturalistico,
         bloccoRicettaTradizionale,
         bloccoSuggerimentiChef,
         formattaContestoTerritorioESito(contestoTerritorioChef),
@@ -3979,9 +4010,13 @@ export async function chatConAssistente(
     });
     const rispostaChefBase =
       testoChef ??
-      (linguaConversazione === "en"
-        ? "I can't answer this right now. Please try again in a moment."
-        : "Non riesco a rispondere in questo momento. Riprova tra poco.");
+      (itinerarioNaturalistico
+        ? // Paracadute deterministico: se la generazione non risponde, l'utente
+          // riceve comunque l'itinerario reale con tappe, consigli e link.
+          formattaItinerarioNaturalisticoRisposta(itinerarioNaturalistico)
+        : linguaConversazione === "en"
+          ? "I can't answer this right now. Please try again in a moment."
+          : "Non riesco a rispondere in questo momento. Riprova tra poco.");
     // Post-controllo deterministico su un alimento: il vino calabrese del
     // catalogo deve comparire nella risposta. Se il modello non l'ha linkato,
     // lo aggiungiamo in fondo, con lo stesso schema della sezione vino.
@@ -3997,11 +4032,15 @@ export async function chatConAssistente(
         ? componiRicettaTradizionalePino(ricettaTradizionale)
         : rispostaChefBase;
     const rispostaSenzaRicetta =
-      famigliaChef === "alimento" && mancaRicettaAlimento(rispostaChefSicura);
+      !itinerarioNaturalistico &&
+      famigliaChef === "alimento" &&
+      mancaRicettaAlimento(rispostaChefSicura);
     // Scheda vino senza testo utile (rate limit): ricetta della sua tipologia,
     // mai la frittata di cipolla, che resta solo per gli alimenti.
     const rispostaVinoSenzaTesto =
-      famigliaChef === "vino" && mancaRicettaAlimento(rispostaChefSicura);
+      !itinerarioNaturalistico &&
+      famigliaChef === "vino" &&
+      mancaRicettaAlimento(rispostaChefSicura);
     const rispostaConRicetta = rispostaSenzaRicetta
       ? ricettaTradizionale
         ? componiRicettaTradizionalePino(ricettaTradizionale)
@@ -4020,12 +4059,14 @@ export async function chatConAssistente(
     // vino o liquore REALE del catalogo attivo (nome + categoria, non la
     // descrizione), con link e card, anche se il testo linka altri prodotti.
     const catalogoAttivo = await caricaProdottiAttiviCatalogo();
-    const { risposta: rispostaPrimaDelLink, vinoScelto } = garantisciVinoAbbinatoPino({
-      risposta: rispostaConRicetta,
-      famiglia: famigliaChef,
-      catalogo: catalogoAttivo,
-      slugEscluso: slugPagina,
-    });
+    const { risposta: rispostaPrimaDelLink, vinoScelto } = itinerarioNaturalisticoSenzaCibo
+      ? { risposta: rispostaConRicetta, vinoScelto: null }
+      : garantisciVinoAbbinatoPino({
+          risposta: rispostaConRicetta,
+          famiglia: famigliaChef,
+          catalogo: catalogoAttivo,
+          slugEscluso: slugPagina,
+        });
     // Auto-linker: ogni prodotto del catalogo citato nel testo diventa un link
     // reale /prodotto/[slug]; i collegati diventano card cliccabili.
     const { testoArricchito: rispostaChef, prodottiCollegati } = applicaLinkCatalogoInRisposta(

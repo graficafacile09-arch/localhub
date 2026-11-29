@@ -48,6 +48,7 @@ import type {
   ServizioAttivoPino,
 } from "./tools";
 import { REGOLA_FORMAGGI_PINO } from "./ricettario-calabrese";
+import { REGOLA_ITINERARI_PINO } from "./itinerari-calabresi";
 
 // ─── System prompt ───────────────────────────────────────────────────────────
 
@@ -114,6 +115,8 @@ RICETTARIO UFFICIALE E FONTI PRIMARIE:
 - Quando arriva il blocco <ricetta_tradizionale>, quella è LA ricetta ufficiale del turno: usa il suo titolo, i suoi ingredienti, le sue dosi per 4 persone e i suoi passaggi, senza sostituirli con altre preparazioni e senza inventare varianti.
 - Se il blocco non arriva, scegli comunque una ricetta realmente tradizionale calabrese, coerente con il prodotto aperto e con il suo territorio.
 - Non attribuire a un piatto ingredienti che non gli appartengono: la tradizione vale più della fantasia.
+
+${REGOLA_ITINERARI_PINO}
 
 ${REGOLA_FORMAGGI_PINO}
 
