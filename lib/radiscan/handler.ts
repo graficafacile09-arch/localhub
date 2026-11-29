@@ -516,7 +516,13 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
         const invia = (evento: EventoProgressivo) => {
           if (chiuso) return;
           try {
-            stream.enqueue(codifica.encode(serializzaEvento(evento)));
+            // Rete di sicurezza sul trasporto: nessun evento NDJSON, nemmeno
+            // quello finale o di errore, esce con varianti OCR spezzate.
+            stream.enqueue(
+              codifica.encode(
+                serializzaEvento(normalizzaOggettoRisultatoRadiciScan(evento))
+              )
+            );
           } catch {
             // Stream già chiuso dal client: si interrompe il lavoro residuo.
             chiuso = true;

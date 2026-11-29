@@ -57,6 +57,50 @@ test("corregge le varianti OCR con lettere mancanti all'inizio del testo", () =>
   assert.equal(normalizzaNomeProdottoRadiciScan("soppre ata di Calabria"), "Soppressata di Calabria");
 });
 
+test("ricongiunge parole separate da spazi Unicode invisibili", () => {
+  assert.equal(normalizzaNomeProdottoRadiciScan("sal\u00A0iccia"), "Salsiccia");
+  assert.equal(normalizzaNomeProdottoRadiciScan("soppre\u200B ata"), "Soppressata");
+  assert.equal(normalizzaNomeProdottoRadiciScan("Sal\uFEFFsiccia di Calabria"), "Salsiccia di Calabria");
+  assert.equal(normalizzaNomeProdottoRadiciScan("Cacio\u2009cavallo Silano"), "Caciocavallo Silano");
+  assert.equal(normalizzaNomeProdottoRadiciScan("N\u00A0duja"), "Nduja");
+});
+
+test("normalizza ogni campo testuale dello stato progressivo", () => {
+  const stato = {
+    riconoscimento: {
+      prodotto: "Sal\u00A0siccia di Calabria DOP",
+      produttore: "Salumificio Soppre ata",
+      denominazioneProposta: "Salsiccia di Calabria",
+      categoria: "salume",
+      confidenza: 71,
+    },
+    documentale: {
+      stato: "ok",
+      messaggio: "Nessuna variante per Cacioca vallo",
+      prove: [{ id: "p1", denominazione: "Soppre ata di Calabria", ente: "MASAF" }],
+      lettura: { documenti: [{ id: "d1", titolo: "Disciplinare Sal siccia" }] },
+    },
+    web: {
+      stato: "ok",
+      motore: "tavily",
+      messaggio: "Fonte su capo collo",
+      fonti: [{ id: "f1", titolo: "Berga motto", dominio: "example.it" }],
+    },
+  };
+  const pulito = normalizzaOggettoRisultatoRadiciScan(stato);
+  assert.equal(pulito.riconoscimento.prodotto, "Salsiccia di Calabria DOP");
+  assert.equal(pulito.riconoscimento.produttore, "Salumificio Soppressata");
+  assert.equal(pulito.riconoscimento.confidenza, 71);
+  assert.equal(pulito.documentale.messaggio, "Nessuna variante per Caciocavallo");
+  assert.equal(pulito.documentale.prove[0].denominazione, "Soppressata di Calabria");
+  assert.equal(pulito.documentale.lettura.documenti[0].titolo, "Disciplinare Salsiccia");
+  // A metà frase la parola resta minuscola: non si inventano mai maiuscole.
+  assert.equal(pulito.web.messaggio, "Fonte su capocollo");
+  assert.equal(pulito.web.fonti[0].titolo, "Bergamotto");
+  assert.equal(pulito.web.motore, "tavily");
+  assert.equal(stato.riconoscimento.prodotto, "Sal\u00A0siccia di Calabria DOP");
+});
+
 test("normalizza ricorsivamente ogni stringa dell'esito senza mutarne l'originale", () => {
   const originale = {
     prodotto: "Sal siccia",

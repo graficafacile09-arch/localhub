@@ -25,7 +25,10 @@ import type {
   SintesiVerificaWeb,
   ValutazioneProvenienza,
 } from "@/lib/radiscan/tipi";
-import { normalizzaNomeProdottoRadiciScan } from "@/lib/radiscan/normalizza-testo-ocr";
+import {
+  normalizzaNomeProdottoRadiciScan,
+  normalizzaOggettoRisultatoRadiciScan,
+} from "@/lib/radiscan/normalizza-testo-ocr";
 import {
   denominazioneUfficialmenteRegistrata,
   ETICHETTE_GRUPPO,
@@ -1408,7 +1411,10 @@ export function ScanRisultatoProgressivo({
   stato: StatoProgressivo;
   inCorso: boolean;
 }) {
-  const { riconoscimento, documentale, web } = stato;
+  // Anche i dati parziali arrivano normalizzati: ogni campo testuale mostrato
+  // durante l'analisi (prodotto, produttore, prove, documenti, fonti, messaggi)
+  // viene letto con le stesse parole ricongiunte dell'esito definitivo.
+  const { riconoscimento, documentale, web } = normalizzaOggettoRisultatoRadiciScan(stato);
   const prove = Array.isArray(documentale?.prove) ? documentale.prove : [];
   const documenti: DocumentoLetto[] = Array.isArray(documentale?.lettura?.documenti)
     ? documentale?.lettura?.documenti ?? []

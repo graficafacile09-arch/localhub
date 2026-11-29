@@ -3,6 +3,7 @@ import { estraiEtichetta } from "./etichetta";
 import { erroreInput, erroreSchema } from "./errori";
 import type { FonteUfficiale } from "./fonti";
 import { componiEsito } from "./livelli";
+import { normalizzaOggettoRisultatoRadiciScan } from "./normalizza-testo-ocr";
 import { leggiEtichettaOcr, type MotoreOcr } from "./ocr";
 import type { EventoProgressivo } from "./progressivo";
 import { buildPromptRadiciScan, VERSIONE_PROMPT } from "./prompt";
@@ -142,15 +143,19 @@ export async function analizzaProdotto(
 
   const riconoscimento = schema.valore.riconoscimento;
   // Primo dato reale: l'ipotesi del modello. È preliminare per definizione,
-  // perché la verifica documentale non è ancora avvenuta.
-  dipendenze.onEvento?.({
-    evento: "riconoscimento",
-    preliminare: true,
-    riconoscimento,
-    provider: provider.nome,
-    modello: modelloUsato,
-    durataMs: identificazioneMs,
-  });
+  // perché la verifica documentale non è ancora avvenuta. Ogni evento
+  // progressivo esce già normalizzato: il client mostra le stesse parole
+  // ricongiunte dell'esito finale, senza varianti OCR spezzate.
+  dipendenze.onEvento?.(
+    normalizzaOggettoRisultatoRadiciScan({
+      evento: "riconoscimento",
+      preliminare: true,
+      riconoscimento,
+      provider: provider.nome,
+      modello: modelloUsato,
+      durataMs: identificazioneMs,
+    })
+  );
   const codiceBarre =
     ingresso.codiceBarre?.trim() ||
     (riconoscimento.codiceBarre ?? "").trim() ||
@@ -206,7 +211,8 @@ export async function analizzaProdotto(
   // Documentale e web restano in parallelo e vengono emessi appena ciascuno
   // è disponibile: nessuno dei due aspetta l'altro né il controllo finale.
   if (dipendenze.onEvento) {
-    const emetti = dipendenze.onEvento;
+    const emetti = (evento: EventoProgressivo) =>
+      dipendenze.onEvento?.(normalizzaOggettoRisultatoRadiciScan(evento));
     void ricercaPromise.then((esitoRicerca) => {
       emetti({
         evento: "documentale",

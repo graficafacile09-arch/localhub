@@ -3,31 +3,53 @@
  *
  * Sull'etichetta un nome va a capo, viene sillabato o ha lettere stilizzate:
  * l'OCR restituisce "Sal siccia", "Soppres-sata", "Soppre ata" o "Salsic ia"
- * invece di "Salsiccia" e "Soppressata". Per ogni prodotto noto è definita
- * una regola che accetta spazi o trattini tra le sillabe e lettere doppie
- * saltate o duplicate. Il resto del testo non viene modificato e non viene
- * inventata alcuna parola.
+ * invece di "Salsiccia" e "Soppressata". Spesso il modello inserisce anche
+ * spazi non-breaking (\u00A0), zero-width space (\u200B) o altri separatori
+ * invisibili dentro la parola. Per ogni prodotto noto è definita una regola
+ * che accetta spazi, trattini e caratteri invisibili tra le sillabe e lettere
+ * doppie saltate o duplicate. Il resto del testo non viene modificato e non
+ * viene inventata alcuna parola.
  */
+
+/**
+ * Spazi Unicode invisibili che i modelli Vision/OCR inseriscono dentro le
+ * parole: non-breaking space, spazi tipografici, zero-width space/joiner e
+ * byte order mark. Vengono uniformati a uno spazio normale prima delle regex.
+ * La sostituzione è uno-a-uno, quindi gli offset restano quelli del testo.
+ */
+const SPAZI_INVISIBILI = /[\u00A0\u2000-\u200D\uFEFF]/g;
 
 /**
  * [parola canonica, sorgente RegExp]. La sorgente accetta le varianti OCR
  * della parola; la parola canonica viene scritta al suo posto.
+ *
+ * `[\s-]*` copre spazio, a capo e trattino tra le sillabe; il normalizzatore
+ * ha già convertito gli spazi invisibili in spazi normali. Le regole a più
+ * parole stanno in fondo, così lavorano solo sul testo rimasto.
  */
 const REGOLE_PRODOTTI: ReadonlyArray<readonly [string, string]> = [
   ["Salsiccia", "sal[\\s-]*s?[\\s-]*i[\\s-]*c+[\\s-]*i?a"],
   ["Soppressata", "sop+[\\s-]*r+[\\s-]*e[\\s-]*s*[\\s-]*s*[\\s-]*a[\\s-]*t+[\\s-]*a"],
-  ["Capocollo", "capo[\\s-]*c?[\\s-]*ol+o"],
-  ["Caciocavallo", "cacio[\\s-]*ca[\\s-]*val+o"],
-  ["Pecorino", "pecor[\\s-]*ino"],
-  ["Peperoncino", "peperon[\\s-]*c?[\\s-]*ino"],
-  ["Cipolla", "cipol[\\s-]*l?[\\s-]*a"],
-  ["Bergamotto", "berga[\\s-]*mot+o"],
-  ["Liquirizia", "liqui[\\s-]*rizia"],
-  ["Clementine", "clem[\\s-]*entine"],
-  ["Moscato", "mosc[\\s-]*ato"],
+  ["Capocollo", "capo[\\s-]*c?[\\s-]*o?[\\s-]*l+[\\s-]*o"],
+  ["Caciocavallo", "cacio[\\s-]*ca[\\s-]*v+[\\s-]*a[\\s-]*l+[\\s-]*o"],
+  ["Pecorino", "pecor[\\s-]*i[\\s-]*n+[\\s-]*o"],
+  ["Peperoncino", "peperon[\\s-]*c?[\\s-]*i[\\s-]*n+[\\s-]*o"],
+  ["Cipolla", "cipol+[\\s-]*l?[\\s-]*a"],
+  ["Bergamotto", "berga[\\s-]*m?[\\s-]*o?[\\s-]*t+[\\s-]*o"],
+  ["Liquirizia", "liqui[\\s-]*r?[\\s-]*i[\\s-]*z?[\\s-]*i[\\s-]*a"],
+  ["Clementine", "clem[\\s-]*e?[\\s-]*n+[\\s-]*t[\\s-]*i[\\s-]*n[\\s-]*e"],
+  ["Moscato", "mosc[\\s-]*a[\\s-]*t+[\\s-]*o"],
   ["Pancetta", "pan[\\s-]*c?[\\s-]*e[\\s-]*t+[\\s-]*a"],
-  ["Guanciale", "guanc[\\s-]*iale"],
+  ["Guanciale", "guanc[\\s-]*i[\\s-]*a[\\s-]*l[\\s-]*e"],
+  ["Nduja", "n[\\s-]*d+[\\s-]*u[\\s-]*j[\\s-]*a"],
+  ["Salsiccia di Calabria", "salsiccia[\\s-]*d[\\s-]*i[\\s-]*calabria"],
+  ["Soppressata di Calabria", "soppressata[\\s-]*d[\\s-]*i[\\s-]*calabria"],
 ];
+
+/** Uniforma gli spazi invisibili a spazi normali, in modo uno-a-uno. */
+function uniformaSpaziInvisibili(testo: string): string {
+  return testo.replace(SPAZI_INVISIBILI, " ");
+}
 
 /**
  * Applica una regola: sostituisce ogni occorrenza con la parola canonica.
@@ -51,7 +73,7 @@ function applicaRegola(testo: string, canonica: string, sorgente: string): strin
  * caratteri di controllo.
  */
 export function normalizzaNomeProdottoRadiciScan(testo: string): string {
-  const pulito = testo
+  const pulito = uniformaSpaziInvisibili(testo)
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -63,7 +85,7 @@ export function normalizzaNomeProdottoRadiciScan(testo: string): string {
  * testo (a capo, spazi). Usata sui testi lunghi, come l'OCR completo.
  */
 function applicaRegoleProdotti(testo: string): string {
-  let risultato = testo;
+  let risultato = uniformaSpaziInvisibili(testo);
   for (const [canonica, sorgente] of REGOLE_PRODOTTI) {
     risultato = applicaRegola(risultato, canonica, sorgente);
   }
@@ -74,7 +96,8 @@ function applicaRegoleProdotti(testo: string): string {
  * Normalizza ricorsivamente ogni stringa di un oggetto (o array) senza mutare
  * l'originale. Le chiavi e i valori non stringa restano invariati, così la
  * funzione può essere applicata all'intero esito di RadiciScan, incluso quello
- * letto dalla cache. Le stringhe conservano a capo e spazi.
+ * letto dalla cache, e a ogni evento progressivo. Le stringhe conservano a capo
+ * e spazi.
  */
 export function normalizzaOggettoRisultatoRadiciScan<T>(valore: T): T {
   if (typeof valore === "string") {
