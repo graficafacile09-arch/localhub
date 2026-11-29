@@ -204,6 +204,7 @@ import {
 } from "./ricettario-calabrese";
 import {
   cercaItinerarioNaturalisticoCalabrese,
+  contestoSenzaSchedeTerritorio,
   formattaItinerarioNaturalisticoPerPrompt,
   formattaItinerarioNaturalisticoRisposta,
   idsItinerariGiaPropostiPino,
@@ -3757,12 +3758,6 @@ export async function chatConAssistente(
     : "";
   // Dati principali della scheda prodotto/negozio mostrata (lettura leggera).
   const contestoEntita = (await costruisciEntitaCorrentePino(paginaCorrente)) ?? "";
-  const systemPromptPino = [
-    SYSTEM_PROMPT,
-    opzioni?.contestoDatabase?.trim() ?? "",
-    contestoPagina,
-    contestoEntita,
-  ].filter(Boolean).join("\n\n");
   // Cap sulla domanda: evita abuso di token e superfici di prompt injection
   // (la storia è già troncata a 1200 caratteri per gli ultimi messaggi).
   // Se l'utente ha corretto Pino, la domanda di lavoro è quella corretta:
@@ -3778,6 +3773,20 @@ export async function chatConAssistente(
       ? `${domandaGrezza.trim()} (riferito a «${soggettoPagina}»)`
       : domandaGrezza;
   const domanda = (correzioneUtente?.domandaCorretta ?? domandaSoggetto).slice(0, 500);
+  // Sul turno di un itinerario naturalistico il contesto del sito non porta le
+  // schede /territorio: contengono i racconti di `lib/territori.ts` e il modello
+  // li ricopiava parola per parola. Restano solo gli slug linkati nel blocco
+  // <itinerario_naturalistico>.
+  const richiestaItinerarioNelTurno = richiedeItinerarioNaturalisticoPino(domanda);
+  const contestoDatabasePino = opzioni?.contestoDatabase?.trim() ?? "";
+  const systemPromptPino = [
+    SYSTEM_PROMPT,
+    richiestaItinerarioNelTurno
+      ? contestoSenzaSchedeTerritorio(contestoDatabasePino)
+      : contestoDatabasePino,
+    contestoPagina,
+    contestoEntita,
+  ].filter(Boolean).join("\n\n");
   const restrizioneAlimentareRigida = restrizioneAlimentareRigidaPino(domanda);
 
   type DatiShadowTier0 = {

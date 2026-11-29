@@ -4,12 +4,14 @@ import {
   ITINERARI_NATURALISTICI_CALABRESI,
   REGOLA_ITINERARI_PINO,
   cercaItinerarioNaturalisticoCalabrese,
+  contestoSenzaSchedeTerritorio,
   formattaItinerarioNaturalisticoPerPrompt,
   formattaItinerarioNaturalisticoRisposta,
   idsItinerariGiaPropostiPino,
   itinerariPerArea,
   itinerarioVuoleCibo,
   richiedeAltroItinerarioPino,
+  richiedeItinerarioMarinoPino,
   richiedeItinerarioNaturalisticoPino,
 } from "../lib/assistente/itinerari-calabresi.ts";
 import { applicaLinkCatalogoInRisposta } from "../lib/assistente/auto-linker-testo.ts";
@@ -76,7 +78,7 @@ const CATALOGO = [
 
 test("il database copre Pollino, Sila, Aspromonte e coste con itinerari completi", () => {
   const itinerari = ITINERARI_NATURALISTICI_CALABRESI;
-  assert.ok(itinerari.length >= 12, `itinerari: ${itinerari.length}`);
+  assert.ok(itinerari.length >= 18, `itinerari: ${itinerari.length}`);
   const ids = new Set();
   for (const itinerario of itinerari) {
     assert.ok(!ids.has(itinerario.id), `id duplicato: ${itinerario.id}`);
@@ -99,6 +101,21 @@ test("il database copre Pollino, Sila, Aspromonte e coste con itinerari completi
   }
   for (const area of ["pollino", "sila", "aspromonte", "costa-pianura"]) {
     assert.ok(itinerariPerArea(area).length >= 2, `area ${area} troppo povera`);
+  }
+
+  // Almeno sei percorsi marini reali tra Tirreno e Ionio, uno per costa.
+  const marini = itinerari.filter((itinerario) => itinerario.mare);
+  assert.ok(marini.length >= 6, `itinerari marini: ${marini.length}`);
+  const titoli = marini.map((itinerario) => itinerario.titolo);
+  for (const atteso of [
+    /Costa degli Dei: da Tropea a Capo Vaticano/,
+    /Costa Viola: Scilla/,
+    /Capo Rizzuto e Le Castella/,
+    /Costa degli Aranci: Caminia/,
+    /Riviera dei Cedri: da Diamante/,
+    /Alto Ionio Cosentino: Rocca Imperiale e le dune della Piana di Sibari/,
+  ]) {
+    assert.ok(titoli.some((titolo) => atteso.test(titolo)), `manca: ${atteso}`);
   }
 });
 
@@ -158,6 +175,92 @@ test("esauriti tutti gli itinerari si riparte, senza restituire null", () => {
   assert.ok(tutti.includes(scelto.id));
 });
 
+test("«un itinerario al mare» restituisce sempre un percorso costiero", () => {
+  const query = "proponimi un itinerario al mare in Calabria";
+  assert.ok(richiedeItinerarioMarinoPino(query));
+  const scelto = cercaItinerarioNaturalisticoCalabrese(query);
+  assert.ok(scelto);
+  assert.equal(scelto.mare, true, `itinerario non marino: ${scelto.id}`);
+  assert.equal(scelto.area, "costa-pianura");
+
+  for (const richiesta of [
+    "Mi porti in spiaggia in Calabria?",
+    "Un itinerario sulla costa tirrenica",
+    "Dove andare al mare a Scilla?",
+    "Un itinerario tra calette e scogliera sul Tirreno",
+    "Un weekend a Capo Vaticano",
+    "Le Castella e Capo Rizzuto",
+    "Diamante e la Riviera dei Cedri",
+    "Caminia e Stalettì",
+    "Che si vede sulla Costa degli Aranci?",
+  ]) {
+    const itinerario = cercaItinerarioNaturalisticoCalabrese(richiesta);
+    assert.ok(itinerario, richiesta);
+    assert.equal(itinerario.mare, true, `${richiesta} → ${itinerario.id}`);
+    assert.notEqual(itinerario.area, "sila", richiesta);
+    assert.notEqual(itinerario.area, "pollino", richiesta);
+  }
+
+  // Anche a itinerari esauriti non si torna alla montagna: si riparte dai costieri.
+  const tutti = ITINERARI_NATURALISTICI_CALABRESI.map((itinerario) => itinerario.id);
+  const ripartenza = cercaItinerarioNaturalisticoCalabrese(query, tutti);
+  assert.ok(ripartenza?.mare, "esauriti i marini non si deve tornare alla Sila");
+});
+
+test("tutti gli itinerari seguono il formato unico, senza descrizioni copiate dal sito", () => {
+  for (const sezione of [
+    "Durata e Difficoltà:",
+    "Tappe dell'itinerario",
+    "Sosta del gusto:",
+    "Consiglio pratico:",
+  ]) {
+    assert.ok(REGOLA_ITINERARI_PINO.includes(sezione), `regola senza «${sezione}»`);
+  }
+  assert.match(REGOLA_ITINERARI_PINO, /DIVIETO ASSOLUTO di ripetere o parafrasare/);
+
+  const paragrafiSito = TERRITORI.flatMap((territorio) => [
+    territorio.sommario,
+    ...territorio.racconto,
+  ])
+    .map((paragrafo) => paragrafo.trim())
+    .filter((paragrafo) => paragrafo.length >= 60);
+
+  for (const itinerario of ITINERARI_NATURALISTICI_CALABRESI) {
+    const testo = formattaItinerarioNaturalisticoRisposta(itinerario);
+    assert.ok(testo.startsWith(`## ${itinerario.titolo}`), itinerario.id);
+    for (const sezione of [
+      "Durata e Difficoltà:",
+      "Tappe dell'itinerario",
+      "Sosta del gusto:",
+      "Consiglio pratico:",
+    ]) {
+      assert.ok(testo.includes(sezione), `${itinerario.id}: manca «${sezione}»`);
+    }
+    const tappe = testo.split("\n").filter((riga) => /^\d+\. /.test(riga));
+    assert.ok(tappe.length >= 3 && tappe.length <= 4, `${itinerario.id}: tappe ${tappe.length}`);
+    for (const percorso of itinerario.territoriCollegati) {
+      assert.ok(testo.includes(`](${percorso})`), `${itinerario.id}: ${percorso}`);
+    }
+    assert.ok(!testo.includes("<conoscenza_territorio>"), itinerario.id);
+    for (const paragrafo of paragrafiSito) {
+      assert.ok(
+        !testo.includes(paragrafo.slice(0, 60)),
+        `${itinerario.id} copia la scheda: ${paragrafo.slice(0, 40)}…`
+      );
+    }
+  }
+});
+
+test("il contesto del turno perde le schede territorio ma tiene il catalogo", () => {
+  const pulito = contestoSenzaSchedeTerritorio(
+    "<conoscenza_territorio>\nPollino: il massiccio calcareo tra due regioni.\n</conoscenza_territorio>\n\n<prodotti_catalogo>\nPecorino del Pollino\n</prodotti_catalogo>"
+  );
+  assert.ok(!pulito.includes("massiccio calcareo"));
+  assert.ok(!pulito.includes("<conoscenza_territorio>"));
+  assert.ok(pulito.includes("<prodotti_catalogo>"));
+  assert.equal(contestoSenzaSchedeTerritorio(""), "");
+});
+
 test("la risposta ha tappe, territori cliccabili e prodotti tipici linkabili", () => {
   const tropea = cercaItinerarioNaturalisticoCalabrese(
     "Weekend sulla Costa degli Dei a Tropea"
@@ -168,7 +271,7 @@ test("la risposta ha tappe, territori cliccabili e prodotti tipici linkabili", (
   for (const tappa of tropea.tappeNaturalistiche) assert.ok(testo.includes(tappa));
   for (const percorso of tropea.territoriCollegati) assert.ok(testo.includes(percorso));
   assert.match(testo, /Cipolla Rossa di Tropea/);
-  assert.match(testo, /Sapori delle tappe/);
+  assert.match(testo, /Sosta del gusto/);
 
   const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
     testo,
@@ -192,8 +295,9 @@ test("il blocco per il prompt è strutturato e cita territori e prodotti", () =>
   assert.match(blocco, /<\/itinerario_naturalistico>$/);
   assert.match(blocco, /Titolo: /);
   assert.match(blocco, /Tappe reali:/);
-  assert.match(blocco, /Territori da linkare: \/territorio\//);
-  assert.match(blocco, /Prodotti tipici da citare e linkare: /);
+  assert.match(blocco, /Territori da linkare[^:]*: \[/);
+  assert.match(blocco, /\[[^\]]+\]\(\/territorio\/[a-z0-9-]+\)/);
+  assert.match(blocco, /Prodotti tipici da citare e linkare \(Sosta del gusto\): /);
   assert.match(REGOLA_ITINERARI_PINO, /itinerario_naturalistico/);
 });
 
@@ -205,6 +309,7 @@ test("il routing manda al Guida Naturalistica, ma non intercetta meteo, farmacie
     "Un weekend tra i borghi del Pollino",
     "Luoghi da visitare in Calabria",
     "Cosa vedere in Sila in due giorni",
+    "proponimi un itinerario al mare in Calabria",
   ]) {
     assert.ok(isRichiestaChefSommelierOTerritorio(query), `non riconosciuta: ${query}`);
   }
@@ -228,4 +333,8 @@ test("rotazione e cibo sono riconosciuti senza falsi positivi", () => {
   assert.ok(!itinerarioVuoleCibo("Sentieri e cascate in Aspromonte"));
   assert.ok(richiedeItinerarioNaturalisticoPino("Escursione al Lago Arvo"));
   assert.ok(!richiedeItinerarioNaturalisticoPino("Orari del parco"));
+  assert.ok(richiedeItinerarioMarinoPino("proponimi un itinerario al mare in Calabria"));
+  assert.ok(richiedeItinerarioMarinoPino("Un weekend a Tropea"));
+  assert.ok(!richiedeItinerarioMarinoPino("Che tempo fa sul mare domani?"));
+  assert.ok(!richiedeItinerarioMarinoPino("Crema solare per la spiaggia"));
 });

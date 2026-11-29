@@ -11,7 +11,10 @@ import { richiestaCucinaPino } from "./chef-sommelier";
 import { isWeatherQuery, isPharmacyQuery } from "./local-intents";
 const RE_ORARI_PARCHEGGI_CHEF = /\b(?:parcheggi\w*|orari)\b/i;
 import { richiestaAbbinamentoVinoPino } from "./abbinamenti-vino";
-import { richiedeItinerarioNaturalisticoPino } from "./itinerari-calabresi";
+import {
+  richiedeItinerarioMarinoPino,
+  richiedeItinerarioNaturalisticoPino,
+} from "./itinerari-calabresi";
 
 const FOOD_PRODUCTS: readonly string[] = [
   ...SOGGETTI_ALIMENTARI_PINO,
@@ -198,6 +201,9 @@ export function isRichiestaChefSommelierOTerritorio(testo: string): boolean {
     // Escursioni, trekking, sentieri, weekend nei parchi e «luoghi da
     // visitare in Calabria» passano alla Guida Naturalistica di Pino.
     richiedeItinerarioNaturalisticoPino(q) ||
+    // Mare e costa hanno un riconoscimento esplicito: «un itinerario al mare»
+    // non deve mai finire sul catalogo né su un'escursione in montagna.
+    richiedeItinerarioMarinoPino(q) ||
     RE_TERRITORIO_CHEF_PINO.test(q)
   );
 }

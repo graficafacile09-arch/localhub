@@ -25,6 +25,8 @@ export type ItinerarioNaturalisticoCalabrese = {
   id: string;
   titolo: string;
   area: AreaItinerarioCalabrese;
+  /** Costa o mare: sceglie i percorsi giusti quando l'utente chiede «al mare». */
+  mare?: boolean;
   durata: string;
   difficolta: DifficoltaItinerarioCalabrese;
   tappeNaturalistiche: string[];
@@ -267,15 +269,16 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
     },
     {
       id: "piana-sibari-rocca-imperiale",
-      titolo: "Piana di Sibari e Rocca Imperiale: clementine, riso e limoni IGP",
+      titolo: "Alto Ionio Cosentino: Rocca Imperiale e le dune della Piana di Sibari",
       area: "costa-pianura",
+      mare: true,
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
         "Parco archeologico di Sibari e la piana alluvionale tra i due fiumi",
+        "Dune costiere e pinete della Piana di Sibari, tra mare e agrumeti",
         "Agrumeti e risaie della Piana di Sibari, tra clementine IGP e riso",
-        "Rocca Imperiale, borgo sulla collina con il castello svevo",
-        "Limoneti terrazzati di Rocca Imperiale, con vista sul Mar Ionio",
+        "Rocca Imperiale, borgo con il castello svevo e i limoneti terrazzati sul Mar Ionio",
       ],
       consiglioPratico:
         "Da ottobre a maggio, la stagione degli agrumi e del riso. Percorso pianeggiante e adatto ai bambini; cappello d'estate, scarpe comode tutto l'anno.",
@@ -293,8 +296,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
     },
     {
       id: "costa-degli-dei-tropea-falesie",
-      titolo: "Costa degli Dei e Tropea tra falesie e terrazzamenti",
+      titolo:
+        "Costa degli Dei: da Tropea a Capo Vaticano tra falesie granitiche e calette cristalline",
       area: "costa-pianura",
+      mare: true,
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
@@ -361,6 +366,99 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
         "Finocchio di Isola Capo Rizzuto IGP",
       ],
     },
+    {
+      id: "costa-viola-scilla-chianalea",
+      titolo: "Costa Viola: Scilla, Chianalea e i terrazzamenti a picco sullo Stretto",
+      area: "costa-pianura",
+      mare: true,
+      durata: "1 giorno",
+      difficolta: "Facile / Famiglie",
+      tappeNaturalistiche: [
+        "Scilla, il borgo di pescatori e il castello Ruffo sul promontorio",
+        "Chianalea, le case sull'acqua e i vicoli che scendono allo Stretto",
+        "Marina Grande e le calette di scoglio sotto il castello",
+        "Belvedere di Villa San Giovanni sui terrazzamenti di ulivi e bergamotto",
+      ],
+      consiglioPratico:
+        "Da maggio a settembre per il bagno, ma Chianalea è bella anche d'inverno. Scarpe comode per le scale del borgo e maschera per le calette di scoglio.",
+      territoriCollegati: ["/territorio/aspromonte", "/territorio/costa-degli-dei"],
+      paroleChiaveProdotti: [
+        "Bergamotto di Reggio Calabria DOP",
+        "'Nduja di Spilinga",
+        "Pesce spada dello Stretto",
+        "Olio EVO di Calabria IGP",
+      ],
+    },
+    {
+      id: "capo-rizzuto-le-castella",
+      titolo:
+        "Area Marina Protetta di Capo Rizzuto e Le Castella tra fondali e castello aragonese",
+      area: "costa-pianura",
+      mare: true,
+      durata: "Weekend 2 giorni",
+      difficolta: "Facile / Famiglie",
+      tappeNaturalistiche: [
+        "Le Castella, il castello aragonese sull'isolotto e la baia turchese",
+        "Area Marina Protetta di Capo Rizzuto, fondali e pinete costiere",
+        "Capo Rizzuto e il faro, tra scogliere basse e cale riparate",
+        "Le spiagge di Isola di Capo Rizzuto, da Praialonga a Campolongo",
+      ],
+      consiglioPratico:
+        "Giugno e settembre per mare caldo e meno folla; maschera e pinne per i fondali protetti, cappello e crema per le spiagge senza ombra.",
+      territoriCollegati: ["/territorio/piana-di-crotone"],
+      paroleChiaveProdotti: [
+        "Finocchio di Isola Capo Rizzuto IGP",
+        "Pecorino Crotonese DOP",
+        "Olio EVO dell'Alto Crotonese DOP",
+        "Ricotta di pecora",
+      ],
+    },
+    {
+      id: "costa-degli-aranci-caminia-staletti",
+      titolo: "Costa degli Aranci: Caminia, Pietragrande e le scogliere di Stalettì",
+      area: "costa-pianura",
+      mare: true,
+      durata: "1 giorno",
+      difficolta: "Facile / Famiglie",
+      tappeNaturalistiche: [
+        "Caminia, la baia tra i faraglioni e la scala che scende alla spiaggia",
+        "Pietragrande, spiaggia bianca e scogliere a picco sul Golfo di Squillace",
+        "Stalettì, il borgo sul promontorio e il belvedere sul mare",
+        "Copanello e le calette della costa catanzarese tra macchia mediterranea",
+      ],
+      consiglioPratico:
+        "Da giugno a settembre per il mare; la discesa a Caminia è ripida, meglio scarpe chiuse e acqua. Mattina presto per trovare posto nelle calette.",
+      territoriCollegati: ["/territorio/piana-di-crotone"],
+      paroleChiaveProdotti: [
+        "Sardella di Catanzaro",
+        "Olio EVO di Calabria IGP",
+        "Bergamotto di Reggio Calabria DOP",
+        "Fichi d'India",
+      ],
+    },
+    {
+      id: "riviera-dei-cedri-diamante-arcomagno",
+      titolo: "Riviera dei Cedri: da Diamante all'Isola di Dino e Arcomagno",
+      area: "costa-pianura",
+      mare: true,
+      durata: "Weekend 2 giorni",
+      difficolta: "Facile / Famiglie",
+      tappeNaturalistiche: [
+        "Diamante, il lungomare dei murales e le spiagge di ciottoli",
+        "Belvedere di Cirella e l'Isola di Dino, tra grotte marine e macchia",
+        "Arcomagno a San Nicola Arcella, la baia nascosta tra le falesie",
+        "Santa Maria del Cedro e i terrazzamenti di cedro sulla costa",
+      ],
+      consiglioPratico:
+        "Da maggio a settembre per il mare; ad Arcomagno si arriva a piedi dal belvedere, con scarpe chiuse. Maschera per le grotte dell'Isola di Dino.",
+      territoriCollegati: ["/territorio/pollino", "/territorio/castrovillari"],
+      paroleChiaveProdotti: [
+        "Cedro di Santa Maria del Cedro IGP",
+        "Liquirizia di Calabria DOP",
+        "Fichi di Cosenza DOP",
+        "Olio EVO di Calabria IGP",
+      ],
+    },
   ];
 
 const ITINERARI_PER_ID = new Map(
@@ -371,8 +469,10 @@ const ITINERARI_PER_ID = new Map(
 export const REGOLA_ITINERARI_PINO = [
   "GUIDA NATURALISTICA CALABRESE (Sila, Pollino, Aspromonte, coste e borghi):",
   "- Quando arriva il blocco <itinerario_naturalistico>, quello è l'itinerario ufficiale del turno: usa il suo titolo, le sue tappe reali nell'ordine dato, la durata e la difficoltà, senza inventare sentieri, dislivelli, rifugi, tempi o punti di ristoro.",
-  "- Struttura la risposta in modo ordinato: (a) itinerario con tappe numerate e tempi realistici; (b) un consiglio pratico su stagione e attrezzatura; (c) una riga «Sapori delle tappe» con i prodotti tipici indicati nel blocco; (d) i link ai territori toccati.",
+  "- Usa SEMPRE lo stesso identico formato professionale, per la Sila come per Pollino, Aspromonte e Mare: (1) **titolo dell'itinerario**; (2) **Durata e Difficoltà:** (es. 1 giorno · Facile / Famiglie); (3) **Tappe dell'itinerario:** elenco numerato di 3–4 tappe concrete con luoghi reali, tempi indicativi e cosa si vede; (4) **Sosta del gusto:** prodotti tipici con link /prodotto/[slug] e scheda territorio /territorio/[slug]; (5) **Consiglio pratico:** periodo migliore e attrezzatura. Nessuna variante, nessuna introduzione lunga.",
+  "- DIVIETO ASSOLUTO di ripetere o parafrasare le schede descrittive dei territori del sito: niente brani, sommari o racconti copiati da /territorio/[slug]. Il territorio si cita solo come link e, al massimo, con un aggettivo geografico (es. «il massiccio del Pollino», «la costa tirrenica»).",
   "- Linka sempre i territori con gli slug reali indicati nel blocco (es. /territorio/pollino, /territorio/sila, /territorio/aspromonte, /territorio/tropea) e i prodotti tipici delle tappe con /prodotto/[slug] quando compaiono in <suggerimenti_catalogo>. Mai slug o URL inventati.",
+  "- Se l'utente chiede il mare («itinerario al mare», «spiaggia», «coste», «calette», «Tirreno», «Ionio») usa l'itinerario costiero del blocco: mai Sila, Pollino o Aspromonte come alternativa di montagna.",
   "- Se la richiesta è un itinerario naturalistico puro non aggiungere ricette né abbinamenti vino: il vino entra solo quando l'utente parla esplicitamente di cibo, degustazioni o prodotti da comprare.",
   "- Rispetta la geografia reale: non unire Sila, Pollino e Aspromonte nella stessa giornata. Se l'utente chiede più aree, distribuisci una tappa per area su un weekend e dillo chiaramente.",
 ].join("\n");
@@ -402,6 +502,14 @@ const RE_VISITA_GENERICA =
 const RE_NATURA =
   /\b(?:natura|naturalistic\w*|parco nazionale|parchi nazionali|sila|silan\w*|pollino|aspromonte|bosch\w*|fagget\w*|cascat\w*|montagn\w*|rifug\w*|riserva natural\w*|gole|sentiero|lag[oi]|lagh\w*|fiume|fiumi|fiumar\w*|nature|waterfalls?|woods?|mountains?|lakes?|trails?)\b/;
 
+/** Luoghi di mare riconoscibili anche da soli, senza «itinerario» accanto. */
+const RE_MARE_LUOGO =
+  /\b(?:capo vaticano|tropea|scilla|chianalea|caminia|pietragrande|staletti|le castella|capo rizzuto|riviera dei cedri|diamante|arcomagno|isola di dino|costa degli dei|costa viola|costa degli aranci|alto ionio)\b/;
+
+/** Parole marine generiche: valgono come itinerario solo con un intento di viaggio. */
+const RE_MARE =
+  /\b(?:mare|spiagg\w*|coste?|costier\w*|calett\w*|scoglier\w*|ionio|tirreno|bai[ae]|litoral\w*|promontori\w*|falesi\w*|dune|snorkeling)\b/;
+
 const RE_CONTESTO_CALABRIA =
   /\b(?:calabri\w*|calabria|cosenza|crotone|catanzaro|reggio calabria|vibo|tropea|castrovillari|sibari|corigliano|rossano|sila|pollino|aspromonte)\b/;
 
@@ -412,6 +520,24 @@ const RE_NON_ITINERARIO =
 /** Un itinerario parla anche di cibo: lì il vino e i prodotti tornano utili. */
 const RE_CIBO_ITINERARIO =
   /\b(?:cibo|cucin\w*|mangi\w*|pranz\w*|cena|cene|degustazion\w*|prodott[oi] tipic\w*|ricett\w*|vin[oi]|abbinament\w*|ristorant\w*|sagre?|formagg\w*|salum\w*|dolc\w*|street food)\b/;
+
+/**
+ * Vero quando la richiesta vuole un itinerario al mare o sulla costa. Meteo,
+ * farmacie, parcheggi e orari restano esclusi come per gli altri itinerari.
+ */
+export function richiedeItinerarioMarinoPino(testo: string): boolean {
+  const q = normalizza(testo);
+  if (!q) return false;
+  if (isWeatherQuery(q) || isPharmacyQuery(q)) return false;
+  if (RE_NON_ITINERARIO.test(q)) return false;
+  if (RE_MARE_LUOGO.test(q)) return true;
+  return (
+    RE_MARE.test(q) &&
+    (RE_ITINERARIO_ESPLICITO.test(q) ||
+      RE_VISITA_GENERICA.test(q) ||
+      RE_CONTESTO_CALABRIA.test(q))
+  );
+}
 
 /**
  * Vero quando la richiesta vuole un itinerario tra natura, parchi, sentieri o
@@ -425,6 +551,7 @@ export function richiedeItinerarioNaturalisticoPino(testo: string): boolean {
   if (RE_NON_ITINERARIO.test(q)) return false;
   if (RE_ALTRO_ITINERARIO.test(q)) return true;
   if (RE_NATURA.test(q)) return true;
+  if (richiedeItinerarioMarinoPino(q)) return true;
   if (RE_VISITA_GENERICA.test(q) && /\bcalabria\b/.test(q)) return true;
   return RE_ITINERARIO_ESPLICITO.test(q) && RE_CONTESTO_CALABRIA.test(q);
 }
@@ -470,7 +597,7 @@ const PAROLE_AREA: { area: AreaItinerarioCalabrese; forma: RegExp }[] = [
   {
     area: "costa-pianura",
     forma:
-      /\b(?:tropea|costa degli dei|capo vaticano|sibari|rocca imperiale|corigliano|rossano|liquirizia|cir[oò]|crotonese|clementin\w*|bergamotto|piana|spilinga|monte poro)\b/,
+      /\b(?:tropea|costa degli dei|capo vaticano|sibari|rocca imperiale|corigliano|rossano|liquirizia|cir[oò]|crotonese|clementin\w*|bergamotto|piana|spilinga|monte poro|mare|costa|coste|costier\w*|spiagg\w*|calett\w*|scoglier\w*|falesi\w*|bai[ae]|ionio|tirreno|litoral\w*|scilla|chianalea|caminia|pietragrande|staletti|le castella|capo rizzuto|riviera dei cedri|diamante|arcomagno|isola di dino|dune)\b/,
   },
 ];
 
@@ -579,11 +706,17 @@ export function cercaItinerarioNaturalisticoCalabrese(
 ): ItinerarioNaturalisticoCalabrese | null {
   const q = normalizza(query);
   const esclusi = new Set(esclusiIds ?? []);
-  const disponibili = ITINERARI_NATURALISTICI_CALABRESI.filter(
-    (itinerario) => !esclusi.has(itinerario.id)
-  );
+  // Richiesta di mare: i candidati sono SOLO i percorsi costieri. Senza questo
+  // filtro la ricerca cadeva sui montani (la Sila è il primo itinerario) e
+  // «un itinerario al mare» riceveva un trekking sull'altopiano.
+  const vuoleMare = richiedeItinerarioMarinoPino(query);
+  const marini = ITINERARI_NATURALISTICI_CALABRESI.filter((itinerario) => itinerario.mare);
+  const pool = vuoleMare ? marini : ITINERARI_NATURALISTICI_CALABRESI;
+  const disponibili = pool.filter((itinerario) => !esclusi.has(itinerario.id));
   if (disponibili.length === 0) {
-    return ITINERARI_NATURALISTICI_CALABRESI[0] ?? null;
+    // Tutti già raccontati: si riparte dallo stesso pool, mai dalla montagna
+    // quando l'utente ha chiesto il mare.
+    return pool[0] ?? null;
   }
   const areaRichiesta = areaDellaQuery(q);
   const perArea = areaRichiesta
@@ -641,17 +774,32 @@ function elencoTappe(itinerario: ItinerarioNaturalisticoCalabrese): string {
     .join("\n");
 }
 
+function nomeTerritorio(percorso: string): string {
+  return percorso
+    .replace(/^\/territorio\//, "")
+    .split("-")
+    .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1))
+    .join(" ");
+}
+
 function elencoTerritori(itinerario: ItinerarioNaturalisticoCalabrese): string {
   return itinerario.territoriCollegati
-    .map((percorso) => {
-      const slug = percorso.replace(/^\/territorio\//, "");
-      const nome = slug
-        .split("-")
-        .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1))
-        .join(" ");
-      return `[${nome}](${percorso})`;
-    })
+    .map((percorso) => `[${nomeTerritorio(percorso)}](${percorso})`)
     .join(" · ");
+}
+
+/**
+ * Toglie le schede descrittive dei territori dal contesto del turno.
+ *
+ * `<conoscenza_territorio>` contiene i paragrafi di `lib/territori.ts`: se
+ * finiscono nel prompt, il modello li ricopia parola per parola invece di
+ * comporre l'itinerario. Su un turno di itinerario restano solo gli slug/link.
+ */
+export function contestoSenzaSchedeTerritorio(contesto: string): string {
+  return String(contesto ?? "")
+    .replace(/<conoscenza_territorio>[\s\S]*?<\/conoscenza_territorio>/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
 /** Testo deterministico (e fonte nel prompt) di un itinerario reale. */
@@ -661,15 +809,14 @@ export function formattaItinerarioNaturalisticoRisposta(
   const sapori = itinerario.paroleChiaveProdotti.join(", ");
   return [
     `## ${itinerario.titolo}`,
-    `**Area:** ${itinerario.area} · **Durata:** ${itinerario.durata} · **Difficoltà:** ${itinerario.difficolta}`,
+    `**Durata e Difficoltà:** ${itinerario.durata} · ${itinerario.difficolta}`,
     "",
-    `**Tappe**\n${elencoTappe(itinerario)}`,
+    `**Tappe dell'itinerario**`,
+    elencoTappe(itinerario),
+    "",
+    `**Sosta del gusto:** ${sapori} · ${elencoTerritori(itinerario)}`,
     "",
     `**Consiglio pratico:** ${itinerario.consiglioPratico}`,
-    "",
-    `**Sapori delle tappe:** ${sapori}`,
-    "",
-    `**Territori:** ${elencoTerritori(itinerario)}`,
   ].join("\n");
 }
 
@@ -680,14 +827,17 @@ export function formattaItinerarioNaturalisticoPerPrompt(
   return [
     "<itinerario_naturalistico>",
     `Titolo: ${itinerario.titolo}`,
-    `Area: ${itinerario.area}`,
+    `Area: ${itinerario.area}${itinerario.mare ? " (mare/costa)" : ""}`,
     `Durata: ${itinerario.durata}`,
     `Difficoltà: ${itinerario.difficolta}`,
     "Tappe reali:",
     ...itinerario.tappeNaturalistiche.map((tappa) => `- ${tappa}`),
     `Consiglio pratico: ${itinerario.consiglioPratico}`,
-    `Territori da linkare: ${itinerario.territoriCollegati.join(", ")}`,
-    `Prodotti tipici da citare e linkare: ${itinerario.paroleChiaveProdotti.join(", ")}`,
+    `Territori da linkare (solo link, senza descriverli): ${itinerario.territoriCollegati
+      .map((percorso) => `[${nomeTerritorio(percorso)}](${percorso})`)
+      .join(", ")}`,
+    `Prodotti tipici da citare e linkare (Sosta del gusto): ${itinerario.paroleChiaveProdotti.join(", ")}`,
+    "Formato obbligatorio: titolo, Durata e Difficoltà, Tappe dell'itinerario, Sosta del gusto, Consiglio pratico.",
     "</itinerario_naturalistico>",
   ].join("\n");
 }
