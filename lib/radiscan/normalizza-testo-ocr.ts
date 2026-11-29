@@ -93,15 +93,24 @@ function applicaRegoleProdotti(testo: string): string {
 }
 
 /**
+ * Chiavi che contengono indirizzi: non vanno mai riscritte, altrimenti un link
+ * a una pagina ufficiale (es. `.../salsiccia-di-calabria-dop`) si rompe.
+ */
+const CHIAVE_URL = /url/i;
+
+/** Un valore che è un indirizzo non è testo OCR: si lascia identico. */
+const VALORE_URL = /^(?:[a-z][a-z0-9+.-]*:\/\/|\/\/|\/|mailto:|tel:)/i;
+
+/**
  * Normalizza ricorsivamente ogni stringa di un oggetto (o array) senza mutare
  * l'originale. Le chiavi e i valori non stringa restano invariati, così la
  * funzione può essere applicata all'intero esito di RadiciScan, incluso quello
  * letto dalla cache, e a ogni evento progressivo. Le stringhe conservano a capo
- * e spazi.
+ * e spazi; gli indirizzi (URL, link) restano intatti.
  */
 export function normalizzaOggettoRisultatoRadiciScan<T>(valore: T): T {
   if (typeof valore === "string") {
-    return applicaRegoleProdotti(valore) as T;
+    return (VALORE_URL.test(valore) ? valore : applicaRegoleProdotti(valore)) as T;
   }
   if (Array.isArray(valore)) {
     return valore.map((voce) => normalizzaOggettoRisultatoRadiciScan(voce)) as T;
@@ -109,7 +118,9 @@ export function normalizzaOggettoRisultatoRadiciScan<T>(valore: T): T {
   if (valore !== null && typeof valore === "object") {
     const copia: Record<string, unknown> = {};
     for (const [chiave, voce] of Object.entries(valore)) {
-      copia[chiave] = normalizzaOggettoRisultatoRadiciScan(voce);
+      copia[chiave] = CHIAVE_URL.test(chiave)
+        ? voce
+        : normalizzaOggettoRisultatoRadiciScan(voce);
     }
     return copia as T;
   }

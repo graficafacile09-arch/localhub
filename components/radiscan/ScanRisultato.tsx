@@ -118,7 +118,7 @@ function estraiSiglaRiconoscimento(riconoscimento: RiconoscimentoAi): string | n
 
 // Toglie la sigla finale dal nome, così non compare due volte nel titolo.
 function rimuoviSiglaFinale(nome: string): string {
-  const parole = nome.trim().split(/s+/);
+  const parole = nome.trim().split(/\s+/);
   const ultima = parole[parole.length - 1]?.toUpperCase().replace(/[^A-Z]/g, "");
   if (parole.length > 1 && ultima && SIGLE_UE.includes(ultima as (typeof SIGLE_UE)[number])) {
     parole.pop();
@@ -296,7 +296,7 @@ function SchedaFonte({
             Fonte ufficiale registrata
           </p>
           <p className="mt-1 text-sm font-black leading-5 text-[#1b3624]">
-            {fonte.denominazione}
+            {normalizzaNomeProdottoRadiciScan(fonte.denominazione)}
           </p>
           <p className="text-xs text-[#57534e]">{fonte.ente}</p>
         </div>
@@ -1102,8 +1102,13 @@ export default function ScanRisultato({
       prova.stato === "registrata" &&
       (prova.schemaQualita === "DOP" || prova.schemaQualita === "IGP" || prova.schemaQualita === "STG")
   );
+  // Ogni nome mostrato nell'alert verde passa dal normalizzatore OCR: anche la
+  // denominazione del registro può arrivare spezzata ("Sal iccia di Calabria").
+  const denominazioneUfficiale = provaUfficiale?.denominazione?.trim()
+    ? normalizzaNomeProdottoRadiciScan(provaUfficiale.denominazione)
+    : "";
   const titoloUfficiale = rimuoviSiglaFinale(
-    provaUfficiale?.denominazione?.trim() ||
+    denominazioneUfficiale ||
       normalizzaNomeProdottoRadiciScan(
         riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
       )
@@ -1294,7 +1299,7 @@ export default function ScanRisultato({
 
         {esito.denominazioneVerificata ? (
           <p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold leading-5 text-emerald-900">
-            Denominazione confermata: {esito.denominazioneVerificata}
+            Denominazione confermata: {normalizzaNomeProdottoRadiciScan(esito.denominazioneVerificata)}
           </p>
         ) : null}
 
@@ -1497,7 +1502,9 @@ export function ScanRisultatoProgressivo({
             <ul className="mt-2 space-y-1 text-xs leading-5 text-[#57534e]">
               {prove.slice(0, 3).map((prova) => (
                 <li key={prova.id} className="min-w-0 break-words">
-                  <span className="font-semibold text-[#1b3624]">{prova.denominazione}</span>
+                  <span className="font-semibold text-[#1b3624]">
+                    {normalizzaNomeProdottoRadiciScan(prova.denominazione)}
+                  </span>
                   {prova.ente ? ` — ${prova.ente}` : ""}
                 </li>
               ))}

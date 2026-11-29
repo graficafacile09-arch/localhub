@@ -259,6 +259,17 @@ test("UI: nessun import da Vision, venditori o moduli server", () => {
   assert.doesNotMatch(pagina, /TerraQ/);
 });
 
+test("UI: il titolo dell'alert verde non spezza il nome ufficiale", () => {
+  const risultato = leggi("components/radiscan/ScanRisultato.tsx");
+  // `split(/s+/)` divide sulle lettere "s" e produceva "Sal iccia": la sigla
+  // finale va tolta dividendo sugli spazi.
+  assert.doesNotMatch(risultato, /\.split\(\/s\+\/\)/);
+  assert.match(risultato, /\.split\(\/\\s\+\/\)/);
+  // La denominazione del registro passa dal normalizzatore OCR prima del titolo.
+  assert.match(risultato, /normalizzaNomeProdottoRadiciScan\(provaUfficiale\.denominazione\)/);
+  assert.match(risultato, /const titoloUfficiale = rimuoviSiglaFinale\(/);
+});
+
 test("UI: RadiciScan ha webcam, fotocamera posteriore, scatto ripetibile e galleria", () => {
   const studio = leggi("components/radiscan/RadiciScanStudio.tsx");
   assert.match(studio, /navigator\.mediaDevices\.getUserMedia/);

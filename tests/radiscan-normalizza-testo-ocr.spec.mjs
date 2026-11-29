@@ -101,6 +101,26 @@ test("normalizza ogni campo testuale dello stato progressivo", () => {
   assert.equal(stato.riconoscimento.prodotto, "Sal\u00A0siccia di Calabria DOP");
 });
 
+test("non riscrive gli indirizzi: i link ufficiali restano validi", () => {
+  const stato = {
+    fonti: [
+      {
+        id: "f1",
+        url: "https://www.salumitipiciitaliani.it/salumi-rari/77-soppressata-di-calabria-dop-bianca-dolce",
+        urlUfficiale: "https://ec.europa.eu/eambrosia/salsiccia-di-calabria-dop",
+        titolo: "Sal siccia di Calabria DOP",
+      },
+    ],
+    allegato: "https://ec.europa.eu/soppressata-di-calabria-dop.pdf",
+  };
+  const pulito = normalizzaOggettoRisultatoRadiciScan(stato);
+  assert.equal(pulito.fonti[0].url, stato.fonti[0].url);
+  assert.equal(pulito.fonti[0].urlUfficiale, stato.fonti[0].urlUfficiale);
+  assert.equal(pulito.allegato, stato.allegato);
+  // Il titolo invece è testo letto e va ricongiunto.
+  assert.equal(pulito.fonti[0].titolo, "Salsiccia di Calabria DOP");
+});
+
 test("normalizza ricorsivamente ogni stringa dell'esito senza mutarne l'originale", () => {
   const originale = {
     prodotto: "Sal siccia",
