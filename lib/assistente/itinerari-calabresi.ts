@@ -41,15 +41,16 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
   [
     {
       id: "gole-raganello-civita",
-      titolo: "Gole del Raganello e Civita",
+      titolo:
+        "Civita, il Ponte del Diavolo e le Gole del Raganello: tra cultura arbëreshë e canyon spettacolari",
       area: "pollino",
       durata: "1 giorno",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Belvedere della Timpa del Demanio, sopra il canyon del Raganello",
-        "Sentiero del Ponte del Diavolo tra le pareti delle Gole del Raganello",
-        "Civita, borgo arbëreshë con le case a schiera e i costumi tradizionali",
-        "Sosta finale al torrente Raganello, dove l'acqua resta fredda anche d'estate",
+        "Mattina: si entra a Civita a piedi, tra i vicoli arbëreshë delle Case Kodra e le facciate dipinte di rosso; fermatevi al belvedere per la prima vista sulle Gole del Raganello.",
+        "Tarda mattinata: discesa lungo il sentiero che porta al Ponte del Diavolo, tra lecci e pareti di calcare, con il rumore dell'acqua che sale dal canyon.",
+        "Pranzo: sosta in trattoria nel borgo per pecorino del Pollino, cipolla bianca di Castrovillari e miele di castagno, poi due passi tra le botteghe di tessitura.",
+        "Pomeriggio e tramonto: sosta sulla riva del torrente, dove l'acqua resta fredda anche d'estate, e rientro panoramico verso Frascineto e Castrovillari con la luce radente sulle gole.",
       ],
       consiglioPratico:
         "Meglio da maggio a settembre con scarpe da trekking chiuse; dentro le gole serve acqua, casco e una guida per il torrentismo. Evita i temporali: il torrente si alza in pochi minuti.",
@@ -63,15 +64,16 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
     },
     {
       id: "pini-loricati-piano-ruggio-dolcedorme",
-      titolo: "Pini Loricati di Piano Ruggio e Serra Dolcedorme",
+      titolo:
+        "Piano Ruggio, Belvedere del Malvento e i Pini Loricati: una giornata nel cuore verde del Pollino",
       area: "pollino",
       durata: "Weekend 2 giorni",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Piano Ruggio e il bosco dei Pini Loricati, alberi millenari del Pollino",
-        "Piani di Vacquarro, pascoli d'alta quota con vista sulla valle del Raganello",
-        "Serra Dolcedorme, la vetta più alta del Pollino (2.267 m)",
-        "Rifugio e sorgenti del Frido sulla strada di ritorno",
+        "Mattina: arrivo a Piano Ruggio mentre la nebbia si alza dai prati; passeggiata facile tra i pini loricati secolari, con le radici aggrappate alla roccia.",
+        "Tarda mattinata: sentiero panoramico verso il Belvedere del Malvento, dove lo sguardo corre fino al Tirreno e alle isole Eolie.",
+        "Pranzo: sosta al rifugio per formaggi e salumi del Pollino, pane di casa e miele di sulla, con il silenzio dei pianori d'altura fuori dalla finestra.",
+        "Pomeriggio e tramonto: rientro lento passando da Rotonda o Viggianello, tra i vicoli del borgo e i tetti di pietra, con la valle che si accende.",
       ],
       consiglioPratico:
         "Da giugno a ottobre, partenza all'alba per la vetta: dislivello importante e vento forte in cresta. Servono scarponi, strati caldi e almeno 2 litri d'acqua a testa.",
@@ -85,15 +87,16 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
     },
     {
       id: "anello-borghi-pollino",
-      titolo: "Borghi del Pollino: Castrovillari, Morano, Mormanno e Rotonda",
+      titolo:
+        "Gran Tour dei Borghi del Pollino: Castrovillari, Morano Calabro e Mormanno",
       area: "pollino",
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Castrovillari: Castello Aragonese e centro storico ai piedi del Pollino",
-        "Morano Calabro: borgo a terrazze con il castello normanno-svevo",
-        "Mormanno e il belvedere sull'alta valle del Lao",
-        "Rotonda: piazza, portali in pietra e panorama sul Pollino",
+        "Mattina: Castrovillari, dal Castello Aragonese al centro storico, tra vicoli, botteghe e la Civita affacciata sulla piana.",
+        "Tarda mattinata: salita tra le case a terrazze di Morano Calabro, con il castello normanno-svevo sopra la testa e i vicoli che sembrano un presepe.",
+        "Pranzo: tavola calabrese in borgo con soppressata del Pollino, fagioli bianchi di Rotonda e peperone di Senise.",
+        "Pomeriggio e tramonto: Mormanno e il lago Pantano, passeggiata sul lungolago e assaggio di bocconotti prima di rientrare.",
       ],
       consiglioPratico:
         "Tutto l'anno, ideale in primavera e autunno. Borghi in salita: scarpe comode. Nei weekend di ottobre prenota per le sagre del peperone e del fagiolo.",
@@ -115,15 +118,16 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
     },
     {
       id: "saracena-orsomarso",
-      titolo: "Saracena e le montagne dell'Orsomarso",
+      titolo:
+        "Saracena e i sentieri dell'Orsomarso: tra gole selvagge e cantine del Moscato",
       area: "pollino",
       durata: "1 giorno",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Saracena, borgo delle cantine scavate nella pietra e del Moscato al governo",
-        "Riserva naturale Valle del Fiume Argentino, boschi e gole dell'Orsomarso",
-        "Orsomarso, paese di pietra all'ingresso del parco",
-        "Belvedere sulla valle del Lao verso la costa tirrenica",
+        "Mattina: Saracena, discesa nelle cantine scavate nella pietra dove riposa il Moscato al governo, tra botti, muri umidi e odore di mosto.",
+        "Tarda mattinata: escursione leggera nella valle del fiume Argentino, tra boschi ombrosi, gole e ponti di pietra.",
+        "Pranzo: sosta con pecorino del Pollino, pane e olio EVO, poi un bicchiere di Moscato e i fichi secchi della valle.",
+        "Pomeriggio e tramonto: Orsomarso e il belvedere sulla valle del Lao, con la costa tirrenica che si accende in lontananza.",
       ],
       consiglioPratico:
         "Primavera e inizio autunno per il foliage; sentieri ombrosi ma scivolosi dopo la pioggia. Scarpe da trekking e giacca antivento, anche d'estate in quota.",
@@ -142,10 +146,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Riserva naturale biogenetica dei Giganti di Fallistro, pini larici secolari",
-        "Camigliatello Silano, passeggiata tra i negozi di artigianato e i rifugi",
-        "Lago Cecita, sponde attrezzate e osservazione degli uccelli migratori",
-        "Bosco della Fossiata, faggete e sentieri pianeggianti",
+        "Mattina: ingresso nella Riserva dei Giganti di Fallistro, tra pini larici alti come campanili e profumo di resina; si cammina piano, solo sui sentieri segnati.",
+        "Tarda mattinata: Camigliatello Silano, passeggiata tra le botteghe di artigianato e una sosta al banco dei salumi.",
+        "Pranzo: tavola silana con patate della Sila, caciocavallo e funghi porcini, magari in un rifugio con il camino acceso.",
+        "Pomeriggio: Lago Cecita e Bosco della Fossiata, sentiero pianeggiante tra faggete e avvistamenti di uccelli migratori.",
       ],
       consiglioPratico:
         "Tutto l'anno: d'inverno con la neve servono scarpe impermeabili, d'estate il bosco è fresco anche a mezzogiorno. Nella riserva si cammina solo sui sentieri segnati.",
@@ -164,10 +168,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Lorica e le rive del Lago Arvo, con il lungolago e i boschi di faggio",
-        "Sentiero delle faggete dell'altopiano, tra tronchi coperti di muschio",
-        "Monte Botte Donato, la cima più alta della Sila (1.928 m)",
-        "Riserva naturale di Macchia Sacra e le sorgenti del Neto",
+        "Mattina: Lorica si sveglia sul Lago Arvo, con il lungolago e i boschi di faggio che si specchiano nell'acqua ferma.",
+        "Tarda mattinata: sentiero delle faggete dell'altopiano, tra tronchi coperti di muschio e il rumore secco delle foglie sotto le scarpe.",
+        "Pranzo: rifugio o agriturismo con patate della Sila, caciocavallo e miele di millefiori.",
+        "Pomeriggio e tramonto: salita a Monte Botte Donato per il panorama sulle valli, rientro dalle sorgenti del Neto con la luce che cala.",
       ],
       consiglioPratico:
         "Da maggio a ottobre per i sentieri; in inverno la zona è innevata e adatta alle ciaspole. Nebbia frequente: mappa cartacea e strati caldi sempre nello zaino.",
@@ -186,10 +190,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Certosa di Serra San Bruno, fondata da San Bruno di Colonia",
-        "Riserva naturale Marchesale, faggete e abeti tra i sentieri del monaco",
-        "Centro storico di Serra San Bruno e le botteghe artigiane",
-        "Fontana e sentiero delle Valli, passeggiata ombrosa per famiglie",
+        "Mattina: Serra San Bruno, la Certosa tra i faggi e il silenzio delle strade del centro storico.",
+        "Tarda mattinata: Riserva Marchesale, sentiero del monaco tra abeti e faggete, con le radici che affiorano dal terreno.",
+        "Pranzo: bottega del borgo per caciocavallo silano, pane e salumi, con una sosta tra gli artigiani del legno.",
+        "Pomeriggio: sentiero delle Valli e fontana, passeggiata ombrosa per famiglie prima del rientro.",
       ],
       consiglioPratico:
         "Primavera, estate e autunno. Percorso breve ma su terra battuta: scarpe chiuse. Visita la Certosa nelle ore di apertura e vesti in modo sobrio.",
@@ -208,10 +212,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Pietra Cappa, il monolite più grande d'Europa tra le faggete",
-        "Valle delle Grandi Pietre, sentiero tra Pietra Lunga e Pietra Cappa",
-        "Gerace, borgo medievale con la cattedrale normanna",
-        "Santuario di San Nicodemo, eremo tra i boschi sopra Mammola",
+        "Mattina: cammino nella faggeta verso Pietra Cappa, il monolite che spunta tra gli alberi come una nave di pietra.",
+        "Tarda mattinata: Valle delle Grandi Pietre, da Pietra Lunga a Pietra Cappa, tra muschi, felci e silenzi profondi.",
+        "Pranzo: sosta con pecorino del Monte Poro, pane e olio, ascoltando il vento tra le faggete.",
+        "Pomeriggio e tramonto: discesa verso Gerace, vicoli medievali e cattedrale normanna, con il mare lontano che si colora.",
       ],
       consiglioPratico:
         "Da aprile a ottobre, evitando le ore centrali d'estate. Sentiero con tratti esposti e roccia scivolosa: scarponi, acqua e giacca antivento.",
@@ -230,10 +234,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Cascate del Marmarico, tra le più alte dell'Aspromonte, nel territorio di Bivongi",
-        "Bova, borgo grecanico con il castello e i vicoli a picco",
-        "Gallicianò, ultimo avamposto della lingua grecanica",
-        "Fiumara dell'Amendolea e la costa dei Gelsomini fino ad Amendolea",
+        "Mattina: sentiero verso le Cascate del Marmarico, tra lecci e felci, con il boato dell'acqua che cresce a ogni curva.",
+        "Tarda mattinata: bagno ai piedi della cascata e sosta sulle rocce, con l'aria fresca che sale dalla gola.",
+        "Pranzo: Bova, tavola grecanica con pecorino del Monte Poro, pane e salumi, nei vicoli a picco sulla fiumara.",
+        "Pomeriggio e tramonto: Gallicianò e la fiumara dell'Amendolea, con la costa dei Gelsomini che si apre verso sera.",
       ],
       consiglioPratico:
         "Primavera e autunno: d'estate la fiumara è asciutta e le cascate hanno poca acqua. Scarpe da trekking, costume per il bagno alle cascate e repellente per insetti.",
@@ -252,10 +256,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Escursionistico",
       tappeNaturalistiche: [
-        "Gambarie, porta dell'Aspromonte con i suoi viali alberati",
-        "Monte Montalto (1.955 m), la cima più alta dell'Aspromonte",
-        "Lago Rumia, specchio d'acqua tra i pini larici",
-        "Santo Stefano in Aspromonte e i sentieri delle faggete",
+        "Mattina: Gambarie e i suoi viali alberati, con la nebbia che si alza tra i pini e l'odore di legna dei rifugi.",
+        "Tarda mattinata: salita a Monte Montalto, la cima più alta dell'Aspromonte, con lo Stretto e la Sicilia all'orizzonte.",
+        "Pranzo: rifugio di quota con pecorino, salumi e funghi porcini, davanti alla finestra sulle faggete.",
+        "Pomeriggio: discesa verso il Lago Rumia, specchio d'acqua tra i pini larici, e sosta a Santo Stefano in Aspromonte.",
       ],
       consiglioPratico:
         "Da giugno a settembre per la vetta; d'inverno Gambarie è raggiungibile ma i sentieri vanno con ciaspole e guida. Vento e nebbia improvvise: strati caldi e torcia.",
@@ -275,10 +279,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Parco archeologico di Sibari e la piana alluvionale tra i due fiumi",
-        "Dune costiere e pinete della Piana di Sibari, tra mare e agrumeti",
-        "Agrumeti e risaie della Piana di Sibari, tra clementine IGP e riso",
-        "Rocca Imperiale, borgo con il castello svevo e i limoneti terrazzati sul Mar Ionio",
+        "Mattina: Parco archeologico di Sibari, passeggiata tra le rovine greche con la piana alluvionale intorno.",
+        "Tarda mattinata: dune costiere e pinete della Piana di Sibari, a piedi tra sabbia, pini e agrumeti.",
+        "Pranzo: riso di Sibari e clementine IGP in una masseria della piana, con l'olio EVO appena franto.",
+        "Pomeriggio e tramonto: Rocca Imperiale, vicoli del borgo e limoneti terrazzati sul Mar Ionio, con il castello svevo controluce.",
       ],
       consiglioPratico:
         "Da ottobre a maggio, la stagione degli agrumi e del riso. Percorso pianeggiante e adatto ai bambini; cappello d'estate, scarpe comode tutto l'anno.",
@@ -303,10 +307,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Tropea, il centro storico a picco sulla falesia e Santa Maria dell'Isola",
-        "Spiagge e terrazzamenti di Tropea, tra cipolla rossa e ulivi",
-        "Capo Vaticano, faro e belvedere sul Tirreno",
-        "Grotticelle e la costa di Ricadi, calette raggiungibili a piedi",
+        "Mattina: Tropea, dal corso al belvedere su Santa Maria dell'Isola, con le case a picco sulla falesia.",
+        "Tarda mattinata: discesa alla spiaggia sotto il santuario e passeggiata tra i terrazzamenti di cipolla rossa e ulivi.",
+        "Pranzo: fileja al ragù di 'nduja e pecorino del Monte Poro in una trattoria del centro.",
+        "Pomeriggio e tramonto: Capo Vaticano, faro e belvedere sul Tirreno, poi le calette di Grotticelle e Ricadi.",
       ],
       consiglioPratico:
         "Da maggio a settembre per il mare, con scarpe da scoglio per le calette. Fuori stagione i sentieri costieri sono liberi e freschi: ideale per camminare.",
@@ -325,10 +329,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Rossano: centro storico, Museo diocesano e Codex Purpureus",
-        "Corigliano Calabro e il castello ducale con vista sulla piana",
-        "Longobucco e i boschi della Sila Greca, tra castagni e faggete",
-        "Uliveti secolari e laboratori della liquirizia di Rossano",
+        "Mattina: Rossano, centro storico e Museo diocesano con il Codex Purpureus, tra vicoli e palazzi.",
+        "Tarda mattinata: Corigliano Calabro e il castello ducale, con la piana e gli ulivi sotto le mura.",
+        "Pranzo: liquirizia di Rossano, pane e olio EVO in una bottega del borgo.",
+        "Pomeriggio: Longobucco e i boschi della Sila Greca, tra castagni e faggete, con sosta nei laboratori della liquirizia.",
       ],
       consiglioPratico:
         "Primavera e autunno per camminare tra gli ulivi; d'estate meglio la mattina presto. Borghi in salita, scarpe comode e acqua sempre con te.",
@@ -351,10 +355,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Cirò, borgo collinare con il castello e le cantine storiche",
-        "Vigneti del Cirò DOC tra le colline che scendono allo Ionio",
-        "Cirò Marina e la costa dei Saraceni, tra pinete e spiagge",
-        "Santa Severina, borgo con il castello e il battistero bizantino",
+        "Mattina: Cirò, castello e cantine storiche, tra botti e profumo di mosto.",
+        "Tarda mattinata: passeggiata tra i vigneti del Cirò DOC, sulle colline che scendono allo Ionio.",
+        "Pranzo: pecorino crotonese, olio dell'Alto Crotonese e un calice di Cirò in cantina.",
+        "Pomeriggio e tramonto: Cirò Marina e la costa dei Saraceni, poi Santa Severina con il castello e il battistero bizantino.",
       ],
       consiglioPratico:
         "Fine estate per la vendemmia e la costa ancora mite. Percorso collinare ma su strade bianche: scarpe comode, cappello e acqua; in cantina meglio prenotare.",
@@ -374,10 +378,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Scilla, il borgo di pescatori e il castello Ruffo sul promontorio",
-        "Chianalea, le case sull'acqua e i vicoli che scendono allo Stretto",
-        "Marina Grande e le calette di scoglio sotto il castello",
-        "Belvedere di Villa San Giovanni sui terrazzamenti di ulivi e bergamotto",
+        "Mattina: Scilla, salita al castello Ruffo tra i vicoli dei pescatori e vista sullo Stretto.",
+        "Tarda mattinata: Chianalea, le case sull'acqua e le scalinate che scendono al mare, con le barche ormeggiate sotto le finestre.",
+        "Pranzo: pesce spada dello Stretto e bergamotto in una trattoria sul porto.",
+        "Pomeriggio e tramonto: Marina Grande e le calette di scoglio, poi belvedere di Villa San Giovanni sui terrazzamenti di ulivi.",
       ],
       consiglioPratico:
         "Da maggio a settembre per il bagno, ma Chianalea è bella anche d'inverno. Scarpe comode per le scale del borgo e maschera per le calette di scoglio.",
@@ -398,10 +402,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Le Castella, il castello aragonese sull'isolotto e la baia turchese",
-        "Area Marina Protetta di Capo Rizzuto, fondali e pinete costiere",
-        "Capo Rizzuto e il faro, tra scogliere basse e cale riparate",
-        "Le spiagge di Isola di Capo Rizzuto, da Praialonga a Campolongo",
+        "Mattina: Le Castella, giro del castello aragonese sull'isolotto e passeggiata sulla baia turchese.",
+        "Tarda mattinata: Area Marina Protetta di Capo Rizzuto, maschera e pinne tra fondali e pinete costiere.",
+        "Pranzo: finocchio di Isola Capo Rizzuto, ricotta e pecora crotonese in una masseria sulla costa.",
+        "Pomeriggio e tramonto: Capo Rizzuto e il faro, poi le spiagge da Praialonga a Campolongo con il sole che scende.",
       ],
       consiglioPratico:
         "Giugno e settembre per mare caldo e meno folla; maschera e pinne per i fondali protetti, cappello e crema per le spiagge senza ombra.",
@@ -421,10 +425,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "1 giorno",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Caminia, la baia tra i faraglioni e la scala che scende alla spiaggia",
-        "Pietragrande, spiaggia bianca e scogliere a picco sul Golfo di Squillace",
-        "Stalettì, il borgo sul promontorio e il belvedere sul mare",
-        "Copanello e le calette della costa catanzarese tra macchia mediterranea",
+        "Mattina: Caminia, discesa ripida verso la baia tra i faraglioni, con l'acqua che diventa turchese.",
+        "Tarda mattinata: Pietragrande, spiaggia bianca e scogliere a picco sul Golfo di Squillace.",
+        "Pranzo: sardella di Catanzaro, pane e olio EVO in una trattoria vista mare.",
+        "Pomeriggio e tramonto: Stalettì e Copanello, vicoli del borgo e calette di macchia mediterranea.",
       ],
       consiglioPratico:
         "Da giugno a settembre per il mare; la discesa a Caminia è ripida, meglio scarpe chiuse e acqua. Mattina presto per trovare posto nelle calette.",
@@ -444,10 +448,10 @@ export const ITINERARI_NATURALISTICI_CALABRESI: readonly ItinerarioNaturalistico
       durata: "Weekend 2 giorni",
       difficolta: "Facile / Famiglie",
       tappeNaturalistiche: [
-        "Diamante, il lungomare dei murales e le spiagge di ciottoli",
-        "Belvedere di Cirella e l'Isola di Dino, tra grotte marine e macchia",
-        "Arcomagno a San Nicola Arcella, la baia nascosta tra le falesie",
-        "Santa Maria del Cedro e i terrazzamenti di cedro sulla costa",
+        "Mattina: Diamante, lungomare dei murales e spiagge di ciottoli, tra arte di strada e barche tirate a secco.",
+        "Tarda mattinata: belvedere di Cirella e Isola di Dino, con le grotte marine visibili dall'alto.",
+        "Pranzo: cedro di Santa Maria del Cedro e liquirizia in una bottega della riviera.",
+        "Pomeriggio e tramonto: Arcomagno a San Nicola Arcella, baia nascosta tra le falesie, e terrazzamenti di cedro sulla costa.",
       ],
       consiglioPratico:
         "Da maggio a settembre per il mare; ad Arcomagno si arriva a piedi dal belvedere, con scarpe chiuse. Maschera per le grotte dell'Isola di Dino.",
@@ -469,7 +473,9 @@ const ITINERARI_PER_ID = new Map(
 export const REGOLA_ITINERARI_PINO = [
   "GUIDA NATURALISTICA CALABRESE (Sila, Pollino, Aspromonte, coste e borghi):",
   "- Quando arriva il blocco <itinerario_naturalistico>, quello è l'itinerario ufficiale del turno: usa il suo titolo, le sue tappe reali nell'ordine dato, la durata e la difficoltà, senza inventare sentieri, dislivelli, rifugi, tempi o punti di ristoro.",
-  "- Usa SEMPRE lo stesso identico formato professionale, per la Sila come per Pollino, Aspromonte e Mare: (1) **titolo dell'itinerario**; (2) **Durata e Difficoltà:** (es. 1 giorno · Facile / Famiglie); (3) **Tappe dell'itinerario:** elenco numerato di 3–4 tappe concrete con luoghi reali, tempi indicativi e cosa si vede; (4) **Sosta del gusto:** prodotti tipici con link /prodotto/[slug] e scheda territorio /territorio/[slug]; (5) **Consiglio pratico:** periodo migliore e attrezzatura. Nessuna variante, nessuna introduzione lunga.",
+  "- TONO DA GUIDA TURISTICA ESPERIENZIALE: parla come una guida locale che accompagna il visitatore passo passo nella giornata, con calore e concretezza. Racconta dove si cammina, cosa si tocca e si guarda, che atmosfera si respira, quale scorcio merita una foto e cosa si assaggia sul posto. Mai descrizioni geografiche fredde, elenchi di monumenti o riassunti enciclopedici.",
+  "- Scandisci le tappe lungo la giornata (es. Mattina, Tarda mattinata, Pranzo / Pomeriggio, Tramonto) e fai sentire il passaggio del tempo, la luce e i ritmi del luogo: la mattina presto nei vicoli, il pranzo lento, il pomeriggio tra i sentieri, il tramonto dal belvedere.",
+  "- Usa SEMPRE lo stesso identico formato professionale, per la Sila come per Pollino, Aspromonte e Mare: (1) **titolo dell'itinerario**; (2) **Durata e Difficoltà:** (es. 1 giorno · Facile / Famiglie); (3) **Tappe dell'itinerario:** elenco numerato di 3–4 tappe esperienziali, ognuna con momento della giornata, cosa fare, dove camminare, punti panoramici o vicoli da vedere, atmosfera e cosa assaggiare; (4) **Sosta del gusto:** prodotti tipici con link /prodotto/[slug] e scheda territorio /territorio/[slug]; (5) **Consiglio pratico:** periodo migliore e attrezzatura. Nessuna variante, nessuna introduzione lunga.",
   "- DIVIETO ASSOLUTO di ripetere o parafrasare le schede descrittive dei territori del sito: niente brani, sommari o racconti copiati da /territorio/[slug]. Il territorio si cita solo come link e, al massimo, con un aggettivo geografico (es. «il massiccio del Pollino», «la costa tirrenica»).",
   "- Linka sempre i territori con gli slug reali indicati nel blocco (es. /territorio/pollino, /territorio/sila, /territorio/aspromonte, /territorio/tropea) e i prodotti tipici delle tappe con /prodotto/[slug] quando compaiono in <suggerimenti_catalogo>. Mai slug o URL inventati.",
   "- Se l'utente chiede il mare («itinerario al mare», «spiaggia», «coste», «calette», «Tirreno», «Ionio») usa l'itinerario costiero del blocco: mai Sila, Pollino o Aspromonte come alternativa di montagna.",
@@ -838,6 +844,7 @@ export function formattaItinerarioNaturalisticoPerPrompt(
       .join(", ")}`,
     `Prodotti tipici da citare e linkare (Sosta del gusto): ${itinerario.paroleChiaveProdotti.join(", ")}`,
     "Formato obbligatorio: titolo, Durata e Difficoltà, Tappe dell'itinerario, Sosta del gusto, Consiglio pratico.",
+    "Tono: guida turistica locale che accompagna il visitatore nella giornata (atmosfera, passeggiate, scorci fotografici, soste golose), mai descrizioni geografiche fredde né riassunti delle schede /territorio/[slug].",
     "</itinerario_naturalistico>",
   ].join("\n");
 }

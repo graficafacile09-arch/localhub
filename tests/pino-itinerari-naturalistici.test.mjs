@@ -163,7 +163,7 @@ test("«un altro itinerario» ruota e non ripropone lo stesso percorso", () => {
   // Titolo parafrasato e linkato: il riconoscimento resta tollerante.
   assert.ok(
     idsItinerariGiaPropostiPino(
-      "Ecco i **[Gole del Raganello](/territorio/pollino) e Civita**: canyon e borgo arbëreshë."
+      "Ecco **Civita e le Gole del Raganello**: canyon spettacolari, vicoli arbëreshë e il Ponte del Diavolo."
     ).includes("gole-raganello-civita")
   );
 });
@@ -217,6 +217,7 @@ test("tutti gli itinerari seguono il formato unico, senza descrizioni copiate da
     assert.ok(REGOLA_ITINERARI_PINO.includes(sezione), `regola senza «${sezione}»`);
   }
   assert.match(REGOLA_ITINERARI_PINO, /DIVIETO ASSOLUTO di ripetere o parafrasare/);
+  assert.match(REGOLA_ITINERARI_PINO, /TONO DA GUIDA TURISTICA ESPERIENZIALE/);
 
   const paragrafiSito = TERRITORI.flatMap((territorio) => [
     territorio.sommario,
@@ -238,6 +239,13 @@ test("tutti gli itinerari seguono il formato unico, senza descrizioni copiate da
     }
     const tappe = testo.split("\n").filter((riga) => /^\d+\. /.test(riga));
     assert.ok(tappe.length >= 3 && tappe.length <= 4, `${itinerario.id}: tappe ${tappe.length}`);
+    for (const tappa of tappe) {
+      assert.match(
+        tappa.replace(/^\d+\. /, ""),
+        /^(Mattina|Tarda mattinata|Pranzo|Pomeriggio|Tramonto|Sera)/,
+        `${itinerario.id}: tappa senza momento della giornata → ${tappa.slice(0, 40)}`
+      );
+    }
     for (const percorso of itinerario.territoriCollegati) {
       assert.ok(testo.includes(`](${percorso})`), `${itinerario.id}: ${percorso}`);
     }
