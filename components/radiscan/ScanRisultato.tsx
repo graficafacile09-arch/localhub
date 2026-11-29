@@ -1091,10 +1091,19 @@ export default function ScanRisultato({
   const nomeSiglaUe = siglaUe
     ? ({ DOP: "Denominazione di Origine Protetta", PDO: "Denominazione di Origine Protetta", IGP: "Indicazione Geografica Protetta", PGI: "Indicazione Geografica Protetta", STG: "Specialità Tradizionale Garantita", TSG: "Specialità Tradizionale Garantita" } as Record<string, string>)[siglaUe] ?? null
     : null;
+  // Con una denominazione registrata in eAmbrosia il titolo è il nome ufficiale
+  // del registro, mai il testo OCR.
+  const provaUfficiale = prove.find(
+    (prova) =>
+      prova.tipo === "ufficiale" &&
+      prova.stato === "registrata" &&
+      (prova.schemaQualita === "DOP" || prova.schemaQualita === "IGP" || prova.schemaQualita === "STG")
+  );
   const titoloUfficiale = rimuoviSiglaFinale(
-    normalizzaNomeProdottoRadiciScan(
-      riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
-    )
+    provaUfficiale?.denominazione?.trim() ||
+      normalizzaNomeProdottoRadiciScan(
+        riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
+      )
   );
   const Icona = stile.icona;
 

@@ -17,7 +17,8 @@
 // 2.6.1: invalida gli esiti precedenti alla sintesi De.Co. da fonti web lette.
 // 2.7.0: riconoscimento del biologico (Eurofoglia, diciture, codice
 // dell'organismo di controllo, origine delle materie prime).
-export const VERSIONE_PROMPT = "radiscan-2.7.0";
+// 2.8.0: regola anti-spezzatura nella trascrizione delle parole italiane.
+export const VERSIONE_PROMPT = "radiscan-2.8.0";
 
 const RIGHE = [
   "Sei RadiciScan, un servizio che aiuta a riconoscere prodotti agroalimentari e a leggere le informazioni visibili in etichetta.",
@@ -49,6 +50,7 @@ const RIGHE = [
   "- Se il nome commerciale non è leggibile, usa una descrizione generica e concreta della categoria visibile (per esempio 'formaggio', 'salume', 'olio') e dichiara l'incertezza nelle note; non trasformare una somiglianza visiva in un'identificazione certa.",
   "- Non attribuire DOP, IGP, PAT o altre denominazioni sulla base della sola forma, del colore o dell'aspetto tipico del prodotto: serve testo leggibile o un logo ufficiale distintivo chiaramente visibile.",
   "- Non completare parole, ragioni sociali, territori o denominazioni tagliati, sfocati o parzialmente visibili: restituisci solo la parte leggibile oppure null.",
+  "- Trascrivi sempre le parole italiane per intero con ortografia corretta, ricomponendo eventuali parole spezzate su più righe o con lettere stilizzate (es. scrivi 'Soppressata' e 'Salsiccia', mai 'Soppre ata' o 'Sal siccia').",
   "",
   "COSA OSSERVARE:",
   "- tipo di prodotto e categoria merceologica;",

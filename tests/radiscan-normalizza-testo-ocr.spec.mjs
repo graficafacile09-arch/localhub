@@ -31,6 +31,13 @@ test("ricongiunge Caciocavallo spezzato da spazio", () => {
   );
 });
 
+test("ricostruisce parole con lettere saltate o doppie dall'OCR", () => {
+  assert.equal(normalizzaNomeProdottoRadiciScan("Soppre ata di Calabria"), "Soppressata di Calabria");
+  assert.equal(normalizzaNomeProdottoRadiciScan("Sal siccia"), "Salsiccia");
+  assert.equal(normalizzaNomeProdottoRadiciScan("Salsic ia di Calabria DOP"), "Salsiccia di Calabria DOP");
+  assert.equal(normalizzaNomeProdottoRadiciScan("Pan cet a"), "Pancetta");
+});
+
 test("lascia invariati i nomi già corretti e non tocca il resto del testo", () => {
   assert.equal(
     normalizzaNomeProdottoRadiciScan("Pecorino Crotonese DOP"),
