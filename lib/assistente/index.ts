@@ -617,6 +617,17 @@ async function conTimeoutPino<T>(promessa: Promise<T>, ms: number, ripiego: T): 
   }
 }
 
+/** Vino o liquore reale del catalogo: si abbina sempre a un alimento o dolce. */
+function eVinoOLiquoreCatalogo(prodotto: { nome: string; descrizione: string | null }): boolean {
+  const n = `${prodotto.nome} ${prodotto.descrizione ?? ""}`.toLowerCase();
+  return /\b(vino|vini|rosso|bianco|ros[eè]|passito|liquor\w*|amar[oi]|magliocco|cir[oò]|moscato|montonico|lacrima|timpa)\b/.test(n) || /\bdoc\b|\bigp\b/.test(n);
+}
+
+/** Vero se la risposta contiene un link /prodotto/[slug] con quello slug. */
+function linkAProdottoPresente(testo: string, slug: string): boolean {
+  return testo.includes(`/prodotto/${slug}`);
+}
+
 function normalizzaMessaggi(messages: MessaggioAssistente[]): MessaggioAssistente[] {
   return (messages ?? [])
     .filter(
@@ -3948,14 +3959,25 @@ export async function chatConAssistente(
             suggerimentiChef.map((s) => ({ nome: s.nome, slug: s.slug }))
           )
         : rispostaChefBase;
-    const vinoMancante =
-      famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaConRicetta) : null;
-    const rispostaPrimaDelLink = vinoMancante
-      ? `${rispostaConRicetta}\n\n**2. Il Vino Abbinato**\nTi consiglio [${vinoMancante.nome}](/prodotto/${vinoMancante.slug}), perfetto per bilanciare la dolcezza e l'aromaticità del piatto.`
-      : rispostaConRicetta;
     // Auto-linker: ogni prodotto del catalogo citato nel testo diventa un link
     // reale /prodotto/[slug]; i collegati diventano card cliccabili.
     const catalogoAttivo = await caricaProdottiAttiviCatalogo();
+    // Garanzia universale: ogni alimento o dolce chiude con un vino o liquore
+    // reale del catalogo, anche quando il testo cita altri link /prodotto/.
+    const vinoScelto =
+      famigliaChef === "alimento" || famigliaChef === "dolce"
+        ? catalogoAttivo.find(
+            (p) => eVinoOLiquoreCatalogo(p) && !linkAProdottoPresente(rispostaConRicetta, p.slug)
+          ) ??
+          catalogoAttivo.find((p) => eVinoOLiquoreCatalogo(p))
+        : null;
+    const hasVinoReale = catalogoAttivo.some(
+      (p) => eVinoOLiquoreCatalogo(p) && linkAProdottoPresente(rispostaConRicetta, p.slug)
+    );
+    const rispostaPrimaDelLink =
+      vinoScelto && !hasVinoReale
+        ? `${rispostaConRicetta}\n\n**Il Vino Abbinato**\nPer esaltare al meglio questo piatto ti consiglio [${vinoScelto.nome}](/prodotto/${vinoScelto.slug}): fresco, equilibrato e perfetto per accompagnare i profumi calabresi.`
+        : rispostaConRicetta;
     const { testoArricchito: rispostaChef, prodottiCollegati } = applicaLinkCatalogoInRisposta(
       rispostaPrimaDelLink,
       catalogoAttivo
@@ -3976,9 +3998,28 @@ export async function chatConAssistente(
       quantita_riservata: null,
     }));
     const idCard = new Set(cardCollegate.map((c) => String(c.slug)));
+    // Il vino scelto deve comparire anche tra le mini-card cliccabili.
+    const cardVino =
+      vinoScelto && !idCard.has(String(vinoScelto.slug))
+        ? [{
+            id: vinoScelto.id,
+            slug: vinoScelto.slug,
+            negozio_id: vinoScelto.negozio_id,
+            nome: vinoScelto.nome,
+            descrizione: vinoScelto.descrizione,
+            categoria: null,
+            prezzo: vinoScelto.prezzo ?? 0,
+            negozio_nome: "",
+            immagine_principale: vinoScelto.immagine,
+            ha_varianti: Array.isArray(vinoScelto.varianti) && vinoScelto.varianti.length > 0,
+            quantita_disponibile: vinoScelto.quantita,
+            quantita_riservata: null,
+          }]
+        : [];
     const prodottiChef = [
       ...cardCollegate,
-      ...cardChef.filter((c) => !idCard.has(String(c.slug))),
+      ...cardVino,
+      ...cardChef.filter((c) => !idCard.has(String(c.slug)) && c.slug !== vinoScelto?.slug),
     ].slice(0, 4);
     return esci("chef_territorio_ai", {
       risposta: rispostaChef,

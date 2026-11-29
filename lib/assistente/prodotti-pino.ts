@@ -75,6 +75,8 @@ export function categoriaProdottoPino(
 ): CategoriaProdottoPino {
   const testo = `${nome} ${categoria}`;
   const nomeNormalizzato = normalizza(nome);
+  // La categoria «Vini» vince sul nome: «Dolcedorme» è un rosè, non un dolce.
+  if (/\bvin[oi]\b/.test(normalizza(categoria))) return "vino";
   if (
     RE_ORTOGGI_LEGUMI.test(nomeNormalizzato) &&
     !RE_PREPARATO_ORTOGGIO.test(normalizza(testo))
