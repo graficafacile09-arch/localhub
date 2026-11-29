@@ -1045,6 +1045,15 @@ export default function ScanRisultato({
               "Il motore visivo ha letto il prodotto dalla fotografia. La verifica documentale DOP/IGP è un controllo separato: l'assenza di una corrispondenza nel registro non significa che il prodotto sia falso o non autentico.",
           }
         : ETICHETTE_GRUPPO[gruppo];
+  const siglaUe = denominazioneUeRegistrata
+    ? (riconoscimento.schemaProposto ?? riconoscimento.denominazioneProposta ?? "").match(/(DOP|IGP|STG|PDO|PGI|TSG)/i)?.[1]?.toUpperCase() ?? null
+    : null;
+  const nomeSiglaUe = siglaUe
+    ? ({ DOP: "Denominazione di Origine Protetta", PDO: "Denominazione di Origine Protetta", IGP: "Indicazione Geografica Protetta", PGI: "Indicazione Geografica Protetta", STG: "Specialità Tradizionale Garantita", TSG: "Specialità Tradizionale Garantita" } as Record<string, string>)[siglaUe] ?? null
+    : null;
+  const titoloUfficiale = (riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto")
+    .replace(/s*(DOP|IGP|STG|PDO|PGI|TSG)s*$/i, "")
+    .trim();
   const Icona = stile.icona;
 
   const indicatore = Array.isArray(riconoscimento.indicatoriEtichetta)
@@ -1065,38 +1074,96 @@ export default function ScanRisultato({
 
   return (
     <section className="rd-scheda mt-5 overflow-hidden" aria-live="polite">
-      <div className={`border-b p-5 md:p-6 ${stile.cornice}`}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stile.iconaSfondo}`}
-            >
-              <Icona className="h-5 w-5" aria-hidden />
-            </span>
-            <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#6b6459]">
-                Esito RadiciScan
-              </p>
-              <h2 className="mt-0.5 text-xl font-black leading-tight text-[#1b3624] md:text-2xl">
-                {etichetta.titolo}
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm leading-6 text-[#57534e]">
-                {etichetta.descrizione}
-              </p>
+      {denominazioneUeRegistrata ? (
+        <div className="border-b-2 border-emerald-600 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100 p-5 md:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+              <span
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm"
+                aria-hidden
+              >
+                <Award className="h-6 w-6" />
+              </span>
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-800">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                  Eccellenza certificata verificata
+                </p>
+                <h2 className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xl font-extrabold leading-tight text-[#0f2a1a] break-words sm:text-2xl">
+                  <span className="min-w-0 break-words">{titoloUfficiale}</span>
+                  {siglaUe ? (
+                    <span
+                      title={nomeSiglaUe ?? undefined}
+                      className="inline-flex shrink-0 items-center rounded-lg border border-emerald-800 bg-emerald-700 px-2.5 py-0.5 text-sm font-black tracking-wide text-white shadow-sm"
+                    >
+                      {siglaUe}
+                    </span>
+                  ) : null}
+                </h2>
+                {nomeSiglaUe ? (
+                  <p className="mt-1 text-xs font-bold uppercase tracking-[0.08em] text-emerald-800">
+                    {nomeSiglaUe}
+                  </p>
+                ) : null}
+                <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-emerald-950">
+                  Prodotto autentico ufficialmente riconosciuto e presente nel registro europeo eAmbrosia.
+                </p>
+                <p className="mt-1 max-w-2xl text-xs leading-5 text-[#3f4a42]">
+                  {etichetta.descrizione}
+                </p>
+              </div>
             </div>
+            {cache || esito.persistenza?.salvata === false ? (
+              <div className="flex flex-wrap gap-2">
+                {cache ? (
+                  <span className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#57534e]">
+                    Esito riutilizzato dalla cache
+                  </span>
+                ) : null}
+                {esito.persistenza?.salvata === false ? (
+                  <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-900">
+                    Registrazione non confermata
+                  </span>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-          {cache ? (
-            <span className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#57534e]">
-              Esito riutilizzato dalla cache
-            </span>
-          ) : null}
-          {esito.persistenza?.salvata === false ? (
-            <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-900">
-              Registrazione non confermata
-            </span>
-          ) : null}
         </div>
-      </div>
+      ) : (
+        <div className={`border-b p-5 md:p-6 ${stile.cornice}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <span
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${stile.iconaSfondo}`}
+              >
+                <Icona className="h-5 w-5" aria-hidden />
+              </span>
+              <div>
+                <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[#6b6459]">
+                  Esito RadiciScan
+                </p>
+                <h2 className="mt-0.5 text-xl font-black leading-tight text-[#1b3624] md:text-2xl">
+                  {etichetta.titolo}
+                </h2>
+                <p className="mt-1 max-w-2xl text-sm leading-6 text-[#57534e]">
+                  {etichetta.descrizione}
+                </p>
+              </div>
+            </div>
+            {cache ? (
+              <span className="rounded-full border border-black/10 bg-white/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#57534e]">
+                Esito riutilizzato dalla cache
+              </span>
+            ) : null}
+            {esito.persistenza?.salvata === false ? (
+              <span className="rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-amber-900">
+                Registrazione non confermata
+              </span>
+            ) : null}
+          </div>
+        </div>
+  
+      )}
 
       <div className="p-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-2">
