@@ -179,6 +179,10 @@ import {
 } from "./intent";
 import { recuperaMemoria, registraEsitoMemoria } from "./memoria";
 import {
+  caricaProdottiAttiviCatalogo,
+  applicaLinkCatalogoInRisposta,
+} from "./auto-linker-catalogo";
+import {
   recuperaSuggerimentiCatalogoDinamici,
   componiRispostaChefPino,
   selezionaProdottiSuggeritiPino,
@@ -3946,15 +3950,42 @@ export async function chatConAssistente(
         : rispostaChefBase;
     const vinoMancante =
       famigliaChef === "alimento" ? vinoDaAppendereAlimento(suggerimentiChef, rispostaConRicetta) : null;
-    const rispostaChef = vinoMancante
+    const rispostaPrimaDelLink = vinoMancante
       ? `${rispostaConRicetta}\n\n**2. Il Vino Abbinato**\nTi consiglio [${vinoMancante.nome}](/prodotto/${vinoMancante.slug}), perfetto per bilanciare la dolcezza e l'aromaticità del piatto.`
       : rispostaConRicetta;
+    // Auto-linker: ogni prodotto del catalogo citato nel testo diventa un link
+    // reale /prodotto/[slug]; i collegati diventano card cliccabili.
+    const catalogoAttivo = await caricaProdottiAttiviCatalogo();
+    const { testoArricchito: rispostaChef, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+      rispostaPrimaDelLink,
+      catalogoAttivo
+    );
+    const cardChef = selezionaProdottiSuggeritiPino(suggerimentiChef, rispostaChef, 3, famigliaChef);
+    const cardCollegate = prodottiCollegati.slice(0, 4).map((p) => ({
+      id: p.id,
+      slug: p.slug,
+      negozio_id: p.negozio_id,
+      nome: p.nome,
+      descrizione: p.descrizione,
+      categoria: null,
+      prezzo: p.prezzo ?? 0,
+      negozio_nome: "",
+      immagine_principale: p.immagine,
+      ha_varianti: Array.isArray(p.varianti) && p.varianti.length > 0,
+      quantita_disponibile: p.quantita,
+      quantita_riservata: null,
+    }));
+    const idCard = new Set(cardCollegate.map((c) => String(c.slug)));
+    const prodottiChef = [
+      ...cardCollegate,
+      ...cardChef.filter((c) => !idCard.has(String(c.slug))),
+    ].slice(0, 4);
     return esci("chef_territorio_ai", {
       risposta: rispostaChef,
       negozi: [],
       // Mini-card reali: i prodotti citati nella risposta (o i più pertinenti
       // all'abbinamento) portano foto, prezzo e link /prodotto/[slug].
-      prodotti: selezionaProdottiSuggeritiPino(suggerimentiChef, rispostaChef, 3, famigliaChef),
+      prodotti: prodottiChef,
       processingMs: Date.now() - inizio,
       source: "assistente",
     }, { limiti: null, origine: "assente" });
