@@ -20,6 +20,7 @@ import type {
   EsitoAnalisi,
   LetturaDocumentale,
   ProvaDocumentale,
+  RiconoscimentoAi,
   SintesiFontiWeb,
   SintesiVerificaWeb,
   ValutazioneProvenienza,
@@ -82,6 +83,44 @@ const ETICHETTA_PROVA: Record<ProvaDocumentale["tipo"], string> = {
   informativa: "Fonte informativa",
   risultato_ricerca: "Risultato di ricerca",
 };
+
+// Sigla UE del riconoscimento, letta in cascata dai campi del risultato.
+// I codici tecnici UE (PDO, PGI, TSG) sono riportati alla sigla italiana.
+const SIGLE_UE = ["DOP", "IGP", "STG", "PDO", "PGI", "TSG"] as const;
+const ALIAS_SIGLA: Record<string, string> = { PDO: "DOP", PGI: "IGP", TSG: "STG" };
+
+function siglaInTesto(testo: string | null | undefined): string | null {
+  if (!testo) return null;
+  const parole = testo.toUpperCase().split(/[^A-Z]+/);
+  for (const sigla of SIGLE_UE) {
+    if (parole.includes(sigla)) return ALIAS_SIGLA[sigla] ?? sigla;
+  }
+  return null;
+}
+
+function estraiSiglaRiconoscimento(riconoscimento: RiconoscimentoAi): string | null {
+  const campi: Array<string | null | undefined> = [
+    riconoscimento.schemaProposto,
+    riconoscimento.denominazioneProposta,
+    riconoscimento.prodotto,
+    ...(Array.isArray(riconoscimento.certificazioni) ? riconoscimento.certificazioni : []),
+  ];
+  for (const campo of campi) {
+    const sigla = siglaInTesto(campo);
+    if (sigla) return sigla;
+  }
+  return null;
+}
+
+// Toglie la sigla finale dal nome, così non compare due volte nel titolo.
+function rimuoviSiglaFinale(nome: string): string {
+  const parole = nome.trim().split(/s+/);
+  const ultima = parole[parole.length - 1]?.toUpperCase().replace(/[^A-Z]/g, "");
+  if (parole.length > 1 && ultima && SIGLE_UE.includes(ultima as (typeof SIGLE_UE)[number])) {
+    parole.pop();
+  }
+  return parole.join(" ");
+}
 
 function SchedaProva({ prova }: { prova: ProvaDocumentale }) {
   // Gli esiti salvati prima di questa versione non hanno `allegati`.
@@ -1046,14 +1085,14 @@ export default function ScanRisultato({
           }
         : ETICHETTE_GRUPPO[gruppo];
   const siglaUe = denominazioneUeRegistrata
-    ? (riconoscimento.schemaProposto ?? riconoscimento.denominazioneProposta ?? "").match(/(DOP|IGP|STG|PDO|PGI|TSG)/i)?.[1]?.toUpperCase() ?? null
+    ? estraiSiglaRiconoscimento(riconoscimento)
     : null;
   const nomeSiglaUe = siglaUe
     ? ({ DOP: "Denominazione di Origine Protetta", PDO: "Denominazione di Origine Protetta", IGP: "Indicazione Geografica Protetta", PGI: "Indicazione Geografica Protetta", STG: "Specialità Tradizionale Garantita", TSG: "Specialità Tradizionale Garantita" } as Record<string, string>)[siglaUe] ?? null
     : null;
-  const titoloUfficiale = (riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto")
-    .replace(/s*(DOP|IGP|STG|PDO|PGI|TSG)s*$/i, "")
-    .trim();
+  const titoloUfficiale = rimuoviSiglaFinale(
+    riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
+  );
   const Icona = stile.icona;
 
   const indicatore = Array.isArray(riconoscimento.indicatoriEtichetta)
