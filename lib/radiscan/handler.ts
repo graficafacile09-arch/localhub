@@ -9,6 +9,7 @@ import {
   type RigaCache,
 } from "./cache";
 import { CODICI_ERRORE, ErroreRadiciScan } from "./errori";
+import { ProviderError } from "../product-assistant/providers/utils";
 import type { FonteUfficiale } from "./fonti";
 import { ipAttendibile } from "./identita";
 import type { ImmagineValida } from "./immagine";
@@ -164,6 +165,16 @@ interface DettaglioErrore {
 
 /** Messaggi pubblici: nessun dettaglio di provider, database o configurazione. */
 function dettaglioErrore(causa: unknown): DettaglioErrore {
+  // Errore del provider vision (catena Groq/Cloudflare/OpenRouter): messaggio
+  // pubblico specifico, dettaglio tecnico con l'esito di ogni tentativo nei log.
+  if (causa instanceof ProviderError) {
+    return {
+      stato: 502,
+      codice: "PROVIDER_VISION_NON_DISPONIBILE",
+      messaggio: "Il servizio di riconoscimento non ha risposto. Riprova tra poco.",
+      debugCode: DEBUG_CODICI.VISION_ERR,
+    };
+  }
   if (!(causa instanceof ErroreRadiciScan)) {
     return {
       stato: 500,
@@ -535,7 +546,11 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
           if (risultato.tipo === "errore") {
             invia({
               evento: "errore",
-              errore: { codice: risultato.codice, messaggio: risultato.messaggio },
+              errore: {
+                codice: risultato.codice,
+                messaggio: risultato.messaggio,
+                ...(risultato.debugCode ? { dettaglio: risultato.debugCode } : {}),
+              },
               stato: risultato.statoHttp,
             });
             return;

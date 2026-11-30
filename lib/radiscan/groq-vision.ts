@@ -23,7 +23,9 @@ import {
   type ProviderResult,
 } from "../product-assistant/providers/utils";
 
-export const MODELLO_GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
+// Llama 4 Scout è stato ritirato da Groq (404 model_not_found). Modello vision
+// attivo e verificato con immagini JPEG reali: qwen/qwen3.8-27b.
+export const MODELLO_GROQ_VISION = "qwen/qwen3.8-27b";
 export const TOKEN_GROQ_VISION = 350;
 
 type MessaggioGroq = {

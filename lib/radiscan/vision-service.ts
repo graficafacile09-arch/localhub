@@ -89,10 +89,15 @@ export async function analyzeRadiciScanImages(
   let ultimoErrore: unknown = null;
   let ultimoTestoNonValido: { rawText: string; model: string; provider: string } | null = null;
   let tentativi = 0;
+  // Esito di ogni provider, in ordine: finisce nel messaggio d'errore finale.
+  const riepilogo: string[] = [];
 
   for (const entry of catenaEffettiva) {
     const provider = entry.build();
-    if (!provider) continue;
+    if (!provider) {
+      riepilogo.push(`${entry.name}=non_configurato`);
+      continue;
+    }
 
     const budget = tentativi === 0 ? timeoutMs : fallbackTimeoutMs;
     tentativi += 1;
@@ -107,6 +112,7 @@ export async function analyzeRadiciScanImages(
       });
 
       if (!result.rawText?.trim()) {
+        riepilogo.push(`${entry.name}=risposta_vuota`);
         throw new ProviderError(
           "AI_PROVIDER_UNKNOWN_ERROR",
           `${entry.name}: risposta vuota.`,
@@ -115,6 +121,7 @@ export async function analyzeRadiciScanImages(
       }
 
       if (opzioni.validateRawText && !opzioni.validateRawText(result.rawText)) {
+        riepilogo.push(`${entry.name}=schema_non_valido`);
         ultimoTestoNonValido = { rawText: result.rawText, model: result.model, provider: entry.name };
         console.warn(
           `[radiscan][vision-copia] provider=${entry.name} esito=schema_non_valido durata_ms=${Date.now() - tentativoIniziato} budget_ms=${budget}`
@@ -128,6 +135,8 @@ export async function analyzeRadiciScanImages(
     } catch (error) {
       ultimoErrore = error;
       const codice = error instanceof ProviderError ? error.code : "UNKNOWN";
+      const http = error instanceof ProviderError ? error.httpStatus ?? "n/d" : "n/d";
+      riepilogo.push(`${entry.name}=${codice}/HTTP ${http}`);
       console.warn(
         `[radiscan][vision-copia] provider=${entry.name} esito=errore codice=${codice} durata_ms=${Date.now() - tentativoIniziato} budget_ms=${budget}`
       );
@@ -135,6 +144,15 @@ export async function analyzeRadiciScanImages(
   }
 
   if (ultimoTestoNonValido) return ultimoTestoNonValido;
+  if (ultimoErrore instanceof ProviderError) {
+    // Il codice e lo stato HTTP restano quelli dell'ultimo provider; il
+    // messaggio riporta l'esito di tutti i tentativi della catena.
+    throw new ProviderError(
+      ultimoErrore.code,
+      `Catena vision esaurita: ${riepilogo.join(" | ")}. Ultimo: ${ultimoErrore.message.slice(0, 200)}`,
+      ultimoErrore.httpStatus
+    );
+  }
   if (ultimoErrore instanceof Error) throw ultimoErrore;
   // Nessun provider configurato: il codice tecnico dice esattamente quali
   // variabili d'ambiente mancano, senza esporne il valore.
