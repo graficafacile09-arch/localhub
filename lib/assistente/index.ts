@@ -3777,7 +3777,10 @@ export async function chatConAssistente(
   // schede /territorio: contengono i racconti di `lib/territori.ts` e il modello
   // li ricopiava parola per parola. Restano solo gli slug linkati nel blocco
   // <itinerario_naturalistico>.
-  const richiestaItinerarioNelTurno = richiedeItinerarioNaturalisticoPino(domanda);
+  const prodottoApertoNelTurno = slugEntitaCorrente(paginaCorrente)?.tipo === "prodotto";
+  const richiestaItinerarioNelTurno = richiedeItinerarioNaturalisticoPino(domanda, {
+    prodottoAperto: prodottoApertoNelTurno,
+  });
   const contestoDatabasePino = opzioni?.contestoDatabase?.trim() ?? "";
   const systemPromptPino = [
     SYSTEM_PROMPT,
@@ -3959,14 +3962,17 @@ export async function chatConAssistente(
     // Guida naturalistica: l'itinerario reale è la fonte primaria del turno.
     // «Un altro itinerario» eredita l'area della richiesta precedente, così la
     // rotazione non salta da un parco all'altro.
-    const itinerarioNaturalistico = richiedeItinerarioNaturalisticoPino(domanda)
+    const itinerarioNaturalistico = richiedeItinerarioNaturalisticoPino(domanda, {
+      prodottoAperto: prodottoApertoNelTurno,
+    })
       ? cercaItinerarioNaturalisticoCalabrese(
           richiedeAltroItinerarioPino(domanda)
             ? `${ultimaQuerySostanziale(storico)} ${domanda}`
             : domanda,
           idsItinerariGiaPropostiPino(
             storico.map((messaggio) => messaggio.content).join("\n")
-          )
+          ),
+          { domanda, prodottoAperto: prodottoApertoNelTurno }
         )
       : null;
     // Itinerario puro (natura, sentieri): niente ricetta e niente chiusura

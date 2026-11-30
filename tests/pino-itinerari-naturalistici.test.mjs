@@ -346,3 +346,37 @@ test("rotazione e cibo sono riconosciuti senza falsi positivi", () => {
   assert.ok(!richiedeItinerarioMarinoPino("Che tempo fa sul mare domani?"));
   assert.ok(!richiedeItinerarioMarinoPino("Crema solare per la spiaggia"));
 });
+
+const PRODOTTI_TOPONIMI = [
+  "Caciocavallo Silano DOP",
+  "Pecorino del Pollino PAT",
+  "Caprini d'Aspromonte",
+  "Cipolla Rossa di Tropea IGP",
+  "Moscato al governo di Saracena",
+];
+
+test("ricette e abbinamenti su prodotti con toponimo non diventano mai itinerari", () => {
+  for (const prodotto of PRODOTTI_TOPONIMI) {
+    const domanda = `Come si cucina il «${prodotto}»? Quale vino abbinare?`;
+    assert.equal(richiedeItinerarioNaturalisticoPino(domanda), false, prodotto);
+    assert.equal(richiedeItinerarioNaturalisticoPino(domanda, { prodottoAperto: true }), false, prodotto);
+    assert.equal(richiedeItinerarioMarinoPino(domanda), false, prodotto);
+    assert.equal(isRichiestaChefSommelierOTerritorio(domanda), true, prodotto);
+  }
+});
+
+test("la rotazione non restituisce un itinerario per un turno prodotto dopo una chat sulla Sila", () => {
+  const storico = "Ti propongo un trekking sulla Sila e il Lago Arvo.";
+  const idsGiaProposti = idsItinerariGiaPropostiPino(storico);
+  for (const prodotto of PRODOTTI_TOPONIMI) {
+    const domanda = `Ricetta con il «${prodotto}»`;
+    assert.equal(
+      cercaItinerarioNaturalisticoCalabrese(domanda, idsGiaProposti, {
+        domanda,
+        prodottoAperto: true,
+      }),
+      null,
+      prodotto
+    );
+  }
+});

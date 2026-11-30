@@ -528,6 +528,24 @@ const RE_CIBO_ITINERARIO =
   /\b(?:cibo|cucin\w*|mangi\w*|pranz\w*|cena|cene|degustazion\w*|prodott[oi] tipic\w*|ricett\w*|vin[oi]|abbinament\w*|ristorant\w*|sagre?|formagg\w*|salum\w*|dolc\w*|street food)\b/;
 
 /**
+ * Ricette, abbinamenti e prodotti alimentari. Il nome di un prodotto può
+ * contenere un toponimo («Caciocavallo Silano DOP», «Cipolla Rossa di Tropea»):
+ * quando c'è cibo la richiesta non è mai un itinerario.
+ */
+const RE_CIBO_PRODOTTO =
+  /\b(?:ricett\w*|cucin\w*|abbin\w*|vin[oi]|ingredient\w*|mangi\w*|degust\w*|formagg\w*|caprin\w*|caciocavall\w*|pecorin\w*|salum\w*|soppressat\w*|cipoll\w*|aglio|fagioli\w*|melanzan\w*|peperoncin\w*|moscat\w*|olio|olii)\b/;
+
+/**
+ * Vero quando il turno parla di cibo o di un prodotto: parola di cucina nella
+ * domanda, nome di prodotto tra «virgolette» (il float delle schede prodotto),
+ * oppure una scheda prodotto aperta.
+ */
+export function richiestaCiboOProdottoPino(testo: string, prodottoAperto = false): boolean {
+  if (prodottoAperto || /«[^»]+»/.test(testo)) return true;
+  return RE_CIBO_PRODOTTO.test(normalizza(testo));
+}
+
+/**
  * Vero quando la richiesta vuole un itinerario al mare o sulla costa. Meteo,
  * farmacie, parcheggi e orari restano esclusi come per gli altri itinerari.
  */
@@ -535,6 +553,7 @@ export function richiedeItinerarioMarinoPino(testo: string): boolean {
   const q = normalizza(testo);
   if (!q) return false;
   if (isWeatherQuery(q) || isPharmacyQuery(q)) return false;
+  if (richiestaCiboOProdottoPino(q)) return false;
   if (RE_NON_ITINERARIO.test(q)) return false;
   if (RE_MARE_LUOGO.test(q)) return true;
   return (
@@ -550,10 +569,15 @@ export function richiedeItinerarioMarinoPino(testo: string): boolean {
  * luoghi calabresi da visitare. Meteo, farmacie, parcheggi e orari restano
  * esclusi: quelli hanno i loro canali deterministici.
  */
-export function richiedeItinerarioNaturalisticoPino(testo: string): boolean {
+export function richiedeItinerarioNaturalisticoPino(
+  testo: string,
+  opzioni?: { prodottoAperto?: boolean }
+): boolean {
   const q = normalizza(testo);
   if (!q) return false;
   if (isWeatherQuery(q) || isPharmacyQuery(q)) return false;
+  // Precedenza assoluta a prodotti e ricette: «Caciocavallo Silano» non è la Sila.
+  if (richiestaCiboOProdottoPino(testo, opzioni?.prodottoAperto ?? false)) return false;
   if (RE_NON_ITINERARIO.test(q)) return false;
   if (RE_ALTRO_ITINERARIO.test(q)) return true;
   if (RE_NATURA.test(q)) return true;
@@ -708,8 +732,17 @@ function punteggioItinerario(
  */
 export function cercaItinerarioNaturalisticoCalabrese(
   query: string,
-  esclusiIds: readonly string[] = []
+  esclusiIds: readonly string[] = [],
+  turnoCorrente?: { domanda: string; prodottoAperto?: boolean }
 ): ItinerarioNaturalisticoCalabrese | null {
+  // Il turno con prodotto aperto o ricetta/abbinamento non riceve mai un
+  // itinerario, nemmeno dalla rotazione o dalla storia della chat.
+  if (
+    turnoCorrente &&
+    richiestaCiboOProdottoPino(turnoCorrente.domanda, turnoCorrente.prodottoAperto ?? false)
+  ) {
+    return null;
+  }
   const q = normalizza(query);
   const esclusi = new Set(esclusiIds ?? []);
   // Richiesta di mare: i candidati sono SOLO i percorsi costieri. Senza questo
