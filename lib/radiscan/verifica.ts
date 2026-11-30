@@ -1,4 +1,5 @@
 import { valutaProvenienza } from "./filiera";
+import { cercaNelRegistroCalabria, type EccellenzaCalabrese } from "./registro-calabria";
 import {
   fonteDocumentata,
   isUrlFonteUfficiale,
@@ -1004,4 +1005,18 @@ export function verificaDenominazione(
     motivazione: `${base.motivazione}${notaLettura(lettura)}`,
     provenienza: valutaProvenienza(riconoscimento, provaRiferimento, lettura),
   };
+}
+
+/**
+ * Corsia veloce: conferma locale istantanea (< 1 ms, nessuna rete) del nome
+ * riconosciuto nel registro calabrese. Non crea un livello verificato e non
+ * sostituisce la prova eAmbrosia: indica solo a quale registro appartiene il
+ * nome, così la finestra verde può mostrarne logo e sigla subito.
+ */
+export function confermaRegistroLocale(
+  riconoscimento: RiconoscimentoAi
+): EccellenzaCalabrese | null {
+  return cercaNelRegistroCalabria(
+    riconoscimento.denominazioneProposta || riconoscimento.prodotto
+  );
 }

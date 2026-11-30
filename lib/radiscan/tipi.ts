@@ -1,3 +1,4 @@
+import type { EccellenzaCalabrese } from "./registro-calabria";
 import type { SchemaQualita } from "./fonti";
 
 /**
@@ -319,6 +320,8 @@ export interface EsitoAnalisi {
   versionePrompt: string;
   /** Lettura OCR, separata dalle ipotesi del modello visivo. */
   ocr?: OcrRisultato | null;
+  /** Conferma locale nel registro calabrese (corsia veloce, nessuna rete). */
+  registroCalabria?: EccellenzaCalabrese | null;
   /** Campi strutturati con provenienza esplicita. */
   etichetta?: EtichettaEstratta | null;
   /** Divergenze OCR/modello, mai risolte d'ufficio. */

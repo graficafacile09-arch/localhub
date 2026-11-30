@@ -1,3 +1,4 @@
+import BadgeLogoCertificazione from "./BadgeLogoCertificazione";
 import {
   AlertTriangle,
   Award,
@@ -1137,12 +1138,16 @@ export default function ScanRisultato({
         <div className="border-b-2 border-emerald-600 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100 p-5 md:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-              <span
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm"
-                aria-hidden
-              >
-                <Award className="h-6 w-6" />
-              </span>
+              {siglaUe ? (
+                <BadgeLogoCertificazione sigla={siglaUe} />
+              ) : (
+                <span
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm"
+                  aria-hidden
+                >
+                  <Award className="h-6 w-6" />
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-800">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
@@ -1167,6 +1172,11 @@ export default function ScanRisultato({
                 <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-emerald-950">
                   Prodotto autentico ufficialmente riconosciuto e presente nel registro europeo eAmbrosia.
                 </p>
+                {esito.registroCalabria ? (
+                  <p className="mt-1 max-w-2xl text-xs font-bold leading-5 text-emerald-900">
+                    Registro di appartenenza: {esito.registroCalabria.registro}
+                  </p>
+                ) : null}
                 <p className="mt-1 max-w-2xl text-xs leading-5 text-[#3f4a42]">
                   {etichetta.descrizione}
                 </p>
