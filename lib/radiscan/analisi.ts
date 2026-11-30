@@ -102,6 +102,9 @@ export interface RisultatoAnalisi {
   improntaImmagine: string | null;
 }
 
+/** Oltre questo tetto l'OCR non viene atteso: la risposta prosegue senza. */
+const LIMITE_ATTESA_OCR_MS = 1_800;
+
 /** Esegue una singola analisi. Non persiste nulla e non conserva immagini. */
 export async function analizzaProdotto(
   ingresso: IngressoAnalisi,
@@ -117,8 +120,21 @@ export async function analizzaProdotto(
     ? leggiEtichettaOcr(Buffer.from(base64, "base64"), {
         motore: dipendenze.ocr,
         signal,
-      })
+      }).catch(() => null)
     : Promise.resolve(null);
+
+  // Tesseract non deve mai rallentare la risposta: se non ha finito entro il
+  // limite si procede senza il suo testo. Il motore continua in background con
+  // il proprio timeout interno, quindi nessun errore arriva in console.
+  let timerLimiteOcr: ReturnType<typeof setTimeout> | undefined;
+  const ocrConLimite = Promise.race([
+    ocrPromise,
+    new Promise<null>((resolve) => {
+      timerLimiteOcr = setTimeout(() => resolve(null), LIMITE_ATTESA_OCR_MS);
+    }),
+  ]).finally(() => {
+    if (timerLimiteOcr) clearTimeout(timerLimiteOcr);
+  });
 
   // Stesso identico preprocessing del flusso Aggiungi prodotti:
   // una sola immagine orientata, ridotta a 1024 px e JPEG 80.
@@ -170,16 +186,9 @@ export async function analizzaProdotto(
   // L'OCR è già partito in parallelo al modello visivo. Recuperiamo ora
   // i campi leggibili prima della ricerca web, così marchio e produttore
   // sulla confezione diventano termini reali delle query Internet.
-  // Attendi l'OCR solo per una finestra breve: se il worker è già caldo
-  // sfruttiamo subito il testo; se è lento, la ricerca web parte comunque.
-  let timerAttesaOcr: ReturnType<typeof setTimeout> | undefined;
-  const ocrPerRicerca = await Promise.race([
-    ocrPromise,
-    new Promise<null>((resolve) => {
-      timerAttesaOcr = setTimeout(() => resolve(null), 1_200);
-    }),
-  ]);
-  if (timerAttesaOcr) clearTimeout(timerAttesaOcr);
+  // L'attesa è già limitata dal tetto fissato su ocrConLimite: se Tesseract
+  // è lento la ricerca web parte comunque, senza accumulare un secondo timer.
+  const ocrPerRicerca = await ocrConLimite;
   const etichettaPerRicerca = estraiEtichetta(ocrPerRicerca, riconoscimento).etichetta;
   const nomeOcr = etichettaPerRicerca.nomeCommerciale.valore;
   const nomeOcrDistinto =
@@ -264,9 +273,9 @@ export async function analizzaProdotto(
   ]);
   const documentiMs = Date.now() - documentiAvvio;
 
-  // L'OCR completo resta disponibile per il referto anche se non è arrivato
-  // nella finestra breve usata per costruire le query.
-  const ocr = ocrPerRicerca ?? await ocrPromise;
+  // L'OCR completo resta disponibile per il referto solo se è arrivato entro
+  // il limite: oltre 1,8 s si prosegue con null, senza attendere altro.
+  const ocr = ocrPerRicerca;
   const ocrMs = ocr ? ocr.durataMs : Date.now() - ocrAvvio;
   const { etichetta, discrepanze } = estraiEtichetta(ocr, riconoscimento);
 
