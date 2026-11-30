@@ -3982,6 +3982,11 @@ export async function chatConAssistente(
     const bloccoItinerarioNaturalistico = itinerarioNaturalistico
       ? formattaItinerarioNaturalisticoPerPrompt(itinerarioNaturalistico)
       : "";
+    // Modalità guida: con un itinerario attivo la risposta resta turistica e non
+    // scivola su ricette o schede prodotto non richieste.
+    const bloccoModalitaGuida = itinerarioNaturalistico
+      ? "<modalita_guida_turistica>\nMODALITÀ GUIDA TURISTICA ATTIVA: l'utente vuole visitare questo luogo. NON proporre ricette di cucina né schede prodotto non richieste; proponi esclusivamente l'itinerario turistico-naturalistico dettagliato con le tappe della giornata.\n</modalita_guida_turistica>"
+      : "";
     const vuoleRicettaCalabrese =
       !itinerarioNaturalistico &&
       (famigliaChef === "alimento" ||
@@ -4014,6 +4019,7 @@ export async function chatConAssistente(
       storico,
       blocchi: [
         contestoEntita,
+        bloccoModalitaGuida,
         bloccoItinerarioNaturalistico,
         bloccoRicettaTradizionale,
         bloccoSuggerimentiChef,

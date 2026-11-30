@@ -13,6 +13,7 @@ import {
   richiedeAltroItinerarioPino,
   richiedeItinerarioMarinoPino,
   richiedeItinerarioNaturalisticoPino,
+  richiestaCiboOProdottoPino,
 } from "../lib/assistente/itinerari-calabresi.ts";
 import { applicaLinkCatalogoInRisposta } from "../lib/assistente/auto-linker-testo.ts";
 import {
@@ -379,4 +380,37 @@ test("la rotazione non restituisce un itinerario per un turno prodotto dopo una 
       prodotto
     );
   }
+});
+
+test("frasi naturali di viaggio in Calabria diventano itinerari, mai ricette", () => {
+  const frasi = [
+    ["voglio andare in sila cosa mi proponi", "sila"],
+    ["vorrei andare sul pollino questo weekend", "pollino"],
+    ["andiamo al mare in calabria cosa mi consigli", "mare"],
+    ["gita in aspromonte", "aspromonte"],
+  ];
+  for (const [domanda] of frasi) {
+    assert.equal(richiedeItinerarioNaturalisticoPino(domanda), true, domanda);
+    assert.equal(richiestaCiboOProdottoPino(domanda), false, domanda);
+    assert.equal(
+      isRichiestaChefSommelierOTerritorio(domanda) && !richiedeItinerarioNaturalisticoPino(domanda),
+      false,
+      domanda
+    );
+  }
+  const sila = cercaItinerarioNaturalisticoCalabrese("voglio andare in sila cosa mi proponi");
+  assert.ok(sila, "itinerario Sila atteso");
+  assert.equal(sila.area, "sila");
+});
+
+test("i nomi di prodotto con toponimo restano ricette e abbinamenti", () => {
+  for (const prodotto of ["Caciocavallo Silano DOP", "Pecorino del Pollino PAT"]) {
+    const domanda = `Come si cucina il «${prodotto}»? Quale vino abbinare?`;
+    assert.equal(richiedeItinerarioNaturalisticoPino(domanda), false, prodotto);
+    assert.equal(richiestaCiboOProdottoPino(domanda), true, prodotto);
+  }
+});
+
+test("visitare un borgo calabrese resta sulla scheda, non diventa itinerario", () => {
+  assert.equal(richiedeItinerarioNaturalisticoPino("Cosa posso visitare a Castrovillari?"), false);
 });

@@ -505,6 +505,14 @@ const RE_ITINERARIO_ESPLICITO =
 const RE_VISITA_GENERICA =
   /\b(?:luoghi da (?:visitare|vedere)|cosa (?:visitare|vedere)|giro|tour)\b/;
 
+/**
+ * Intento di viaggio nel parlato: «voglio andare», «cosa mi proponi», «gita»,
+ * «weekend». Vale solo insieme a un luogo naturalistico o di mare: «cosa posso
+ * visitare a Castrovillari» resta sulla scheda del borgo.
+ */
+const RE_INTENTO_VIAGGIO =
+  /\b(?:voglio andare|vorrei andare|andiamo|andare (?:in|al|sul|sulla|nel|nella)|dove andare|cosa (?:mi )?propon\w*|cosa (?:mi )?consigli\w*|cosa fare|gita|giornata|weekend|visitare|scoprire|passeggiat\w*)\b/;
+
 const RE_NATURA =
   /\b(?:natura|naturalistic\w*|parco nazionale|parchi nazionali|sila|silan\w*|pollino|aspromonte|bosch\w*|fagget\w*|cascat\w*|montagn\w*|rifug\w*|riserva natural\w*|gole|sentiero|lag[oi]|lagh\w*|fiume|fiumi|fiumar\w*|nature|waterfalls?|woods?|mountains?|lakes?|trails?)\b/;
 
@@ -582,6 +590,12 @@ export function richiedeItinerarioNaturalisticoPino(
   if (RE_ALTRO_ITINERARIO.test(q)) return true;
   if (RE_NATURA.test(q)) return true;
   if (richiedeItinerarioMarinoPino(q)) return true;
+  if (
+    RE_INTENTO_VIAGGIO.test(q) &&
+    (RE_NATURA.test(q) || RE_MARE_LUOGO.test(q) || RE_MARE.test(q))
+  ) {
+    return true;
+  }
   if (RE_VISITA_GENERICA.test(q) && /\bcalabria\b/.test(q)) return true;
   return RE_ITINERARIO_ESPLICITO.test(q) && RE_CONTESTO_CALABRIA.test(q);
 }
