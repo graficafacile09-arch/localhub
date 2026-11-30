@@ -3,7 +3,7 @@
  *
  * Catena a bassa latenza: Groq/Llama 4 Scout (se configurato) ->
  * Cloudflare/Gemma 4 -> OpenRouter, con budget stretto per tentativo
- * (5,5 s il primario, 5 s i fallback) e 450 token di risposta. Il prompt in
+ * (4 s per ogni tentativo) e 350 token di risposta. Il prompt in
  * ingresso è quello RadiciScan e restituiamo il testo grezzo al parser.
  *
  * Questo file è intenzionalmente duplicato: RadiciScan non dipende dal
@@ -82,10 +82,10 @@ export async function analyzeRadiciScanImages(
   const catenaCompleta = opzioni.catena ?? PROVIDER_CHAIN;
   const catenaEffettiva = opzioni.primaryOnly ? catenaCompleta.slice(0, 1) : catenaCompleta;
   // La route RadiciScan ha un budget complessivo stretto: ogni tentativo resta
-  // entro 5-6 s, senza attendere i 60 s standard del provider.
-  const timeoutMs = opzioni.timeoutMs ?? 5_500;
-  const fallbackTimeoutMs = opzioni.fallbackTimeoutMs ?? 5_000;
-  const maxOutputTokens = opzioni.maxOutputTokens ?? 450;
+  // entro 4 s, senza attendere i 60 s standard del provider.
+  const timeoutMs = opzioni.timeoutMs ?? 4_000;
+  const fallbackTimeoutMs = opzioni.fallbackTimeoutMs ?? 4_000;
+  const maxOutputTokens = opzioni.maxOutputTokens ?? 350;
   let ultimoErrore: unknown = null;
   let ultimoTestoNonValido: { rawText: string; model: string; provider: string } | null = null;
   let tentativi = 0;

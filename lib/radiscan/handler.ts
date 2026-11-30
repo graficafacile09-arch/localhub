@@ -702,6 +702,11 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
       ? creaChiaveCache(immagine.impronta, VERSIONE_PROMPT)
       : null;
 
+    // Cache e registro sono letture indipendenti: il registro parte subito,
+    // in parallelo alla lettura della cache, invece di attenderla.
+    const registroAvvio = repository.leggiRegistro();
+    registroAvvio.catch(() => undefined);
+
     let daCache: EsitoAnalisi | null = null;
     if (chiaveCache) {
       try {
@@ -716,7 +721,7 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
     let registroPrecaricato: FonteUfficiale[] | null = null;
     if (daCache && daCache.livello === "verificato") {
       try {
-        registroPrecaricato = await repository.leggiRegistro();
+        registroPrecaricato = await registroAvvio;
       } catch (causa) {
         // Senza registro non si può rivalidare la cache: si ignora la cache
         // verificata e si rifà l'analisi, invece di bloccare l'utente.
@@ -739,7 +744,7 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
     let registro: FonteUfficiale[] | null = registroPrecaricato;
     if ((!daCache || daCache.livello === "verificato") && !registro) {
       try {
-        registro = await repository.leggiRegistro();
+        registro = await registroAvvio;
       } catch (causa) {
         // Il registro serve alla verifica documentale, non al riconoscimento:
         // se non è leggibile si prosegue con un registro vuoto e l'esito

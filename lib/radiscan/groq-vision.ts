@@ -24,7 +24,7 @@ import {
 } from "../product-assistant/providers/utils";
 
 export const MODELLO_GROQ_VISION = "meta-llama/llama-4-scout-17b-16e-instruct";
-export const TOKEN_GROQ_VISION = 450;
+export const TOKEN_GROQ_VISION = 350;
 
 type MessaggioGroq = {
   role: "user";

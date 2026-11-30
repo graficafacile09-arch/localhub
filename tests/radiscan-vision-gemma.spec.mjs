@@ -314,8 +314,8 @@ test("adattatore: usa una sola immagine e soltanto il provider primario", async 
   assert.equal(catturato.opzioni.primaryOnly, true);
   assert.equal(catturato.opzioni.validateRawText, undefined);
   assert.equal(catturato.prompt, "prompt-radiscan");
-  assert.equal(catturato.opzioni.maxOutputTokens, 450);
-  assert.equal(catturato.opzioni.timeoutMs, 5_500);
+  assert.equal(catturato.opzioni.maxOutputTokens, 350);
+  assert.equal(catturato.opzioni.timeoutMs, 4_000);
   assert.equal(esito.modello, "gemma-4");
 });
 

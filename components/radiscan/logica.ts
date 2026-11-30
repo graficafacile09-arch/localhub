@@ -39,7 +39,7 @@ export const MAX_FILE_ORIGINALE_BYTES = 25 * 1024 * 1024;
  * vision legge davvero: riduce payload e token del 60-70% senza perdere le
  * sigle delle etichette.
  */
-export const LATO_MASSIMO = 960;
+export const LATO_MASSIMO = 768;
 export const LATO_MINIMO = 640;
 
 export type GruppoEsito =

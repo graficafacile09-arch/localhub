@@ -37,7 +37,49 @@ import {
 type Fase = "inizio" | "fotocamera" | "anteprima" | "analisi" | "esito" | "errore";
 type SorgenteImmagine = ImageBitmap | HTMLImageElement;
 
-const LATO_MASSIMO_SCATTO = 960;
+const LATO_MASSIMO_SCATTO = 768;
+
+// Cache di sessione lato client: la stessa foto (stessi byte) mostra l'esito
+// già ottenuto senza un nuovo invio. Chiave = SHA-256 dei byte del file.
+const PREFISSO_ESITO_SESSIONE = "radiscan:esito:v1:";
+const MAX_ESITI_SESSIONE = 20;
+
+async function improntaFile(file: File): Promise<string | null> {
+  try {
+    if (!globalThis.crypto?.subtle) return null;
+    const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
+    return Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+  } catch {
+    return null;
+  }
+}
+
+function leggiEsitoSessione(impronta: string): EsitoAnalisi | null {
+  try {
+    const grezzo = window.sessionStorage.getItem(PREFISSO_ESITO_SESSIONE + impronta);
+    return grezzo ? (JSON.parse(grezzo) as EsitoAnalisi) : null;
+  } catch {
+    return null;
+  }
+}
+
+function salvaEsitoSessione(impronta: string, esito: EsitoAnalisi): void {
+  try {
+    const storage = window.sessionStorage;
+    const chiavi = Object.keys(storage).filter((chiave) =>
+      chiave.startsWith(PREFISSO_ESITO_SESSIONE)
+    );
+    // Limite semplice: oltre le voci massime si ripulisce la cache e si riparte.
+    if (chiavi.length >= MAX_ESITI_SESSIONE) {
+      chiavi.forEach((chiave) => storage.removeItem(chiave));
+    }
+    storage.setItem(PREFISSO_ESITO_SESSIONE + impronta, JSON.stringify(esito));
+  } catch {
+    // Quota piena o storage disabilitato: nessun riuso, nessun errore visibile.
+  }
+}
 
 function messaggioFotocamera(causa: unknown): string {
   const nome =
@@ -128,7 +170,7 @@ async function normalizzaImmagine(file: File): Promise<File> {
     }
 
     let latoMassimo = LATO_MASSIMO;
-    let qualità = 0.80;
+    let qualità = 0.78;
 
     for (let tentativo = 0; tentativo < 7; tentativo++) {
       const dimensioni = calcolaLato(
@@ -166,8 +208,8 @@ async function normalizzaImmagine(file: File): Promise<File> {
         return new File([blob], `${nome}.jpg`, { type: "image/jpeg" });
       }
 
-      if (qualità > 0.68) {
-        qualità = Math.max(0.68, qualità - 0.06);
+      if (qualità > 0.66) {
+        qualità = Math.max(0.66, qualità - 0.06);
       } else {
         latoMassimo = Math.max(LATO_MINIMO, Math.round(latoMassimo * 0.82));
       }
@@ -489,6 +531,15 @@ export default function RadiciScanStudio() {
     setErroreLocale(null);
     setProgressivo(STATO_PROGRESSIVO_VUOTO);
 
+    const chiaveSessione = await improntaFile(file);
+    const salvato = chiaveSessione ? leggiEsitoSessione(chiaveSessione) : null;
+    if (salvato) {
+      setEsito(salvato);
+      setDaCache(true);
+      setFase("esito");
+      return;
+    }
+
     const corpo = new FormData();
     corpo.append("immagine", file);
     // Il codice a barre è facoltativo: il server lo rivalida comunque.
@@ -535,6 +586,7 @@ export default function RadiciScanStudio() {
             // Solo l'esito definitivo sostituisce la schermata: i parziali non
             // vengono mai promossi a livello.
             setEsito(evento.esito);
+            if (chiaveSessione) salvaEsitoSessione(chiaveSessione, evento.esito);
             setDaCache(evento.cache);
             setFase("esito");
             concluso = true;
@@ -566,6 +618,7 @@ export default function RadiciScanStudio() {
         try {
           const risultato = estraiRisposta(dati);
           setEsito(risultato.esito);
+          if (chiaveSessione) salvaEsitoSessione(chiaveSessione, risultato.esito);
           setDaCache(risultato.cache);
           setFase("esito");
         } catch {
