@@ -26,6 +26,7 @@ import {
 import type { ProviderRicercaWeb } from "./web";
 import { sintetizzaFontiWeb } from "./web";
 import { confermaRegistroLocale, verificaDenominazione } from "./verifica";
+import { cercaDicituraCertificazione } from "./registro-calabria";
 
 /**
  * RadiciScan — pipeline multi-metodo.
@@ -298,7 +299,16 @@ export async function analizzaProdotto(
 
   esito.ocr = ocr;
   // Corsia veloce: conferma locale del registro calabrese, senza rete.
-  esito.registroCalabria = confermaRegistroLocale(riconoscimento);
+  esito.registroCalabria = confermaRegistroLocale(riconoscimento, ocr?.testo ?? null);
+  // Diciture generiche (PAT, Presidio, BIO, De.Co.) lette in etichetta.
+  esito.dicitura = esito.registroCalabria
+    ? null
+    : cercaDicituraCertificazione({
+        prodotto: riconoscimento.prodotto,
+        denominazioneProposta: riconoscimento.denominazioneProposta,
+        certificazioni: riconoscimento.certificazioni,
+        testoOcr: ocr?.testo ?? null,
+      });
   esito.etichetta = etichetta;
   esito.discrepanze = discrepanze;
   esito.web = web;

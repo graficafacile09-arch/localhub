@@ -28,6 +28,17 @@ export interface EccellenzaCalabrese {
   alias?: readonly string[];
 }
 
+/** Campi del riconoscimento in cui cercare il nome di un'eccellenza. */
+export interface CampiRicercaRegistro {
+  prodotto?: string | null;
+  denominazioneProposta?: string | null;
+  certificazioni?: readonly (string | null | undefined)[] | null;
+  testoOcr?: string | null;
+}
+
+/** Sigle di diciture generiche lette in etichetta, senza nome prodotto. */
+export type DicituraCertificazione = "PAT" | "PRESIDIO" | "BIO" | "DECO";
+
 const EAMBROSIA = "eAmbrosia" as const;
 const SLOW_FOOD = "Slow Food" as const;
 const PAT = "PAT MASAF" as const;
@@ -63,10 +74,10 @@ export const REGISTRO_CALABRIA: readonly EccellenzaCalabrese[] = [
   { nome: "Torrone di Bagnara", sigla: "IGP", registro: EAMBROSIA },
   // Vini DOCG / DOC (MASAF)
   { nome: "Cirò Classico", sigla: "DOCG", registro: VINI },
-  { nome: "Cirò", sigla: "DOC", registro: VINI },
+  { nome: "Cirò", sigla: "DOC", registro: VINI, alias: ["Cirò Rosso", "Cirò Bianco", "Cirò Rosato"] },
   { nome: "Bivongi", sigla: "DOC", registro: VINI },
   { nome: "Greco di Bianco", sigla: "DOC", registro: VINI },
-  { nome: "Lamezia", sigla: "DOC", registro: VINI },
+  { nome: "Lamezia", sigla: "DOC", registro: VINI, alias: ["Lametia"] },
   { nome: "Melissa", sigla: "DOC", registro: VINI },
   { nome: "Sant'Anna di Isola Capo Rizzuto", sigla: "DOC", registro: VINI, alias: ["S. Anna di Isola Capo Rizzuto"] },
   { nome: "Savuto", sigla: "DOC", registro: VINI },
@@ -91,24 +102,31 @@ export const REGISTRO_CALABRIA: readonly EccellenzaCalabrese[] = [
   { nome: "Pecorino della Vallata", sigla: "PAT", registro: PAT },
   { nome: "Moscatello", sigla: "PAT", registro: PAT },
   { nome: "Cupeta di Montepaone", sigla: "PAT", registro: PAT },
+  { nome: "Cacioricotta del Pollino", sigla: "PAT", registro: PAT },
+  { nome: "Butirro della Sila", sigla: "PAT", registro: PAT },
+  { nome: "Fileja", sigla: "PAT", registro: PAT },
+  { nome: "Pitta 'mpigliata", sigla: "PAT", registro: PAT },
+  { nome: "Ciotaredda", sigla: "PAT", registro: PAT },
+  { nome: "Stocco di Mammola", sigla: "PAT", registro: PAT },
+  { nome: "Peperone crusco di Senise", sigla: "PAT", registro: PAT, alias: ["Peperoni cruschi di Senise"] },
   { nome: "Olio extra vergine di oliva del Savuto", sigla: "PAT", registro: PAT },
   { nome: "Olio extra vergine di oliva della Locride", sigla: "PAT", registro: PAT },
   { nome: "Olio extra vergine di oliva Colli di Tropea", sigla: "PAT", registro: PAT, alias: ["Colli di Tropea"] },
   // Presìdi Slow Food (Calabria)
-  { nome: "Aglio rosa di Nicastro", sigla: "Presidio", registro: SLOW_FOOD, },
+  { nome: "Aglio rosa di Nicastro", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Aglio di Nicastro", "Aglio rosa"] },
   { nome: "Pesca tardiva di Magisano", sigla: "Presidio", registro: SLOW_FOOD },
-  { nome: "Oliva geracese", sigla: "Presidio", registro: SLOW_FOOD, },
+  { nome: "Oliva geracese", sigla: "Presidio", registro: SLOW_FOOD },
   { nome: "Fagioli Pappaluni d'Aspromonte", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Pappaluni d'Aspromonte", "Fagioli Pappaluni"] },
   { nome: "Moscato al governo di Saracena", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Moscato di Saracena", "Saracena Moscato al Governo"] },
   { nome: "Caprini d'Aspromonte", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Caprino d'Aspromonte"] },
   { nome: "Gammune di Belmonte", sigla: "Presidio", registro: SLOW_FOOD },
   { nome: "Suino nero calabrese", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Suino nero di Calabria"] },
-  { nome: "Piparelle di Villa San Giovanni", sigla: "Presidio", registro: SLOW_FOOD },
-  { nome: "Melanzana violetta di Longobardi", sigla: "Presidio", registro: SLOW_FOOD },
+  { nome: "Piparelle di Villa San Giovanni", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Piparelle Villa San Giovanni"] },
+  { nome: "Melanzana violetta di Longobardi", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Melanzana violetta"] },
   { nome: "Cipolla bianca di Castrovillari", sigla: "Presidio", registro: SLOW_FOOD },
   { nome: "Arancia bionda tardiva di Trebisacce", sigla: "Presidio", registro: SLOW_FOOD },
   { nome: "Pruna di frati di Terranova", sigla: "Presidio", registro: SLOW_FOOD },
-  { nome: "Pomodorino siccagno di Zagarise", sigla: "Presidio", registro: SLOW_FOOD },
+  { nome: "Pomodorino siccagno di Zagarise", sigla: "Presidio", registro: SLOW_FOOD, alias: ["Pomodorino siccagno"] },
 ];
 
 /** Minuscole senza accenti né segni: il confronto è identico per ogni variante. */
@@ -133,20 +151,67 @@ const INDICE: readonly VoceIndice[] = REGISTRO_CALABRIA.flatMap((voce) =>
   }))
 ).sort((a, b) => b.chiave.length - a.chiave.length);
 
+/** Diciture generiche: ciascuna è una sequenza di parole intera, già normalizzata. */
+const DICITURE: ReadonlyArray<{ chiave: string; sigla: DicituraCertificazione }> = [
+  { chiave: "presidio slow food", sigla: "PRESIDIO" },
+  { chiave: "prodotto agroalimentare tradizionale", sigla: "PAT" },
+  { chiave: "pat", sigla: "PAT" },
+  { chiave: "agricoltura biologica", sigla: "BIO" },
+  { chiave: "biologico", sigla: "BIO" },
+  { chiave: "bio", sigla: "BIO" },
+  { chiave: "de co", sigla: "DECO" },
+  { chiave: "denominazione comunale", sigla: "DECO" },
+];
+
+function contieneIntero(padded: string, chiave: string): boolean {
+  return chiave.length > 0 && padded.includes(` ${chiave} `);
+}
+
+/** Testi dei campi nell'ordine di priorità: il nome prodotto vince sugli altri. */
+function testiDaCampi(input: string | CampiRicercaRegistro | null | undefined): string[] {
+  if (typeof input === "string") return [input];
+  if (!input) return [];
+  return [
+    input.prodotto,
+    input.denominazioneProposta,
+    ...(input.certificazioni ?? []),
+    input.testoOcr,
+  ].filter((valore): valore is string => typeof valore === "string" && valore.trim() !== "");
+}
+
 /**
- * Cerca nel registro locale. Restituisce la voce il cui nome (o alias) compare
- * per intero nel testo, con la corrispondenza più lunga vincente. Sincrona,
- * nessuna rete: scansione in memoria sull'indice precalcolato.
+ * Cerca nel registro locale. Accetta un testo oppure i campi del riconoscimento
+ * (prodotto, denominazione, certificazioni, testo OCR). Restituisce la voce il
+ * cui nome o alias compare per intero, con la corrispondenza più lunga vincente
+ * all'interno di ciascun campo. Sincrona, nessuna rete.
  */
 export function cercaNelRegistroCalabria(
-  testo: string | null | undefined
+  input: string | CampiRicercaRegistro | null | undefined
 ): EccellenzaCalabrese | null {
-  if (typeof testo !== "string") return null;
-  const chiave = normalizzaChiaveRegistro(testo);
-  if (chiave === "") return null;
-  const padded = ` ${chiave} `;
-  for (const { chiave: nome, voce } of INDICE) {
-    if (padded.includes(` ${nome} `)) return voce;
+  for (const testo of testiDaCampi(input)) {
+    const chiave = normalizzaChiaveRegistro(testo);
+    if (chiave === "") continue;
+    const padded = ` ${chiave} `;
+    for (const { chiave: nome, voce } of INDICE) {
+      if (contieneIntero(padded, nome)) return voce;
+    }
+  }
+  return null;
+}
+
+/**
+ * Riconosce le diciture generiche di certificazione lette in etichetta
+ * («Presidio Slow Food», «PAT», «Agricoltura Biologica», «De.Co.»).
+ * Usare solo se `cercaNelRegistroCalabria` non ha trovato una voce precisa.
+ */
+export function cercaDicituraCertificazione(
+  input: string | CampiRicercaRegistro | null | undefined
+): DicituraCertificazione | null {
+  for (const testo of testiDaCampi(input)) {
+    const padded = ` ${normalizzaChiaveRegistro(testo)} `;
+    for (const { chiave, sigla } of DICITURE) {
+      if (contieneIntero(padded, chiave)) return sigla;
+    }
   }
   return null;
 }

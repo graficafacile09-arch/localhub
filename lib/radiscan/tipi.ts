@@ -1,4 +1,4 @@
-import type { EccellenzaCalabrese } from "./registro-calabria";
+import type { DicituraCertificazione, EccellenzaCalabrese } from "./registro-calabria";
 import type { SchemaQualita } from "./fonti";
 
 /**
@@ -322,6 +322,8 @@ export interface EsitoAnalisi {
   ocr?: OcrRisultato | null;
   /** Conferma locale nel registro calabrese (corsia veloce, nessuna rete). */
   registroCalabria?: EccellenzaCalabrese | null;
+  /** Dicitura generica letta in etichetta, senza nome di registro preciso. */
+  dicitura?: DicituraCertificazione | null;
   /** Campi strutturati con provenienza esplicita. */
   etichetta?: EtichettaEstratta | null;
   /** Divergenze OCR/modello, mai risolte d'ufficio. */

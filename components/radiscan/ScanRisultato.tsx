@@ -127,6 +127,179 @@ function rimuoviSiglaFinale(nome: string): string {
   return parole.join(" ");
 }
 
+const SCHEMA_LUNGO: Record<string, string> = {
+  DOP: "Denominazione di Origine Protetta",
+  IGP: "Indicazione Geografica Protetta",
+  STG: "Specialità Tradizionale Garantita",
+  DOC: "Denominazione di Origine Controllata",
+  DOCG: "Denominazione di Origine Controllata e Garantita",
+  IGT: "Indicazione Geografica Tipica",
+  PAT: "Prodotto Agroalimentare Tradizionale",
+  PRESIDIO: "Presidio Slow Food",
+  BIO: "Prodotto biologico certificato",
+  DECO: "Denominazione Comunale",
+};
+
+const ETICHETTA_REGISTRO: Record<string, string> = {
+  eAmbrosia: "eAmbrosia, registro ufficiale UE",
+  "Slow Food": "Presìdi Slow Food (Fondazione Slow Food)",
+  "PAT MASAF": "Elenco PAT (MASAF)",
+  "De.Co.": "Registro De.Co.",
+  "Registro vini DOC/DOCG/IGT": "Registro nazionale dei vini DOC/DOCG/IGT (MASAF)",
+};
+
+interface FinestraCertificazione {
+  /** Sigla per l'emblema (PRESIDIO per i Presìdi Slow Food). */
+  sigla: string;
+  /** Sigla mostrata nel titolo dopo «·» (es. «Presidio Slow Food»). */
+  siglaTitolo: string;
+  nome: string;
+  occhiello: string;
+  schema: string | null;
+  descrizione: string;
+  registro: string | null;
+}
+
+function badgeDaSigla(sigla: string): string {
+  return sigla === "Presidio" ? "PRESIDIO" : sigla;
+}
+
+function siglaTitoloDa(sigla: string): string {
+  return sigla === "Presidio" ? "Presidio Slow Food" : sigla;
+}
+
+function occhielloDa(sigla: string): string {
+  switch (sigla) {
+    case "PAT":
+      return "Prodotto agroalimentare tradizionale (PAT)";
+    case "PRESIDIO":
+      return "Presidio Slow Food riconosciuto";
+    case "BIO":
+      return "Prodotto biologico certificato";
+    case "DECO":
+      return "Denominazione comunale (De.Co.)";
+    default:
+      return "Eccellenza certificata verificata";
+  }
+}
+
+/**
+ * Certificazione che accende la finestra verde principale. L'ordine di priorità
+ * è: denominazione registrata in eAmbrosia, voce del registro calabrese,
+ * dicitura generica letta in etichetta, biologico dichiarato. Restituisce
+ * null quando nessuna certificazione è riconosciuta: resta la scheda neutra.
+ */
+function finestraCertificazione({
+  esito,
+  prove,
+  denominazioneUeRegistrata,
+  dichiaratoBio,
+  codiceBio,
+}: {
+  esito: EsitoAnalisi;
+  prove: ProvaDocumentale[];
+  denominazioneUeRegistrata: boolean;
+  dichiaratoBio: boolean;
+  codiceBio: string | null;
+}): FinestraCertificazione | null {
+  const riconoscimento = esito.riconoscimento;
+  const nomeLetto =
+    normalizzaNomeProdottoRadiciScan(
+      riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || ""
+    ) || "Prodotto riconosciuto";
+
+  if (denominazioneUeRegistrata) {
+    const provaUfficiale = prove.find(
+      (prova) =>
+        prova.tipo === "ufficiale" &&
+        prova.stato === "registrata" &&
+        (prova.schemaQualita === "DOP" ||
+          prova.schemaQualita === "IGP" ||
+          prova.schemaQualita === "STG")
+    );
+    const denominazioneUfficiale = provaUfficiale?.denominazione?.trim()
+      ? normalizzaNomeProdottoRadiciScan(provaUfficiale.denominazione)
+      : "";
+    const sigla =
+      estraiSiglaRiconoscimento(riconoscimento) ?? provaUfficiale?.schemaQualita ?? "DOP";
+    return {
+      sigla,
+      siglaTitolo: sigla,
+      nome: rimuoviSiglaFinale(denominazioneUfficiale || nomeLetto),
+      occhiello: "Eccellenza certificata verificata",
+      schema: SCHEMA_LUNGO[sigla] ?? null,
+      descrizione:
+        "La corrispondenza esatta risulta registrata in eAmbrosia, il registro ufficiale dell'Unione europea. La documentazione accessoria può essere incompleta: il riconoscimento della denominazione non autentica la singola confezione, il lotto o il produttore.",
+      registro:
+        ETICHETTA_REGISTRO[esito.registroCalabria?.registro ?? ""] ??
+        "eAmbrosia, registro ufficiale UE",
+    };
+  }
+
+  const voce = esito.registroCalabria ?? null;
+  if (voce) {
+    const sigla = badgeDaSigla(voce.sigla);
+    const daEAmbrosia = voce.registro === "eAmbrosia";
+    return {
+      sigla,
+      siglaTitolo: siglaTitoloDa(voce.sigla),
+      nome: voce.nome,
+      occhiello: daEAmbrosia
+        ? "Denominazione in elenco, verifica eAmbrosia non confermata"
+        : occhielloDa(sigla),
+      schema: SCHEMA_LUNGO[sigla] ?? null,
+      descrizione: daEAmbrosia
+        ? "Il nome «" +
+          voce.nome +
+          "» corrisponde a una denominazione dell'elenco eAmbrosia usato da RadiciScan, ma la ricerca documentale di questa scansione non ha restituito la scheda ufficiale. Il registro locale non sostituisce la verifica: nessun livello verificato viene attribuito su questa base."
+        : "«" +
+          voce.nome +
+          "» è elencato nel " +
+          (ETICHETTA_REGISTRO[voce.registro] ?? voce.registro) +
+          " per la Calabria. Il registro riconosce la denominazione, ma non autentica la singola confezione, il lotto o il produttore.",
+      registro: ETICHETTA_REGISTRO[voce.registro] ?? voce.registro,
+    };
+  }
+
+  const dicitura = esito.dicitura ?? null;
+  if (dicitura) {
+    const testi: Record<string, string> = {
+      PAT: "Prodotto Agroalimentare Tradizionale",
+      PRESIDIO: "Presidio Slow Food",
+      BIO: "Agricoltura Biologica",
+      DECO: "De.Co.",
+    };
+    return {
+      sigla: dicitura,
+      siglaTitolo: siglaTitoloDa(dicitura),
+      nome: nomeLetto,
+      occhiello: occhielloDa(dicitura),
+      schema: SCHEMA_LUNGO[dicitura] ?? null,
+      descrizione:
+        "L'etichetta riporta la dicitura «" +
+        (testi[dicitura] ?? dicitura) +
+        "». La dicitura è stata letta dalla confezione: non indica una denominazione precisa del registro e non autentica la singola confezione.",
+      registro: null,
+    };
+  }
+
+  if (dichiaratoBio) {
+    return {
+      sigla: "BIO",
+      siglaTitolo: "BIO",
+      nome: nomeLetto,
+      occhiello: occhielloDa("BIO"),
+      schema: SCHEMA_LUNGO.BIO,
+      descrizione:
+        "L'etichetta riporta la certificazione biologica" +
+        (codiceBio ? " con il codice dell'organismo di controllo " + codiceBio : "") +
+        ". BIO non è una denominazione di origine: non viene cercata in eAmbrosia e il codice dell'organismo va controllato sul documento del produttore.",
+      registro: null,
+    };
+  }
+
+  return null;
+}
 function SchedaProva({ prova }: { prova: ProvaDocumentale }) {
   // Gli esiti salvati prima di questa versione non hanno `allegati`.
   const allegati = Array.isArray(prova.allegati) ? prova.allegati : [];
@@ -1089,31 +1262,14 @@ export default function ScanRisultato({
               "Il motore visivo ha letto il prodotto dalla fotografia. La verifica documentale DOP/IGP è un controllo separato: l'assenza di una corrispondenza nel registro non significa che il prodotto sia falso o non autentico.",
           }
         : ETICHETTE_GRUPPO[gruppo];
-  const siglaUe = denominazioneUeRegistrata
-    ? estraiSiglaRiconoscimento(riconoscimento)
-    : null;
-  const nomeSiglaUe = siglaUe
-    ? ({ DOP: "Denominazione di Origine Protetta", PDO: "Denominazione di Origine Protetta", IGP: "Indicazione Geografica Protetta", PGI: "Indicazione Geografica Protetta", STG: "Specialità Tradizionale Garantita", TSG: "Specialità Tradizionale Garantita" } as Record<string, string>)[siglaUe] ?? null
-    : null;
-  // Con una denominazione registrata in eAmbrosia il titolo è il nome ufficiale
-  // del registro, mai il testo OCR.
-  const provaUfficiale = prove.find(
-    (prova) =>
-      prova.tipo === "ufficiale" &&
-      prova.stato === "registrata" &&
-      (prova.schemaQualita === "DOP" || prova.schemaQualita === "IGP" || prova.schemaQualita === "STG")
-  );
-  // Ogni nome mostrato nell'alert verde passa dal normalizzatore OCR: anche la
-  // denominazione del registro può arrivare spezzata ("Sal iccia di Calabria").
-  const denominazioneUfficiale = provaUfficiale?.denominazione?.trim()
-    ? normalizzaNomeProdottoRadiciScan(provaUfficiale.denominazione)
-    : "";
-  const titoloUfficiale = rimuoviSiglaFinale(
-    denominazioneUfficiale ||
-      normalizzaNomeProdottoRadiciScan(
-        riconoscimento.denominazioneProposta?.trim() || riconoscimento.prodotto?.trim() || "Prodotto riconosciuto"
-      )
-  );
+  const finestra = finestraCertificazione({
+    esito,
+    prove,
+    denominazioneUeRegistrata,
+    dichiaratoBio,
+    codiceBio,
+  });
+
   const Icona = stile.icona;
 
   const indicatore = Array.isArray(riconoscimento.indicatoriEtichetta)
@@ -1134,52 +1290,41 @@ export default function ScanRisultato({
 
   return (
     <section className="rd-scheda mt-5 overflow-hidden" aria-live="polite">
-      {denominazioneUeRegistrata ? (
+      {finestra ? (
         <div className="border-b-2 border-emerald-600 bg-gradient-to-br from-emerald-50 via-emerald-50 to-emerald-100 p-5 md:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex min-w-0 items-start gap-3 sm:gap-4">
-              {siglaUe ? (
-                <BadgeLogoCertificazione sigla={siglaUe} />
-              ) : (
-                <span
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm"
-                  aria-hidden
-                >
-                  <Award className="h-6 w-6" />
-                </span>
-              )}
+              <BadgeLogoCertificazione sigla={finestra.sigla} />
               <div className="min-w-0">
                 <p className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-emerald-800">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Eccellenza certificata verificata
+                  {finestra.occhiello}
                 </p>
-                <h2 className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 text-xl font-extrabold leading-tight text-[#0f2a1a] break-words sm:text-2xl">
-                  <span className="min-w-0 break-words">{titoloUfficiale}</span>
-                  {siglaUe ? (
-                    <span
-                      title={nomeSiglaUe ?? undefined}
-                      className="inline-flex shrink-0 items-center rounded-lg border border-emerald-800 bg-emerald-700 px-2.5 py-0.5 text-sm font-black tracking-wide text-white shadow-sm"
-                    >
-                      {siglaUe}
-                    </span>
-                  ) : null}
+                <h2 className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-2 text-xl font-extrabold leading-tight text-[#0f2a1a] break-words sm:text-2xl">
+                  <span className="min-w-0 break-words">{finestra.nome}</span>
+                  <span aria-hidden className="text-emerald-700">
+                    ·
+                  </span>
+                  <span
+                    title={finestra.schema ?? undefined}
+                    className="inline-flex shrink-0 items-center rounded-lg border border-emerald-800 bg-emerald-700 px-2.5 py-0.5 text-sm font-black tracking-wide text-white shadow-sm"
+                  >
+                    {finestra.siglaTitolo}
+                  </span>
                 </h2>
-                {nomeSiglaUe ? (
+                {finestra.schema ? (
                   <p className="mt-1 text-xs font-bold uppercase tracking-[0.08em] text-emerald-800">
-                    {nomeSiglaUe}
+                    {finestra.schema}
                   </p>
                 ) : null}
                 <p className="mt-2 max-w-2xl text-sm font-semibold leading-6 text-emerald-950">
-                  Prodotto autentico ufficialmente riconosciuto e presente nel registro europeo eAmbrosia.
+                  {finestra.descrizione}
                 </p>
-                {esito.registroCalabria ? (
+                {finestra.registro ? (
                   <p className="mt-1 max-w-2xl text-xs font-bold leading-5 text-emerald-900">
-                    Registro di appartenenza: {esito.registroCalabria.registro}
+                    Registro di appartenenza: {finestra.registro}
                   </p>
                 ) : null}
-                <p className="mt-1 max-w-2xl text-xs leading-5 text-[#3f4a42]">
-                  {etichetta.descrizione}
-                </p>
               </div>
             </div>
             {cache || esito.persistenza?.salvata === false ? (

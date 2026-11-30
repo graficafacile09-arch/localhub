@@ -1014,9 +1014,13 @@ export function verificaDenominazione(
  * nome, così la finestra verde può mostrarne logo e sigla subito.
  */
 export function confermaRegistroLocale(
-  riconoscimento: RiconoscimentoAi
+  riconoscimento: RiconoscimentoAi,
+  testoOcr?: string | null
 ): EccellenzaCalabrese | null {
-  return cercaNelRegistroCalabria(
-    riconoscimento.denominazioneProposta || riconoscimento.prodotto
-  );
+  return cercaNelRegistroCalabria({
+    prodotto: riconoscimento.prodotto,
+    denominazioneProposta: riconoscimento.denominazioneProposta,
+    certificazioni: riconoscimento.certificazioni,
+    testoOcr,
+  });
 }
