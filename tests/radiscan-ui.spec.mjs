@@ -98,8 +98,13 @@ test("UI: formati e limiti locali coerenti con la route", () => {
   assert.equal(validaFileLocale({ type: "image/png", size: 1024 }).ok, true);
   assert.equal(validaFileLocale({ type: "image/webp", size: 1024 }).ok, true);
   assert.equal(validaFileLocale({ type: "image/jpg", size: 1024 }).ok, true);
+  // Foto scaricate da internet: AVIF/WebP/GIF e tipo non valorizzato passano
+  // e vengono ricodificati in JPEG prima dell'invio.
+  assert.equal(validaFileLocale({ type: "image/avif", size: 1024 }).ok, true);
+  assert.equal(validaFileLocale({ type: "image/gif", size: 1024 }).ok, true);
+  assert.equal(validaFileLocale({ type: "", size: 1024 }).ok, true);
 
-  for (const tipo of ["image/gif", "image/heic", "application/pdf", ""]) {
+  for (const tipo of ["image/heic", "application/pdf", "text/plain"]) {
     const esitoTipo = validaFileLocale({ type: tipo, size: 1024 });
     assert.equal(esitoTipo.ok, false, tipo);
     assert.match(esitoTipo.messaggio, /formato/i);
@@ -118,6 +123,24 @@ test("UI: formati e limiti locali coerenti con la route", () => {
     validaFileLocale({ type: "image/jpeg", size: MAX_IMMAGINE_BYTES * 3 }).ok,
     true,
     "una foto da 9 MB deve essere ridimensionata, non rifiutata"
+  );
+});
+
+test("UI: ogni immagine viene ricodificata in JPEG sotto 900 KB", () => {
+  assert.equal(MAX_IMMAGINE_BYTES, 900 * 1024);
+
+  const sorgente = leggi("components/radiscan/RadiciScanStudio.tsx");
+  assert.ok(
+    sorgente.includes('file.type === "image/jpeg"'),
+    "solo un JPEG già piccolo può saltare la ricodifica"
+  );
+  assert.ok(
+    sorgente.includes('canvasToBlob(canvas, qualità)'),
+    "ogni altro formato passa dal canvas"
+  );
+  assert.ok(
+    sorgente.includes('{ type: "image/jpeg" }'),
+    "il file inviato è sempre un JPEG"
   );
 });
 

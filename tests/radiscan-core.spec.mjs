@@ -29,6 +29,8 @@ const {
   interpretaRigaQuota,
   isUrlFonteUfficiale,
   limitiQuota,
+  MAX_IMAGE_BYTES,
+  MIME_AMMESSI,
   denominazioniEquivalenti,
   normalizzaDenominazione,
   normalizzaTesto,
@@ -43,6 +45,7 @@ const {
   validaChiaveQuota,
   VERSIONE_PROMPT,
   verificaDenominazione,
+  validaImmagine,
   LIMITI_QUOTA,
   AVVERTENZA_BASE,
   ETICHETTE_LIVELLO,
@@ -457,6 +460,96 @@ test("verifica: errore di ricerca non equivale ad assenza di prove", () => {
   assert.equal(esito.livello, "non_verificato");
   assert.match(esito.motivazione, /non dimostra l'assenza/i);
   assert.equal(esito.ricerca.stato, "non_disponibile");
+});
+
+test("immagini: AVIF e WebP accettati dal contenuto, tetto server 8 MB", () => {
+  assert.ok(MIME_AMMESSI.includes("image/avif"));
+  assert.equal(MAX_IMAGE_BYTES, 8 * 1024 * 1024);
+
+  const avif = Buffer.concat([
+    Buffer.from([0, 0, 0, 24]),
+    Buffer.from("ftypavif", "ascii"),
+    Buffer.alloc(8),
+  ]);
+  // AVIF salvato come .jpg: il tipo dichiarato non deve bloccare il contenuto.
+  const daAvif = validaImmagine(avif, "image/jpeg");
+  assert.equal(daAvif.mime, "image/avif");
+  assert.equal(validaImmagine(avif, "").mime, "image/avif");
+
+  const webp = Buffer.concat([
+    Buffer.from("RIFF", "ascii"),
+    Buffer.from([0x24, 0, 0, 0]),
+    Buffer.from("WEBPVP8 ", "ascii"),
+  ]);
+  assert.equal(validaImmagine(webp, "image/webp").mime, "image/webp");
+  assert.equal(validaImmagine(webp, "application/octet-stream").mime, "image/webp");
+
+  assert.throws(
+    () => validaImmagine(avif, "image/gif"),
+    /Formato immagine non supportato/
+  );
+  assert.throws(
+    () => validaImmagine(Buffer.alloc(MAX_IMAGE_BYTES + 1, 0xff), "image/jpeg"),
+    /massimo 8 MB/
+  );
+});
+
+test("verifica: Salsiccia e Soppressata verificate senza rete con il codice eAmbrosia", () => {
+  const ricerca = {
+    stato: "non_disponibile",
+    fonte: "eAmbrosia",
+    consultataIl: "2026-11-30",
+    query: ["salsiccia di calabria"],
+    prove: [],
+    messaggio:
+      "La ricerca nel registro eAmbrosia non è stata completata. L'esito non dimostra l'assenza di fonti.",
+  };
+
+  const salumi = [
+    {
+      denominazione: "Salsiccia di Calabria",
+      codice: "PDO-IT-1568",
+      euGi: "EUGI00000013346",
+      id: "22222222-2222-4222-8222-222222222222",
+    },
+    {
+      denominazione: "Soppressata di Calabria",
+      codice: "PDO-IT-1569",
+      euGi: "EUGI00000013347",
+      id: "33333333-3333-4333-8333-333333333333",
+    },
+  ];
+
+  for (const salume of salumi) {
+    const esito = verificaDenominazione(
+      riconoscimento({
+        prodotto: salume.denominazione,
+        denominazioneProposta: `${salume.denominazione} DOP`,
+        schemaProposto: "DOP",
+        territorioProposto: "Calabria",
+      }),
+      [
+        fonte({
+          id: salume.id,
+          slug: `${salume.denominazione.toLowerCase().replaceAll(" ", "-")}-dop`,
+          denominazione: salume.denominazione,
+          schemaQualita: "DOP",
+          territorio: "Intero territorio della Regione Calabria",
+          ente: "Commissione europea — DG Agricoltura e sviluppo rurale (eAmbrosia)",
+          urlUfficiale: `https://ec.europa.eu/agriculture/eambrosia/geographical-indications-register/details/${salume.euGi}`,
+          riferimentoNormativo: "Official Journal L 15, 21.01.1998 (Reg. CE n. 134/98)",
+          consultataIl: "2026-11-30",
+        }),
+      ],
+      ricerca
+    );
+
+    assert.equal(esito.livello, "verificato", salume.denominazione);
+    assert.equal(esito.esito, "confermata");
+    assert.equal(esito.denominazioneVerificata, salume.denominazione);
+    assert.equal(esito.ricerca.stato, "non_disponibile");
+    assert.match(esito.motivazione, new RegExp(salume.codice));
+  }
 });
 
 test("verifica: varianti morfologiche controllate, non somiglianza fuzzy", () => {

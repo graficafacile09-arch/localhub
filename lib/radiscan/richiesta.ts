@@ -34,7 +34,7 @@ function barcodeDa(valore: unknown): string | null {
 function erroreTroppoGrande(): ErroreRadiciScan {
   return new ErroreRadiciScan(
     CODICI_ERRORE.IMMAGINE_TROPPO_GRANDE,
-    `Richiesta troppo grande: massimo ${MAX_IMAGE_BYTES} byte di immagine.`
+    "Richiesta troppo grande: massimo 8 MB di immagine."
   );
 }
 
@@ -113,7 +113,7 @@ async function daMultipart(
   if (file.size > MAX_IMAGE_BYTES) {
     throw new ErroreRadiciScan(
       CODICI_ERRORE.IMMAGINE_TROPPO_GRANDE,
-      `Immagine troppo grande: massimo ${MAX_IMAGE_BYTES} byte.`
+      "Immagine troppo grande: massimo 8 MB."
     );
   }
 

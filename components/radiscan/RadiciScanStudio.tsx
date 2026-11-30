@@ -147,10 +147,11 @@ function canvasToBlob(canvas: HTMLCanvasElement, qualità: number): Promise<Blob
 }
 
 /**
- * Normalizzazione rapida: lato massimo 960 px, qualità 0,80, nessun filtro di
- * contrasto o nitidezza. La qualità scende solo se il file supera i 3 MiB; il
- * ridimensionamento successivo resta sopra i 640 px. Un'immagine già entro il
- * tetto non viene ricodificata: si risparmia il tempo del canvas.
+ * Normalizzazione rapida: lato massimo 768 px, qualità 0,78, nessun filtro di
+ * contrasto o nitidezza. La qualità scende solo se il JPEG supera i 900 KB; il
+ * ridimensionamento successivo resta sopra i 640 px. Solo un JPEG già entro il
+ * tetto viene inviato senza ricodifica: AVIF, WebP, PNG, GIF e i file senza
+ * tipo dichiarato passano sempre dal canvas e diventano JPEG.
  */
 async function normalizzaImmagine(file: File): Promise<File> {
   const sorgente = await decodificaImmagine(file);
@@ -161,8 +162,9 @@ async function normalizzaImmagine(file: File): Promise<File> {
       throw new Error("L'immagine non ha dimensioni valide.");
     }
 
-    // Già pronta per l'invio: nessuna seconda compressione, nessuna perdita.
+    // Già pronta per l'invio: solo un JPEG entro il tetto, nulla di grezzo.
     if (
+      file.type === "image/jpeg" &&
       Math.max(originali.larghezza, originali.altezza) <= LATO_MASSIMO &&
       file.size <= MAX_IMMAGINE_BYTES
     ) {
@@ -216,7 +218,7 @@ async function normalizzaImmagine(file: File): Promise<File> {
     }
 
     throw new Error(
-      "Non riesco a ridurre l'immagine sotto 3 MB. Prova con una foto più leggera."
+      "Non riesco a ridurre l'immagine sotto 900 KB. Prova con una foto più leggera."
     );
   } finally {
     if (typeof ImageBitmap !== "undefined" && sorgente instanceof ImageBitmap) {
@@ -807,7 +809,7 @@ export default function RadiciScanStudio() {
         ref={inputGalleria}
         id={idGalleria}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
         className="sr-only"
         onChange={onFileInput}
       />
@@ -815,7 +817,7 @@ export default function RadiciScanStudio() {
         ref={inputFotocamera}
         id={idFotocamera}
         type="file"
-        accept="image/jpeg,image/png,image/webp"
+        accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
         capture="environment"
         className="sr-only"
         onChange={onFileInput}

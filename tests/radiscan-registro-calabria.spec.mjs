@@ -115,6 +115,26 @@ test("ogni voce del registro ha nome, sigla e registro", () => {
   }
 });
 
+test("le denominazioni eAmbrosia portano il codice ufficiale del file number", () => {
+  const attesi = {
+    "Salsiccia di Calabria": "PDO-IT-1568",
+    "Soppressata di Calabria": "PDO-IT-1569",
+    "Capocollo di Calabria": "PDO-IT-1570",
+    "Pancetta di Calabria": "PDO-IT-1567",
+    "Caciocavallo Silano": "PDO-IT-0003",
+  };
+  for (const [nome, codice] of Object.entries(attesi)) {
+    assert.equal(cercaNelRegistroCalabria(nome)?.codiceEAmbrosia, codice, nome);
+  }
+
+  // Un codice presente deve avere forma verosimile; l'assenza resta ammessa
+  // per le voci non confermate su eAmbrosia (vini, Olio Alto Crotonese, PAT).
+  for (const voce of REGISTRO_CALABRIA) {
+    if (voce.codiceEAmbrosia === undefined) continue;
+    assert.match(voce.codiceEAmbrosia, /^(PDO|PGI|TSG)-IT-\d{4,5}$/, voce.nome);
+  }
+});
+
 test("riconosce gli alias d'etichetta di Slow Food, PAT e vini", () => {
   const casi = [
     ["Aglio di Nicastro", "Aglio rosa di Nicastro", "Presidio"],

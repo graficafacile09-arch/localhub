@@ -838,12 +838,21 @@ function verificaBase(
           ? " Il territorio non è indicato: la compatibilità territoriale non è stata verificata. La verifica riguarda la denominazione, non la provenienza della singola confezione; il prodotto non è dichiarato falso o non autentico."
           : "";
 
+    // Prova locale: il codice eAmbrosia del Registro Calabria identifica la
+    // scheda ufficiale. La fonte curata resta la prova; il codice non la
+    // sostituisce. Il ramo è raggiunto prima del controllo su `ricerca.stato`,
+    // quindi il verificato non dipende dalla risposta del server europeo.
+    const voceLocale = cercaNelRegistroCalabria(documentata.denominazione);
+    const notaCodice = voceLocale?.codiceEAmbrosia
+      ? ` Codice ufficiale eAmbrosia: ${voceLocale.codiceEAmbrosia}.`
+      : "";
+
     return {
       esito: "confermata",
       livello: "verificato",
       fonte: proiettaFonte(documentata),
       denominazioneVerificata: documentata.denominazione,
-      motivazione: `Denominazione confermata su fonte ufficiale registrata (${documentata.ente}), consultata il ${documentata.consultataIl}.${notaTerritorio}`,
+      motivazione: `Denominazione confermata su fonte ufficiale registrata (${documentata.ente}), consultata il ${documentata.consultataIl}.${notaCodice}${notaTerritorio}`,
       prove,
       ricerca,
     };

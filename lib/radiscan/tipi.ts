@@ -37,7 +37,7 @@ export const AVVERTENZA_BASE =
   "verificato, che riguarda la denominazione e non il singolo esemplare.";
 
 /** MIME accettati: nessuna immagine viene conservata. */
-export const MIME_AMMESSI = ["image/jpeg", "image/png", "image/webp"] as const;
+export const MIME_AMMESSI = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 
 export type MimeAmmesso = (typeof MIME_AMMESSI)[number];
 

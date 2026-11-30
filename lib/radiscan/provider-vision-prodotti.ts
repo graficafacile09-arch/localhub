@@ -70,5 +70,6 @@ export function creaProviderVisionProdotti(
 function nomeFileDaMime(mime: MimeAmmesso): string {
   if (mime === "image/png") return "radiscan.png";
   if (mime === "image/webp") return "radiscan.webp";
+  if (mime === "image/avif") return "radiscan.avif";
   return "radiscan.jpg";
 }

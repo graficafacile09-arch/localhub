@@ -26,6 +26,8 @@ export interface EccellenzaCalabrese {
   registro: RegistroEccellenza;
   /** Parole alternative con cui il prodotto compare in etichetta. */
   alias?: readonly string[];
+  /** Numero di registrazione eAmbrosia (es. PDO-IT-1568), solo se confermato dalla fonte. */
+  codiceEAmbrosia?: string;
 }
 
 /** Campi del riconoscimento in cui cercare il nome di un'eccellenza. */
@@ -46,32 +48,32 @@ const VINI = "Registro vini DOC/DOCG/IGT" as const;
 
 export const REGISTRO_CALABRIA: readonly EccellenzaCalabrese[] = [
   // DOP — salumi
-  { nome: "Capocollo di Calabria", sigla: "DOP", registro: EAMBROSIA, alias: ["Capicollo di Calabria"] },
-  { nome: "Pancetta di Calabria", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Salsiccia di Calabria", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Soppressata di Calabria", sigla: "DOP", registro: EAMBROSIA },
+  { nome: "Capocollo di Calabria", sigla: "DOP", registro: EAMBROSIA, alias: ["Capicollo di Calabria"], codiceEAmbrosia: "PDO-IT-1570" },
+  { nome: "Pancetta di Calabria", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-1567" },
+  { nome: "Salsiccia di Calabria", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-1568" },
+  { nome: "Soppressata di Calabria", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-1569" },
   // DOP — formaggi
-  { nome: "Caciocavallo Silano", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Pecorino Crotonese", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Pecorino del Monte Poro", sigla: "DOP", registro: EAMBROSIA },
+  { nome: "Caciocavallo Silano", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-0003" },
+  { nome: "Pecorino Crotonese", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-1111" },
+  { nome: "Pecorino del Monte Poro", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-02420" },
   // DOP — oli
   { nome: "Olio extravergine di oliva Alto Crotonese", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Olio extravergine di oliva Bruzio", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Olio extravergine di oliva Lametia", sigla: "DOP", registro: EAMBROSIA },
+  { nome: "Olio extravergine di oliva Bruzio", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-1518" },
+  { nome: "Olio extravergine di oliva Lametia", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-0068" },
   // DOP — agrumi, frutta, altro
-  { nome: "Bergamotto di Reggio Calabria - Olio essenziale", sigla: "DOP", registro: EAMBROSIA, alias: ["Bergamotto di Reggio Calabria"] },
-  { nome: "Cedro di Santa Maria del Cedro", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Fichi di Cosenza", sigla: "DOP", registro: EAMBROSIA },
-  { nome: "Liquirizia di Calabria", sigla: "DOP", registro: EAMBROSIA },
+  { nome: "Bergamotto di Reggio Calabria - Olio essenziale", sigla: "DOP", registro: EAMBROSIA, alias: ["Bergamotto di Reggio Calabria"], codiceEAmbrosia: "PDO-IT-0105" },
+  { nome: "Cedro di Santa Maria del Cedro", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-02847" },
+  { nome: "Fichi di Cosenza", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-0682" },
+  { nome: "Liquirizia di Calabria", sigla: "DOP", registro: EAMBROSIA, codiceEAmbrosia: "PDO-IT-0644" },
   // IGP
-  { nome: "Cipolla Rossa di Tropea Calabria", sigla: "IGP", registro: EAMBROSIA, alias: ["Cipolla di Tropea", "Cipolla rossa di Tropea"] },
-  { nome: "Clementine di Calabria", sigla: "IGP", registro: EAMBROSIA, alias: ["Clementina di Calabria"] },
-  { nome: "Limone di Rocca Imperiale", sigla: "IGP", registro: EAMBROSIA },
-  { nome: "Patata della Sila", sigla: "IGP", registro: EAMBROSIA, alias: ["Patate della Sila"] },
+  { nome: "Cipolla Rossa di Tropea Calabria", sigla: "IGP", registro: EAMBROSIA, alias: ["Cipolla di Tropea", "Cipolla rossa di Tropea"], codiceEAmbrosia: "PGI-IT-0369" },
+  { nome: "Clementine di Calabria", sigla: "IGP", registro: EAMBROSIA, alias: ["Clementina di Calabria"], codiceEAmbrosia: "PGI-IT-1548" },
+  { nome: "Limone di Rocca Imperiale", sigla: "IGP", registro: EAMBROSIA, codiceEAmbrosia: "PGI-IT-0818" },
+  { nome: "Patata della Sila", sigla: "IGP", registro: EAMBROSIA, alias: ["Patate della Sila"], codiceEAmbrosia: "PGI-IT-0643" },
   { nome: "Finocchio di Isola Capo Rizzuto", sigla: "IGP", registro: EAMBROSIA, alias: ["Finocchio di Isola di Capo Rizzuto"] },
-  { nome: "Peperoncino di Calabria", sigla: "IGP", registro: EAMBROSIA },
-  { nome: "Olio di Calabria", sigla: "IGP", registro: EAMBROSIA },
-  { nome: "Torrone di Bagnara", sigla: "IGP", registro: EAMBROSIA },
+  { nome: "Peperoncino di Calabria", sigla: "IGP", registro: EAMBROSIA, codiceEAmbrosia: "PGI-IT-03421" },
+  { nome: "Olio di Calabria", sigla: "IGP", registro: EAMBROSIA, codiceEAmbrosia: "PGI-IT-01314" },
+  { nome: "Torrone di Bagnara", sigla: "IGP", registro: EAMBROSIA, codiceEAmbrosia: "PGI-IT-1101" },
   // Vini DOCG / DOC (MASAF)
   { nome: "Cirò Classico", sigla: "DOCG", registro: VINI },
   { nome: "Cirò", sigla: "DOC", registro: VINI, alias: ["Cirò Rosso", "Cirò Bianco", "Cirò Rosato"] },

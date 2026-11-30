@@ -19,13 +19,13 @@ import { MIME_AMMESSI, type MimeAmmesso } from "./tipi";
  * precedenti. È un effetto voluto e va documentato in fase di deploy.
  */
 
-export const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 /**
- * Tetto complessivo della richiesta: 4,25 MiB, inferiore al limite di 4,5 MB
- * delle Vercel Functions anche considerando l'involucro multipart o il
- * gonfiaggio base64 (3 MiB → 4 MiB di testo).
+ * Tetto complessivo della richiesta: 12 MiB, oltre gli 8 MiB di immagine e
+ * l'involucro multipart, restando sotto il limite di 4,5 MB delle Vercel
+ * Functions solo se il client invia già il JPEG normalizzato sotto 900 KB.
  */
-export const MAX_REQUEST_BYTES = 4 * 1024 * 1024 + 256 * 1024;
+export const MAX_REQUEST_BYTES = 12 * 1024 * 1024;
 
 /** Lunghezza minima del segreto HMAC della cache. */
 export const SEGRETO_CACHE_MINIMO = 32;
@@ -66,6 +66,14 @@ function mimeDaContenuto(buffer: Buffer): MimeAmmesso | null {
   ) {
     return "image/webp";
   }
+  // AVIF: contenitore ISOBMFF con brand `avif` o `avis` in `ftyp`.
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(4, 8).toString("ascii") === "ftyp" &&
+    ["avif", "avis"].includes(buffer.subarray(8, 12).toString("ascii"))
+  ) {
+    return "image/avif";
+  }
   return null;
 }
 
@@ -95,24 +103,30 @@ export function validaImmagine(
   if (buffer.length > MAX_IMAGE_BYTES) {
     throw new ErroreRadiciScan(
       CODICI_ERRORE.IMMAGINE_TROPPO_GRANDE,
-      `Immagine troppo grande: massimo ${MAX_IMAGE_BYTES} byte.`
+      `Immagine troppo grande: massimo 8 MB.`
     );
   }
 
   const dichiarato = mimeDichiarato.trim().toLowerCase();
-  if (!(MIME_AMMESSI as readonly string[]).includes(dichiarato)) {
+  // Le foto scaricate da internet perdono spesso il tipo corretto (file AVIF o
+  // WebP salvati come `.jpg`, oppure tipo vuoto): il contenuto reale decide,
+  // purché sia uno dei formati raster ammessi. Nessun file viene conservato.
+  if (
+    dichiarato &&
+    dichiarato !== "application/octet-stream" &&
+    !(MIME_AMMESSI as readonly string[]).includes(dichiarato)
+  ) {
     throw new ErroreRadiciScan(
       CODICI_ERRORE.MIME_NON_SUPPORTATO,
-      "Formato immagine non supportato."
+      "Formato immagine non supportato. Usa una foto JPEG, PNG, WebP o AVIF."
     );
   }
 
   const reale = mimeDaContenuto(buffer);
   if (!reale) {
-    throw erroreInput("Contenuto dell'immagine non riconosciuto.");
-  }
-  if (reale !== dichiarato) {
-    throw erroreInput("Il tipo dichiarato non corrisponde al contenuto dell'immagine.");
+    throw erroreInput(
+      "Contenuto dell'immagine non riconosciuto: usa una foto JPEG, PNG, WebP o AVIF."
+    );
   }
 
   return {

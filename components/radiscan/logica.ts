@@ -17,16 +17,22 @@ import type { EccellenzaCalabrese } from "@/lib/radiscan/registro-calabria";
  * non contiene codice server.
  */
 
-/** Formati che il browser può inviare; la route accetta JPEG, PNG e WebP. */
+/**
+ * Formati che il browser può ricevere; la normalizzazione li converte sempre
+ * in JPEG prima dell'invio. Il tipo vuoto è ammesso: alcuni browser non lo
+ * valorizzano per i file scaricati da internet.
+ */
 export const MIME_AMMESSI_UI = [
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
+  "image/avif",
+  "image/gif",
 ] as const;
 
-/** Stesso limite della route: 3 MiB di immagine dopo la normalizzazione. */
-export const MAX_IMMAGINE_BYTES = 3 * 1024 * 1024;
+/** Tetto dell'immagine normalizzata inviata alla route: 900 KB in JPEG. */
+export const MAX_IMMAGINE_BYTES = 900 * 1024;
 
 /**
  * Tetto del file originale: le foto degli smartphone superano spesso i 3 MiB
@@ -143,10 +149,13 @@ export function validaFileLocale(file: FileLocale | null | undefined): EsitoVali
   }
 
   const tipo = file.type.trim().toLowerCase();
-  if (!(MIME_AMMESSI_UI as readonly string[]).includes(tipo)) {
+  // Tipo assente: il browser non lo ha valorizzato. La decodifica con doppio
+  // fallback deciderà se è un'immagine leggibile.
+  if (tipo && !(MIME_AMMESSI_UI as readonly string[]).includes(tipo)) {
     return {
       ok: false,
-      messaggio: "Formato non supportato. Usa una foto JPEG, PNG o WebP.",
+      messaggio:
+        "Formato non supportato. Usa una foto JPEG, PNG, WebP, AVIF o GIF.",
     };
   }
 

@@ -527,7 +527,7 @@ test("route: database non disponibile => 503 senza dettagli", async () => {
 
 // ─── Immagini e limite del body ────────────────────────────────────────────
 
-test("route: immagine oltre 3 MB => 413", async () => {
+test("route: immagine oltre 8 MB => 413", async () => {
   const { handler } = creaAmbiente();
   const grande = Buffer.alloc(MAX_IMAGE_BYTES + 1);
   JPEG.copy(grande, 0);
@@ -537,12 +537,12 @@ test("route: immagine oltre 3 MB => 413", async () => {
   assert.equal((await risposta.json()).errore.codice, "IMMAGINE_TROPPO_GRANDE");
 });
 
-test("route: JSON/base64 oltre 3 MB => 413, senza chiamare l'AI", async () => {
+test("route: JSON/base64 oltre 8 MB => 413, senza chiamare l'AI", async () => {
   const { handler, provider } = creaAmbiente();
   const grande = Buffer.alloc(MAX_IMAGE_BYTES + 1);
   JPEG.copy(grande, 0);
 
-  // Base64 di 3 MB + 1: sotto il tetto del body, sopra il limite immagine.
+  // Base64 di 8 MB + 1: sotto il tetto del body, sopra il limite immagine.
   const risposta = await handlerVercel(
     handler,
     richiestaJson({ base64: grande.toString("base64") })
@@ -555,7 +555,8 @@ test("route: JSON/base64 oltre 3 MB => 413, senza chiamare l'AI", async () => {
 
 test("route: richiesta oltre il tetto viene rifiutata prima del parsing", async () => {
   const { handler, provider } = creaAmbiente();
-  const pezzi = Array.from({ length: 20 }, () => Buffer.alloc(256 * 1024, 0x41));
+  // 16 MB: oltre MAX_REQUEST_BYTES (12 MB), ma sotto il tetto del body Vercel.
+  const pezzi = Array.from({ length: 64 }, () => Buffer.alloc(256 * 1024, 0x41));
   // Corpo volutamente non multipart valido: se venisse parsato sarebbe 400.
   const richiesta = richiestaStream({
     pezzi,
@@ -570,7 +571,7 @@ test("route: richiesta oltre il tetto viene rifiutata prima del parsing", async 
   assert.equal(risposta.status, 413);
   assert.equal((await risposta.json()).errore.codice, "IMMAGINE_TROPPO_GRANDE");
   assert.equal(provider.stato.chiamate, 0);
-  assert.ok(20 * 256 * 1024 > MAX_REQUEST_BYTES);
+  assert.ok(64 * 256 * 1024 > MAX_REQUEST_BYTES);
 });
 
 test("route: Content-Length oltre il tetto è un precontrollo 413", async () => {
@@ -605,17 +606,19 @@ test("route: body troncato rispetto a Content-Length => 400", async () => {
   assert.equal((await risposta.json()).errore.codice, "RICHIESTA_NON_VALIDA");
 });
 
-test("route: MIME non supportato e contenuto incoerente => 415/400", async () => {
+test("route: MIME non supportato => 415, contenuto reale decide", async () => {
   const { handler } = creaAmbiente();
 
   const gif = await handlerVercel(handler, richiestaMultipart({ tipo: "image/gif" }));
   assert.equal(gif.status, 415);
 
+  // Foto scaricata da internet con tipo sbagliato (PNG dichiarato JPEG):
+  // il contenuto è un formato ammesso, quindi passa come PNG.
   const incoerente = await handlerVercel(
     handler,
     richiestaMultipart({ bytes: PNG, tipo: "image/jpeg" })
   );
-  assert.equal(incoerente.status, 400);
+  assert.equal(incoerente.status, 200);
 
   const finto = await handlerVercel(
     handler,
