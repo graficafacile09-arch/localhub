@@ -80,7 +80,7 @@ export class OpenRouterProvider implements VisionProvider {
           model: this.model,
           messages,
           max_tokens: opzioni?.maxOutputTokens ?? 2000,
-          temperature: 0.1,
+          temperature: opzioni?.temperature ?? 0.1,
         }),
         signal: controller.signal,
       });

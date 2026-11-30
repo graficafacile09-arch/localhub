@@ -9,8 +9,9 @@ import type { MimeAmmesso, ProviderRadiciScan } from "./tipi";
 /**
  * Adattatore del servizio vision duplicato per RadiciScan.
  *
- * La catena, i timeout e il budget token sono copiati da Aggiungi prodotti.
- * RadiciScan mantiene soltanto il proprio prompt e il proprio parser.
+ * Catena a bassa latenza (Groq -> Cloudflare -> OpenRouter) con budget stretto:
+ * 5,5 s e 450 token per il tentativo primario, 5 s per i fallback. RadiciScan
+ * mantiene soltanto il proprio prompt e il proprio parser.
  */
 export const MODELLO_VISION_PRIMARIO = "@cf/google/gemma-4-26b-a4b-it";
 
@@ -43,9 +44,9 @@ export function creaProviderVisionProdotti(
       ];
 
       const opzioniChiamata: OpzioniVisionRadiciScan = {
-        timeoutMs: opzioni.timeoutMs,
-        maxOutputTokens: opzioni.maxTokenOutput,
-        fallbackTimeoutMs: opzioni.fallbackTimeoutMs,
+        timeoutMs: opzioni.timeoutMs ?? 5_500,
+        maxOutputTokens: opzioni.maxTokenOutput ?? 450,
+        fallbackTimeoutMs: opzioni.fallbackTimeoutMs ?? 5_000,
         primaryOnly: opzioni.primaryOnly,
         catena: opzioni.catena,
         validateRawText: (testo) => analizzaOutputModello(testo).ok,

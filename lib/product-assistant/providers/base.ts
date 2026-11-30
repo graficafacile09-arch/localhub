@@ -7,6 +7,8 @@ export interface OpzioniChiamataProvider {
   timeoutMs?: number;
   /** Token di output. Default del provider: invariato per Aggiungi prodotti. */
   maxOutputTokens?: number;
+  /** Temperatura. I flussi che vogliono JSON deterministico passano 0. */
+  temperature?: number;
 }
 
 /** Contratto comune dei provider di Computer Vision. */

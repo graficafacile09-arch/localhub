@@ -87,7 +87,7 @@ export class CloudflareProvider implements VisionProvider {
           model: CLOUDFLARE_MODEL,
           messages,
           max_completion_tokens: opzioni?.maxOutputTokens ?? (promptOverride ? 1400 : 300),
-          temperature: 0.1,
+          temperature: opzioni?.temperature ?? 0.1,
           chat_template_kwargs: { enable_thinking: false },
         }),
         signal: controller.signal,

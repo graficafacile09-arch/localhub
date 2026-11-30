@@ -37,7 +37,7 @@ import {
 type Fase = "inizio" | "fotocamera" | "anteprima" | "analisi" | "esito" | "errore";
 type SorgenteImmagine = ImageBitmap | HTMLImageElement;
 
-const LATO_MASSIMO_SCATTO = 1800;
+const LATO_MASSIMO_SCATTO = 960;
 
 function messaggioFotocamera(causa: unknown): string {
   const nome =
@@ -105,9 +105,10 @@ function canvasToBlob(canvas: HTMLCanvasElement, qualità: number): Promise<Blob
 }
 
 /**
- * Normalizzazione conservativa: lato massimo 1800 px, qualità 0,88, nessun
- * filtro di contrasto o nitidezza. La qualità scende solo se il file supera
- * i 3 MiB; il ridimensionamento successivo resta sopra i 1200 px.
+ * Normalizzazione rapida: lato massimo 960 px, qualità 0,80, nessun filtro di
+ * contrasto o nitidezza. La qualità scende solo se il file supera i 3 MiB; il
+ * ridimensionamento successivo resta sopra i 640 px. Un'immagine già entro il
+ * tetto non viene ricodificata: si risparmia il tempo del canvas.
  */
 async function normalizzaImmagine(file: File): Promise<File> {
   const sorgente = await decodificaImmagine(file);
@@ -118,8 +119,16 @@ async function normalizzaImmagine(file: File): Promise<File> {
       throw new Error("L'immagine non ha dimensioni valide.");
     }
 
+    // Già pronta per l'invio: nessuna seconda compressione, nessuna perdita.
+    if (
+      Math.max(originali.larghezza, originali.altezza) <= LATO_MASSIMO &&
+      file.size <= MAX_IMMAGINE_BYTES
+    ) {
+      return file;
+    }
+
     let latoMassimo = LATO_MASSIMO;
-    let qualità = 0.88;
+    let qualità = 0.80;
 
     for (let tentativo = 0; tentativo < 7; tentativo++) {
       const dimensioni = calcolaLato(
@@ -157,8 +166,8 @@ async function normalizzaImmagine(file: File): Promise<File> {
         return new File([blob], `${nome}.jpg`, { type: "image/jpeg" });
       }
 
-      if (qualità > 0.74) {
-        qualità = Math.max(0.74, qualità - 0.06);
+      if (qualità > 0.68) {
+        qualità = Math.max(0.68, qualità - 0.06);
       } else {
         latoMassimo = Math.max(LATO_MINIMO, Math.round(latoMassimo * 0.82));
       }
@@ -409,7 +418,7 @@ export default function RadiciScanStudio() {
         void gestisciFile(scatto, true);
       },
       "image/jpeg",
-      0.92
+      0.82
     );
   }
 
@@ -513,6 +522,7 @@ export default function RadiciScanStudio() {
             setProgressivo((precedente) => ({
               ...precedente,
               riconoscimento: evento.riconoscimento,
+              registroCalabria: evento.registroCalabria ?? null,
             }));
           } else if (evento.evento === "documentale") {
             setProgressivo((precedente) => ({

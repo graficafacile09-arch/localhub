@@ -1,10 +1,10 @@
 /**
  * RadiciScan — copia autonoma del servizio vision di Aggiungi prodotti.
  *
- * Mantiene la stessa catena e gli stessi parametri del servizio originale:
- * Cloudflare/Gemma 4 -> OpenRouter, 60 secondi per provider, 1400 token.
- * L'unica differenza è il prompt in ingresso e il fatto che restituiamo
- * il testo grezzo al parser RadiciScan invece dello schema commerciale.
+ * Catena a bassa latenza: Groq/Llama 4 Scout (se configurato) ->
+ * Cloudflare/Gemma 4 -> OpenRouter, con budget stretto per tentativo
+ * (5,5 s il primario, 5 s i fallback) e 450 token di risposta. Il prompt in
+ * ingresso è quello RadiciScan e restituiamo il testo grezzo al parser.
  *
  * Questo file è intenzionalmente duplicato: RadiciScan non dipende dal
  * coordinatore di Aggiungi prodotti e potrà evolvere senza modificarlo.
@@ -15,6 +15,7 @@ import type {
 } from "../product-assistant/providers/base";
 import { CloudflareProvider } from "../product-assistant/providers/cloudflare";
 import { OpenRouterProvider } from "../product-assistant/providers/openrouter";
+import { GroqVisionProvider } from "./groq-vision";
 import {
   AI_PROVIDER_QUOTA_EXCEEDED,
   AI_PROVIDER_UNKNOWN_ERROR,
@@ -28,6 +29,12 @@ type ProviderEntry = {
   name: string;
   build: () => VisionProvider | null;
 };
+
+function buildGroq(): VisionProvider | null {
+  const apiKey = process.env.GROQ_API_KEY;
+  if (!apiKey) return null;
+  return new GroqVisionProvider(apiKey, process.env.GROQ_VISION_MODEL);
+}
 
 function buildCloudflare(): VisionProvider | null {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
@@ -43,10 +50,11 @@ function buildOpenRouter(): VisionProvider | null {
   return new OpenRouterProvider(apiKey, model);
 }
 
-// Catena: Cloudflare/Gemma 4 (primario) -> OpenRouter (emergenza).
-// Ogni voce senza credenziali viene saltata, così un provider non
-// configurato non impedisce il tentativo dei successivi.
+// Catena: Groq/Llama 4 Scout (il più veloce) -> Cloudflare/Gemma 4 ->
+// OpenRouter (emergenza). Ogni voce senza credenziali viene saltata, così un
+// provider non configurato non impedisce il tentativo dei successivi.
 const PROVIDER_CHAIN: ProviderEntry[] = [
+  { name: "Groq", build: buildGroq },
   { name: "Cloudflare", build: buildCloudflare },
   { name: "OpenRouter", build: buildOpenRouter },
 ];
@@ -73,11 +81,11 @@ export async function analyzeRadiciScanImages(
 
   const catenaCompleta = opzioni.catena ?? PROVIDER_CHAIN;
   const catenaEffettiva = opzioni.primaryOnly ? catenaCompleta.slice(0, 1) : catenaCompleta;
-  // La route RadiciScan ha un timeout complessivo di 18 s: entrambi i tentativi
-  // devono rientrare nel budget, senza attendere i 60 s standard.
-  const timeoutMs = opzioni.timeoutMs ?? 12_000;
+  // La route RadiciScan ha un budget complessivo stretto: ogni tentativo resta
+  // entro 5-6 s, senza attendere i 60 s standard del provider.
+  const timeoutMs = opzioni.timeoutMs ?? 5_500;
   const fallbackTimeoutMs = opzioni.fallbackTimeoutMs ?? 5_000;
-  const maxOutputTokens = opzioni.maxOutputTokens ?? 1_400;
+  const maxOutputTokens = opzioni.maxOutputTokens ?? 450;
   let ultimoErrore: unknown = null;
   let ultimoTestoNonValido: { rawText: string; model: string; provider: string } | null = null;
   let tentativi = 0;
@@ -94,6 +102,8 @@ export async function analyzeRadiciScanImages(
       const result = await provider.analyze(images, undefined, prompt, signal, {
         timeoutMs: budget,
         maxOutputTokens,
+        // Nessun "thinking": il JSON dell'etichetta è deterministico.
+        temperature: 0,
       });
 
       if (!result.rawText?.trim()) {
@@ -130,7 +140,7 @@ export async function analyzeRadiciScanImages(
   // variabili d'ambiente mancano, senza esporne il valore.
   throw new ProviderError(
     "MISSING_KEYS",
-    `Nessun provider vision configurato (attesi CLOUDFLARE_ACCOUNT_ID+CLOUDFLARE_API_TOKEN oppure OPENROUTER_API_KEY). Catena: ${catenaEffettiva
+    `Nessun provider vision configurato (attesi GROQ_API_KEY oppure CLOUDFLARE_ACCOUNT_ID+CLOUDFLARE_API_TOKEN oppure OPENROUTER_API_KEY). Catena: ${catenaEffettiva
       .map((voce) => voce.name)
       .join(" -> ")}.`
   );

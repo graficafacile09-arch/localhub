@@ -5,6 +5,7 @@ import type {
   RicercaWeb,
   RiconoscimentoAi,
 } from "./tipi";
+import type { EccellenzaCalabrese } from "./registro-calabria";
 
 /**
  * RadiciScan — eventi progressivi.
@@ -31,6 +32,8 @@ export type EventoProgressivo =
       evento: "riconoscimento";
       preliminare: true;
       riconoscimento: RiconoscimentoAi;
+      /** Match nel registro calabrese, già disponibile senza rete. */
+      registroCalabria?: EccellenzaCalabrese | null;
       provider: string;
       modello: string;
       durataMs: number;

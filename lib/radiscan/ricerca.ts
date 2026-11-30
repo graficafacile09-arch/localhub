@@ -425,11 +425,28 @@ async function leggiJsonLimitato(risposta: Response): Promise<unknown> {
   }
 }
 
+/**
+ * Cache in memoria delle risposte eAmbrosia: una denominazione già cercata
+ * nell'ultima ora non viene richiesta di nuovo. Il registro cambia raramente
+ * e la latenza `namelike` è il collo di bottiglia della scansione.
+ */
+const CACHE_QUERY_TTL_MS = 60 * 60 * 1000;
+const CACHE_QUERY_MAX = 200;
+const cacheQuery = new Map<
+  string,
+  { scadenza: number; righe: RigaEAmbrosia[] }
+>();
+
 async function cercaQuery(
   query: string,
   signal: AbortSignal,
-  fetchImpl: typeof fetch
+  fetchImpl: typeof fetch,
+  usaCache: boolean
 ): Promise<RigaEAmbrosia[]> {
+  const chiave = query.trim().toLocaleLowerCase("it");
+  const salvata = usaCache ? cacheQuery.get(chiave) : undefined;
+  if (salvata && salvata.scadenza > Date.now()) return salvata.righe;
+
   const url = new URL(BASE_URL);
   if (url.protocol !== "https:" || url.hostname !== HOST_API) {
     throw new Error("Endpoint eAmbrosia non valido.");
@@ -453,16 +470,29 @@ async function cercaQuery(
     throw new Error("Formato eAmbrosia inatteso.");
   }
 
-  return payload.filter(
+  const righe = payload.filter(
     (riga): riga is RigaEAmbrosia =>
       Boolean(riga) && typeof riga === "object" && !Array.isArray(riga)
   );
+
+  if (usaCache) {
+    if (cacheQuery.size >= CACHE_QUERY_MAX) {
+      const prima = cacheQuery.keys().next().value;
+      if (prima) cacheQuery.delete(prima);
+    }
+    cacheQuery.set(chiave, { scadenza: Date.now() + CACHE_QUERY_TTL_MS, righe });
+  }
+
+  return righe;
 }
 
 export function creaRicercaEAmbrosia(
   opzioni: OpzioniRicercaEAmbrosia = {}
 ): ProviderRicercaDocumentale {
   const fetchImpl = opzioni.fetchImpl ?? fetch;
+  // La cache vale per il trasporto reale: un `fetchImpl` iniettato (test,
+  // diagnostica) descrive un ambiente diverso e non deve riusare le risposte.
+  const usaCache = !opzioni.fetchImpl;
   const timeoutMs = opzioni.timeoutMs ?? TIMEOUT_PREDEFINITO_MS;
   const adesso = opzioni.adesso ?? (() => new Date());
 
@@ -497,7 +527,7 @@ export function creaRicercaEAmbrosia(
 
       try {
         const esiti = await Promise.allSettled(
-          query.map((voce) => cercaQuery(voce, controller.signal, fetchImpl))
+          query.map((voce) => cercaQuery(voce, controller.signal, fetchImpl, usaCache))
         );
         // Il timeout di questa fase protegge soltanto le chiamate al registro.
         // La lettura PDF ha un budget autonomo in leggiAllegati: lasciare attivo

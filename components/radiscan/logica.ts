@@ -6,6 +6,7 @@ import {
   type RicercaWeb,
   type RiconoscimentoAi,
 } from "@/lib/radiscan/tipi";
+import type { EccellenzaCalabrese } from "@/lib/radiscan/registro-calabria";
 
 /**
  * RadiciScan — logica pura dell'interfaccia.
@@ -34,11 +35,12 @@ export const MAX_IMMAGINE_BYTES = 3 * 1024 * 1024;
 export const MAX_FILE_ORIGINALE_BYTES = 25 * 1024 * 1024;
 
 /**
- * Lato massimo della ricodifica: 1800 px. Riduce il payload inviato al modello
- * mantenendo una risoluzione adatta alla lettura delle etichette.
+ * Lato massimo della ricodifica: 960 px. È la risoluzione che il modello
+ * vision legge davvero: riduce payload e token del 60-70% senza perdere le
+ * sigle delle etichette.
  */
-export const LATO_MASSIMO = 1800;
-export const LATO_MINIMO = 1200;
+export const LATO_MASSIMO = 960;
+export const LATO_MINIMO = 640;
 
 export type GruppoEsito =
   | "verificato"
@@ -375,13 +377,13 @@ export function messaggioErrore(input: {
     return "Il servizio di riconoscimento non è configurato correttamente. Riprova più tardi.";
   }
 
-    if (codice === "ERRORE_INTERNO") {
-    const base = "Errore interno. Riprova più tardi.";
-    return dettaglio ? `${base} [${dettaglio}]` : base;
-  }
-
-  if (
-    stato >= 500 ||
+    if (codice === "ERRORE_INTERNO") {
+    const base = "Errore interno. Riprova più tardi.";
+    return dettaglio ? `${base} [${dettaglio}]` : base;
+  }
+
+  if (
+    stato >= 500 ||
     codice === "ANALISI_NON_DISPONIBILE" ||
     codice === "ANALISI_NON_RIUSCITA" ||
     codice === "QUOTA_NON_DISPONIBILE" ||
@@ -414,6 +416,7 @@ export type EventoProgressivoClient =
       evento: "riconoscimento";
       preliminare: true;
       riconoscimento: RiconoscimentoAi;
+      registroCalabria?: EccellenzaCalabrese | null;
       provider: string;
       modello: string;
       durataMs: number;
@@ -437,12 +440,15 @@ export type EventoProgressivoClient =
 /** Dati parziali già leggibili, distinti dall'esito definitivo. */
 export interface StatoProgressivo {
   riconoscimento: RiconoscimentoAi | null;
+  /** Logo, nome e sigla subito, senza attendere le verifiche di rete. */
+  registroCalabria: EccellenzaCalabrese | null;
   documentale: EsitoRicercaDocumentale | null;
   web: RicercaWeb | null;
 }
 
 export const STATO_PROGRESSIVO_VUOTO: StatoProgressivo = {
   riconoscimento: null,
+  registroCalabria: null,
   documentale: null,
   web: null,
 };
@@ -460,10 +466,15 @@ export function estraiEvento(valore: unknown): EventoProgressivoClient | null {
   if (record.evento === "riconoscimento") {
     const riconoscimento = oggetto(record.riconoscimento);
     if (!riconoscimento || typeof riconoscimento.prodotto !== "string") return null;
+    const voce = oggetto(record.registroCalabria);
     return {
       evento: "riconoscimento",
       preliminare: true,
       riconoscimento: riconoscimento as unknown as RiconoscimentoAi,
+      registroCalabria:
+        voce && typeof voce.nome === "string" && typeof voce.sigla === "string"
+          ? (voce as unknown as EccellenzaCalabrese)
+          : null,
       provider: typeof record.provider === "string" ? record.provider : "",
       modello: typeof record.modello === "string" ? record.modello : "",
       durataMs: typeof record.durataMs === "number" ? record.durataMs : 0,

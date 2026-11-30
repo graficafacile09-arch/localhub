@@ -122,11 +122,12 @@ test("UI: formati e limiti locali coerenti con la route", () => {
 });
 
 test("UI: il ridimensionamento non ingrandisce e resta conservativo", () => {
-  assert.deepEqual(calcolaLato(4000, 3000), { larghezza: 2400, altezza: 1800 });
-  assert.deepEqual(calcolaLato(3000, 4000), { larghezza: 1800, altezza: 2400 });
+  assert.deepEqual(calcolaLato(4000, 3000), { larghezza: 960, altezza: 720 });
+  assert.deepEqual(calcolaLato(3000, 4000), { larghezza: 720, altezza: 960 });
   assert.deepEqual(calcolaLato(800, 600), { larghezza: 800, altezza: 600 });
   assert.deepEqual(calcolaLato(0, 600), { larghezza: 0, altezza: 0 });
-  assert.ok(LATO_MASSIMO >= 2000, "il lato massimo deve privilegiare l'etichetta");
+  // Payload leggero: l'etichetta resta leggibile a 960 px, i token Vision no.
+  assert.ok(LATO_MASSIMO >= 960 && LATO_MASSIMO <= 1280, "lato massimo da payload rapido");
 });
 
 // ─── Messaggi e quota ──────────────────────────────────────────────────────

@@ -222,10 +222,11 @@ function finestraCertificazione({
       : "";
     const sigla =
       estraiSiglaRiconoscimento(riconoscimento) ?? provaUfficiale?.schemaQualita ?? "DOP";
+    const titoloUfficiale = rimuoviSiglaFinale(denominazioneUfficiale || nomeLetto);
     return {
       sigla,
       siglaTitolo: sigla,
-      nome: rimuoviSiglaFinale(denominazioneUfficiale || nomeLetto),
+      nome: titoloUfficiale,
       occhiello: "Eccellenza certificata verificata",
       schema: SCHEMA_LUNGO[sigla] ?? null,
       descrizione:
@@ -1638,6 +1639,23 @@ export function ScanRisultatoProgressivo({
               </div>
             ) : null}
           </dl>
+        </div>
+      ) : null}
+
+      {stato.registroCalabria ? (
+        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+          <BadgeLogoCertificazione sigla={stato.registroCalabria.sigla} />
+          <div className="min-w-0">
+            <p className="text-[10px] font-black uppercase tracking-[0.14em] text-emerald-800">
+              {stato.registroCalabria.sigla} · registro locale Calabria
+            </p>
+            <p className="truncate text-sm font-bold text-[#1b3624]">
+              {stato.registroCalabria.nome}
+            </p>
+            <p className="text-xs leading-5 text-[#57534e]">
+              Riconosciuto nel registro locale; le verifiche di rete completano il risultato.
+            </p>
+          </div>
         </div>
       ) : null}
 

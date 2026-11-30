@@ -143,6 +143,10 @@ export async function analizzaProdotto(
   }
 
   const riconoscimento = schema.valore.riconoscimento;
+  // Corsia veloce: la conferma nel registro calabrese non usa la rete e viene
+  // calcolata subito. Il primo evento NDJSON porta così già logo, nome e sigla,
+  // mentre eventuali controlli secondari sono ancora in corso.
+  const registroCalabriaIniziale = confermaRegistroLocale(riconoscimento, null);
   // Primo dato reale: l'ipotesi del modello. È preliminare per definizione,
   // perché la verifica documentale non è ancora avvenuta. Ogni evento
   // progressivo esce già normalizzato: il client mostra le stesse parole
@@ -152,6 +156,7 @@ export async function analizzaProdotto(
       evento: "riconoscimento",
       preliminare: true,
       riconoscimento,
+      registroCalabria: registroCalabriaIniziale,
       provider: provider.nome,
       modello: modelloUsato,
       durataMs: identificazioneMs,
@@ -191,12 +196,27 @@ export async function analizzaProdotto(
 
   // La ricerca documentale e quella web partono insieme. La ricerca web
   // usa anche il nome/marchio letto dall'OCR, non soltanto l'ipotesi visiva.
+  //
+  // Corsia ultraveloce: un match nel registro calabrese chiude subito la
+  // pratica. PAT, Presìdi Slow Food, BIO e vini DOC/DOCG/IGT non sono su
+  // eAmbrosia: la ricerca documentale è dichiarata non necessaria. Le
+  // denominazioni eAmbrosia restano da confermare, sempre in parallelo.
   const documentiAvvio = Date.now();
-  const ricercaPromise: Promise<EsitoRicercaDocumentale> = dipendenze.ricerca
-    ? dipendenze.ricerca.cerca({ riconoscimento, signal }).catch(() => ricercaNonDisponibile())
-    : Promise.resolve(ricercaNonEseguita());
+  const ricercaPromise: Promise<EsitoRicercaDocumentale> =
+    registroCalabriaIniziale && registroCalabriaIniziale.registro !== "eAmbrosia"
+      ? Promise.resolve(
+          ricercaNonEseguita(
+            `Denominazione «${registroCalabriaIniziale.nome}» già confermata nel registro locale (${registroCalabriaIniziale.registro}): la ricerca eAmbrosia non è necessaria.`
+          )
+        )
+      : dipendenze.ricerca
+        ? dipendenze.ricerca.cerca({ riconoscimento, signal }).catch(() => ricercaNonDisponibile())
+        : Promise.resolve(ricercaNonEseguita());
 
-  const webPromise = dipendenze.web      ? dipendenze.web.cerca({ riconoscimento: riconoscimentoRicerca, signal }).catch(() => ({
+  // Con una denominazione già confermata localmente la ricerca web non
+  // aggiunge nulla alla verifica: si salta e si risparmiano secondi di rete.
+  const webPromise = dipendenze.web && !registroCalabriaIniziale
+    ? dipendenze.web.cerca({ riconoscimento: riconoscimentoRicerca, signal }).catch(() => ({
         stato: "non_disponibile" as const,
         consultataIl: null,
         query: [],
@@ -298,8 +318,11 @@ export async function analizzaProdotto(
   };
 
   esito.ocr = ocr;
-  // Corsia veloce: conferma locale del registro calabrese, senza rete.
-  esito.registroCalabria = confermaRegistroLocale(riconoscimento, ocr?.testo ?? null);
+  // Corsia veloce: conferma locale del registro calabrese, senza rete. Quella
+  // calcolata prima del primo evento resta valida; l'OCR può aggiungere un
+  // match che il solo modello visivo non aveva letto.
+  esito.registroCalabria =
+    registroCalabriaIniziale ?? confermaRegistroLocale(riconoscimento, ocr?.testo ?? null);
   // Diciture generiche (PAT, Presidio, BIO, De.Co.) lette in etichetta.
   esito.dicitura = esito.registroCalabria
     ? null
