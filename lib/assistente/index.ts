@@ -124,7 +124,9 @@ import {
   restrizioneAlimentareRigidaPino,
 } from "./tools";
 import {
-  SYSTEM_PROMPT,
+  costruisciSystemPromptPino,
+  dominioPromptPino,
+  filtraStoricoPerDominio,
   buildToolSelectionPrompt,
   buildNativeFunctionCallingPrompt,
   buildContextoRisultati,
@@ -628,10 +630,19 @@ export function selezioneUtilizzabilePino(
 async function conTimeoutPino<T>(promessa: Promise<T>, ms: number, ripiego: T): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const scadenza = new Promise<T>((risolvi) => {
-    timer = setTimeout(() => risolvi(ripiego), ms);
+    timer = setTimeout(() => {
+      console.warn(`[pino] timeout ${ms}ms: uso il valore di ripiego`);
+      risolvi(ripiego);
+    }, ms);
   });
   try {
-    return await Promise.race([promessa.catch(() => ripiego), scadenza]);
+    return await Promise.race([
+      promessa.catch((errore) => {
+        console.warn("[pino] provider_error in lettura accessoria:", errore instanceof Error ? errore.message : errore);
+        return ripiego;
+      }),
+      scadenza,
+    ]);
   } finally {
     clearTimeout(timer);
   }
@@ -3744,7 +3755,14 @@ export async function chatConAssistente(
   opzioni?: OpzioniChatPino
 ): Promise<RispostaAssistente> {
   const inizio = Date.now();
-  const storico = normalizzaMessaggi(messages);
+  // Il turno attuale resta sempre; i turni di un dominio incompatibile vengono
+  // tolti dalla memoria del modello, così una ricetta non contamina una visita.
+  const ultimoUtente = [...normalizzaMessaggi(messages)].reverse().find((m) => m.role === "user");
+  const storico = ultimoUtente
+    ? [
+        ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(ultimoUtente.content)),
+      ]
+    : normalizzaMessaggi(messages);
 
   // La correzione dell'utente (se c'è) viene applicata al turno prima di
   // qualsiasi interpretazione: vedi `risolviCorrezioneTurnoPino`.
@@ -3782,8 +3800,11 @@ export async function chatConAssistente(
     prodottoAperto: prodottoApertoNelTurno,
   });
   const contestoDatabasePino = opzioni?.contestoDatabase?.trim() ?? "";
+  // Il dominio del turno sceglie il blocco di sistema: su una visita non entrano
+  // Chef e Sommelier, così il modello non può rispondere con una ricetta.
+  const dominioTurno = dominioPromptPino(domanda);
   const systemPromptPino = [
-    SYSTEM_PROMPT,
+    costruisciSystemPromptPino(dominioTurno),
     richiestaItinerarioNelTurno
       ? contestoSenzaSchedeTerritorio(contestoDatabasePino)
       : contestoDatabasePino,

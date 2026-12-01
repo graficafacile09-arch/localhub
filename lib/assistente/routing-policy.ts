@@ -15,6 +15,7 @@ import {
   richiedeItinerarioMarinoPino,
   richiedeItinerarioNaturalisticoPino,
 } from "./itinerari-calabresi";
+import { TERRITORI } from "../territori";
 
 const FOOD_PRODUCTS: readonly string[] = [
   ...SOGGETTI_ALIMENTARI_PINO,
@@ -106,6 +107,79 @@ export function richiestaProdottoCommercialePino(query: string): boolean {
   if (!haSoggettoProdotto) return false;
 
   return /\b(?:avete|avete voi|vendete|comprate|cercate|cerco|sto cercando|trovami|mi serve|mi servirebbe|comprare|acquistare|acquisto|ordinare|ordino|prezzo|prezzi|quanto costa|quanto costano|costo|disponibile|disponibili|in vendita|sapete se avete|do you have|do you sell|how much|price|i need|i want|i'm looking for|im looking for)\b/.test(q);
+}
+
+/**
+ * Richiesta di ristorazione (ristorante, trattoria, agriturismo, dove mangiare):
+ * va alla risposta di orientamento, senza inventare locali.
+ */
+export function richiestaLocaliRistorazionePino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  return /\b(?:ristorante\w*|trattorie?|agriturism\w*|pizzeri[ae]|osteria|osterie|dove mangiare|dove si mangia|dove posso mangiare)\b/.test(q);
+}
+
+/** Richiesta di logistica: spedizioni, consegne, corrieri. */
+export function richiestaSpedizionePino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  return /\b(?:spedizion\w*|spedire|spedisc\w*|consegn\w*|corrier\w*|tempi di consegna|tempi di spedizione|shipping|delivery|shipment)\b/.test(q);
+}
+
+/** Richiesta di offerte, sconti o promozioni del catalogo (`searchOffers`). */
+export function richiestaOfferteCatalogoPino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  return /\b(?:offerte?|sconti?|promozion\w*|promo|saldi|offers?|discounts?|deals?|promotions?)\b/.test(q);
+}
+
+// Nomi di centri e aree calabresi che non sono un comune di `lib/territori.ts`
+// ma sono comunque destinazioni di viaggio.
+const CENTRI_CALABRESI_EXTRA: readonly string[] = [
+  "Civita", "Frascineto", "Altomonte", "Scilla", "Bagnara", "Gerace", "Stilo",
+  "Pentedattilo", "Rossano", "Corigliano", "Sibari", "Rocca Imperiale", "Ciro",
+  "Cosenza", "Catanzaro", "Reggio Calabria", "Crotone", "Vibo Valentia",
+  "Sila", "Pollino", "Aspromonte", "Serre", "Costa degli Dei", "Costa Viola",
+  "Riviera dei Cedri", "Costa dei Gelsomini", "Alto Ionio", "Saracena", "Rotonda",
+  "Mormanno", "Morano Calabro", "Castrovillari", "Tropea",
+];
+
+const NOMI_TERRITORIO_CALABRESI: readonly string[] = [
+  ...TERRITORI.map((t) => normalizza(t.nome)),
+  ...CENTRI_CALABRESI_EXTRA.map((n) => normalizza(n)),
+].filter(Boolean);
+
+/** Intenti di viaggio, visita, escursione, mare o itinerario. */
+const RE_INTENTO_VIAGGIO_PINO =
+  /\b(?:voglio andare|vorrei andare|andare a|andare in|andare sul|andiamo a|vorrei visitare|voglio visitare|cosa vedere|cosa fare|weekend|gita|escursion\w*|trekking|sentier\w*|mare|spiaggi\w*|borgo|borghi|parco|parchi|itinerar\w*|visitare|vacanz\w*|montagna|montagne)\b/;
+
+/** Richiesta esplicita di cibo, ricette o acquisto: non è turismo. */
+const RE_CIBO_O_ACQUISTO_PINO =
+  /\b(?:ricett\w*|cucin\w*|cibo|mangiare|ristorant\w*|trattori\w*|agriturism\w*|comprare|acquistare|acquisto|prodott\w*|offert\w*|sconti\w*|spedizion\w*|consegn\w*|ingredient\w*|abbinar\w*|vino|formaggi\w*|salumi?|miele|confettur\w*)\b/;
+
+/**
+ * Turismo o territorio calabrese: un comune, borgo, parco o area della
+ * Calabria con un intento di viaggio/visita ("voglio andare a Castrovillari",
+ * "cosa vedere a Tropea", "gita in Sila"). Se la frase chiede esplicitamente
+ * cibo, ricette o prodotti da acquistare, resta fuori: vince la gastronomia.
+ */
+export function richiestaTurismoOTerritorioPino(messaggio: string): boolean {
+  const q = normalizza(String(messaggio ?? ""));
+  if (!q) return false;
+  if (RE_CIBO_O_ACQUISTO_PINO.test(q)) return false;
+  const nominaTerritorio = NOMI_TERRITORIO_CALABRESI.some((nome) =>
+    new RegExp(`\\b${nome}\\b`).test(q)
+  );
+  if (!nominaTerritorio) return false;
+  return RE_INTENTO_VIAGGIO_PINO.test(q);
+}
+
+/** Prodotti finiti da degustazione: si mangiano così, non si trasformano in ricette. */
+const RE_PRODOTTO_FINITO_PINO =
+  /\b(?:pecorin\w*|caciocavallo|caprin\w*|cacioricott\w*|formaggi\w*|soppressat\w*|capocoll\w*|salsicci\w*|pancett\w*|gammun\w*|salumi?|miele|confettur\w*|marmellat\w*|sott'?oli|sottoli|liquor\w*|amar\w*)\b/;
+
+/** Richiesta di ricetta o uso di un prodotto finito: va al tagliere/degustazione. */
+export function richiestaDegustazionePino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  if (!q || !RE_PRODOTTO_FINITO_PINO.test(q)) return false;
+  return /\b(?:ricett\w*|come usare|come abbinare|abbinare|abbinamento|cosa posso fare con|cosa si puo fare con|cosa fare con|cosa cucino con|usare)\b/.test(q);
 }
 
 /**
@@ -225,6 +299,11 @@ type RegolaRoutingPino = {
  */
 export const REGOLE_ROUTING_PINO: readonly RegolaRoutingPino[] = [
   { dominio: "cinema", motivo: "richiesta_cinema", quando: richiestaCinemaPino },
+  {
+    dominio: "attrazioni",
+    motivo: "turismo_territorio",
+    quando: richiestaTurismoOTerritorioPino,
+  },
   {
     dominio: "prodotti",
     motivo: "contesto_acquisto",

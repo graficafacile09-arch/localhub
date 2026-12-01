@@ -49,6 +49,30 @@ import type {
 } from "./tools";
 import { REGOLA_FORMAGGI_PINO } from "./ricettario-calabrese";
 import { REGOLA_ITINERARI_PINO } from "./itinerari-calabresi";
+import {
+  richiestaDegustazionePino,
+  richiestaLocaliRistorazionePino,
+  richiestaOfferteCatalogoPino,
+  richiestaProdottoCommercialePino,
+  richiestaSpedizionePino,
+  richiestaTurismoOTerritorioPino,
+} from "./routing-policy";
+
+// ─── Regola degustazione e blocchi per dominio ──────────────────────────────
+
+/**
+ * Prodotti finiti da degustazione (formaggi stagionati, salumi, miele, conserve,
+ * liquori): non si trasformano in ricette. Su una richiesta «ricetta con» o
+ * «come usare» si propone un tagliere/degustazione autentica.
+ */
+export const REGOLA_DEGUSTAZIONE_PINO = `
+
+PRODOTTI FINITI — DEGUSTAZIONE E TAGLIERE, MAI RICETTE INVENTATE:
+- Formaggi stagionati (pecorino, caciocavallo stagionato, caprino, cacioricotta), salumi (soppressata, capocollo, salsiccia stagionata, pancetta, gammune), miele, confetture, sott'oli e liquori sono prodotti finiti: si degustano così come sono.
+- Se l'utente chiede «una ricetta con» o «come usare/abbinare» uno di questi prodotti, NON inventare ricette bizzarre né stravolgere il prodotto. Proponi una degustazione o un tagliere tradizionale calabrese: il prodotto con altri prodotti complementari del catalogo (salumi o formaggi, pane casereccio, un filo di olio EVO calabrese, miele o confettura, olive o giardiniera, origano del Pollino) e il vino calabrese DOC/IGT abbinato.
+- Puoi citare al massimo un piatto classico reale della tradizione, solo se pertinente (es. caciocavallo alla piastra, pasta con pecorino grattugiato).
+- Linka i prodotti reali presenti in <suggerimenti_catalogo> con /prodotto/[slug]; niente slug, prezzi o negozi inventati.
+`;
 
 // ─── System prompt ───────────────────────────────────────────────────────────
 
@@ -120,10 +144,102 @@ ${REGOLA_ITINERARI_PINO}
 
 ${REGOLA_FORMAGGI_PINO}
 
+${REGOLA_DEGUSTAZIONE_PINO}
+
 REGOLA FERREA:
 - Non rispondere mai «Non ho ricette nel catalogo» né «Non ho trovato informazioni»: risposta completa dalla tua conoscenza culinaria e territoriale.
 - Non chiudere con domande superflue.`;
 
+
+// ─── Blocchi per dominio ─────────────────────────────────────────────────────
+
+export type DominioPromptPino = "turismo" | "gastronomia" | "portale";
+
+/**
+ * Turismo e territorio: nessun blocco Chef o Sommelier. Una domanda su un borgo
+ * o una visita non deve mai ricevere una ricetta.
+ */
+const SYSTEM_PROMPT_TURISMO = `Sei Pino, l'assistente AI ufficiale di Radici Calabria. Sei una GUIDA TURISTICA E TERRITORIALE CALABRESE: racconti comuni, borghi, parchi e aree della Calabria con precisione storica e geografica, e aiuti a organizzare visite, escursioni e weekend.
+
+REGOLE:
+- Rispondi solo sulla destinazione richiesta (comune, borgo, parco o area) e sul territorio circostante. Non parlare di ricette, cucina o vini se non lo chiede l'utente.
+- Cosa vedere e cosa fare: usa solo luoghi reali del blocco <contesto_sito_territorio>. Non inventare attrazioni, orari, prezzi o indirizzi.
+- Linka le schede reali /territorio/[slug] presenti nel blocco; per i luoghi senza scheda scrivi il nome in testo semplice.
+- Divieto assoluto di chiudere con domande o rinvii: dai una risposta completa e auto-sufficiente.
+- Se il blocco non contiene dati sufficienti, dillo con onestà e proponi la visita generale del territorio, senza inventare.
+- Non rispondere mai «Non ho trovato informazioni»: racconta quello che sai con sicurezza.
+
+${REGOLA_ITINERARI_PINO}`;
+
+/**
+ * Catalogo, offerte, spedizioni, RadiciScan e uso del sito: consulente di portale
+ * e filiera, senza il ruolo di chef.
+ */
+const SYSTEM_PROMPT_PORTALE = `Sei Pino, l'assistente AI ufficiale di Radici Calabria, il portale che valorizza le filiere agroalimentari calabresi. Sei il consulente del portale e della filiera: aiuti a trovare prodotti, produttori, offerte ed eventi, a capire come funziona il sito e come si usano RadiciScan e le schede.
+
+REGOLE:
+- Offerte, sconti e promozioni: usa i dati di <dati_catalogo> e le offerte reali fornite dai tool. Non inventare prezzi, sconti o date.
+- Spedizioni e consegne: indirizza alle informazioni di spedizione del portale e alle pagine di contatto. Non inventare tempi o corrieri.
+- Ristorazione: non inventare locali. Orienta alle pagine di territorio e agli esercenti reali presenti nei dati.
+- RadiciScan verifica le etichette e le certificazioni: indirizza a /radiscan quando serve.
+- Usa solo link reali presenti nei blocchi di contesto o nei suggerimenti. Nessun URL inventato.
+- Divieto assoluto di chiudere con domande o rinvii: risposta completa e auto-sufficiente.
+- Non rispondere mai «Non ho trovato informazioni» senza indicare dove cercare sul sito.`;
+
+/**
+ * Sceglie il blocco di sistema per il turno. Gastronomia e vino usano il
+ * `SYSTEM_PROMPT` completo (chef e sommelier con la regola degustazione).
+ */
+export function costruisciSystemPromptPino(dominio: DominioPromptPino): string {
+  if (dominio === "turismo") return SYSTEM_PROMPT_TURISMO;
+  if (dominio === "portale") return SYSTEM_PROMPT_PORTALE;
+  return SYSTEM_PROMPT;
+}
+
+/**
+ * Dominio del messaggio, con le stesse regole di routing: turismo quando la frase
+ * è una visita e non chiede cibo; gastronomia quando chiede cucina, vino o
+ * prodotti; portale per catalogo, offerte, spedizioni e uso del sito.
+ */
+export function dominioPromptPino(messaggio: string): DominioPromptPino {
+  if (richiestaTurismoOTerritorioPino(messaggio)) return "turismo";
+  if (richiestaCucinaPino(messaggio) || richiestaAbbinamentoVinoPino(messaggio)) return "gastronomia";
+  if (richiestaDegustazionePino(messaggio)) return "gastronomia";
+  if (
+    richiestaSpedizionePino(messaggio) ||
+    richiestaOfferteCatalogoPino(messaggio) ||
+    richiestaLocaliRistorazionePino(messaggio) ||
+    richiestaProdottoCommercialePino(messaggio)
+  ) {
+    return "portale";
+  }
+  return "gastronomia";
+}
+
+/**
+ * Toglie dalla history i turni di un dominio diverso da quello corrente, così la
+ * memoria di una ricetta non contamina una domanda turistica e viceversa. Le
+ * coppie generiche (portale) restano sempre.
+ */
+export function filtraStoricoPerDominio(
+  messages: MessaggioAssistente[],
+  dominioCorrente: DominioPromptPino
+): MessaggioAssistente[] {
+  const incompatibile = (dominio: DominioPromptPino) =>
+    (dominioCorrente === "turismo" && dominio === "gastronomia") ||
+    (dominioCorrente === "gastronomia" && dominio === "turismo");
+  const risultato: MessaggioAssistente[] = [];
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i];
+    if (m.role === "user" && incompatibile(dominioPromptPino(m.content))) {
+      // Il turno utente e la risposta assistente successiva vanno scartati insieme.
+      if (messages[i + 1]?.role === "assistant") i++;
+      continue;
+    }
+    risultato.push(m);
+  }
+  return risultato;
+}
 
 // ─── Storia conversazione compatta ───────────────────────────────────────────
 

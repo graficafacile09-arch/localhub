@@ -331,7 +331,8 @@ test("il routing manda al Guida Naturalistica, ma non intercetta meteo, farmacie
     assert.ok(!isRichiestaChefSommelierOTerritorio(query), `intercettata per errore: ${query}`);
   }
   const decisione = decidiDominioPino("Cosa vedere in Sila in due giorni");
-  assert.notEqual(decisione?.dominio, "attrazioni");
+  assert.equal(decisione?.dominio, "attrazioni");
+  assert.equal(decisione?.motivo, "turismo_territorio");
 });
 
 test("rotazione e cibo sono riconosciuti senza falsi positivi", () => {
