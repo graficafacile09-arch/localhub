@@ -127,6 +127,8 @@ import {
   costruisciSystemPromptPino,
   dominioPromptPino,
   filtraStoricoPerDominio,
+  filtraStoricoPerProdotto,
+  nomeProdottoDaDomandaScheda,
   buildToolSelectionPrompt,
   buildNativeFunctionCallingPrompt,
   buildContextoRisultati,
@@ -3762,7 +3764,7 @@ export async function chatConAssistente(
   // Il turno attuale resta sempre; i turni di un dominio incompatibile vengono
   // tolti dalla memoria del modello, così una ricetta non contamina una visita.
   const ultimoUtente = [...normalizzaMessaggi(messages)].reverse().find((m) => m.role === "user");
-  const storico = ultimoUtente
+  let storico = ultimoUtente
     ? [
         ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(ultimoUtente.content)),
       ]
@@ -3795,6 +3797,10 @@ export async function chatConAssistente(
       ? `${domandaGrezza.trim()} (riferito a «${soggettoPagina}»)`
       : domandaGrezza;
   const domanda = (correzioneUtente?.domandaCorretta ?? domandaSoggetto).slice(0, 500);
+  // Domanda da scheda prodotto («Nome prodotto» tra virgolette caporali): la
+  // history di un altro prodotto non deve entrare nel prompt, altrimenti la
+  // ricetta precedente (le triglie) contamina la nuova scheda.
+  storico = filtraStoricoPerProdotto(storico, nomeProdottoDaDomandaScheda(domanda));
   // Sul turno di un itinerario naturalistico il contesto del sito non porta le
   // schede /territorio: contengono i racconti di `lib/territori.ts` e il modello
   // li ricopiava parola per parola. Restano solo gli slug linkati nel blocco

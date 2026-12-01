@@ -18,6 +18,7 @@ import {
 } from "../lib/assistente/prodotti-pino.ts";
 import {
   RICETTARIO_CALABRESE,
+  cercaRicettaTradizionaleCalabrese,
   formattaRicetteIngredientePerPrompt,
   ricettaDedicataAlProdotto,
   ricettePerProdotto,
@@ -26,6 +27,8 @@ import {
   costruisciSystemPromptPino,
   dominioPromptPino,
   filtraStoricoPerDominio,
+  filtraStoricoPerProdotto,
+  nomeProdottoDaDomandaScheda,
   REGOLA_DEGUSTAZIONE_PINO,
 } from "../lib/assistente/prompt.ts";
 
@@ -291,4 +294,74 @@ test("cipolla rossa di Tropea IGP resta alimento e riceve la ricetta del ricetta
   const blocco = bloccoGastronomiaProdottoPino("Cipolla Rossa di Tropea IGP", "Alimentari");
   assert.match(blocco, /<ricette_prodotto>/);
   assert.match(blocco, /Tropea/);
+});
+
+test("scheda prodotto: la history di un altro prodotto non entra nel turno nuovo", () => {
+  const domandaNuova = domandaProdottoPino("Stroncatura calabrese", "Alimentari");
+  assert.equal(nomeProdottoDaDomandaScheda(domandaNuova), "Stroncatura calabrese");
+  const storico = [
+    { role: "user", content: domandaProdottoPino("Triglie fresche", "Alimentari") },
+    { role: "assistant", content: "**1. La Ricetta: Triglie al forno con patate** con triglie e patate." },
+    { role: "user", content: "un'altra ricetta" },
+    { role: "assistant", content: "Triglie in guazzetto con pomodorini." },
+    { role: "user", content: domandaNuova },
+  ];
+  const filtrato = filtraStoricoPerProdotto(storico, nomeProdottoDaDomandaScheda(domandaNuova));
+  assert.equal(filtrato.length, 1);
+  assert.equal(filtrato[0].content, domandaNuova);
+  assert.doesNotMatch(filtrato.map((m) => m.content).join("\n"), /trigl/i);
+  // Chat libera (nessun prodotto tra caporali): la history resta intatta.
+  assert.deepEqual(filtraStoricoPerProdotto(storico, null), storico);
+});
+
+test("liquirizia di Calabria DOP: pasta e risotto con liquirizia e vino bianco, mai «non trovo ricette»", () => {
+  const nome = "Liquirizia di Calabria DOP";
+  assert.equal(categoriaProdottoPino(nome, "Alimentari"), "alimento");
+  const titoli = ricettePerProdotto(nome).map((r) => r.titolo);
+  assert.ok(titoli.some((t) => /tagliolini|fileja/i.test(t)));
+  assert.ok(titoli.some((t) => /risotto/i.test(t)));
+  for (const ricetta of ricettePerProdotto(nome)) {
+    assert.match(ricetta.titolo, /liquirizia/i);
+    assert.ok(ricetta.paroleChiaveIngrediente.includes("liquirizia"));
+    assert.equal(ricetta.tipologiaVinoConsigliata, "bianco");
+  }
+  const ricetta = cercaRicettaTradizionaleCalabrese(domandaProdottoPino(nome, "Alimentari"), nome, []);
+  assert.ok(ricetta && /liquirizia/i.test(ricetta.titolo));
+  assert.match(ricetta.notaSommelier, /Montonico|Cirò Bianco/i);
+  const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
+  assert.match(blocco, /<ricette_prodotto>/);
+  assert.match(blocco, /liquirizia/i);
+  assert.doesNotMatch(blocco, /non trovo|non ho trovato|non so/i);
+});
+
+test("stroncatura calabrese: ricette reggine con alici e mollica tostata, zero triglie", () => {
+  const nome = "Stroncatura calabrese";
+  const ricette = ricettePerProdotto(nome);
+  assert.ok(ricette.length >= 2);
+  assert.ok(ricette.some((r) => /alici/i.test(r.titolo) && r.ingredienti.some((i) => /mollica|pane/i.test(i))));
+  assert.ok(ricette.some((r) => /'nduja/i.test(r.titolo)));
+  for (const ricetta of ricette) {
+    assert.doesNotMatch([ricetta.titolo, ...ricetta.ingredienti].join(" "), /trigl/i);
+  }
+  const ricetta = cercaRicettaTradizionaleCalabrese(domandaProdottoPino(nome, "Alimentari"), nome, []);
+  assert.match(ricetta.titolo, /stroncatura/i);
+  assert.match(ricetta.titolo, /alici/i);
+  const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
+  assert.match(blocco, /alici/i);
+  assert.doesNotMatch(blocco, /trigl/i);
+});
+
+test("fette di bottarga di tonno: primo e antipasto con bottarga, zero triglie", () => {
+  const nome = "Fette di bottarga di tonno";
+  const ricette = ricettePerProdotto(nome);
+  assert.ok(ricette.length >= 2);
+  assert.ok(ricette.some((r) => /fileja|spaghetti/i.test(r.titolo)));
+  assert.ok(ricette.some((r) => /antipasto|fette/i.test(r.titolo)));
+  for (const ricetta of ricette) {
+    assert.match(ricetta.titolo, /bottarga/i);
+    assert.doesNotMatch([ricetta.titolo, ...ricetta.ingredienti].join(" "), /trigl/i);
+  }
+  const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
+  assert.match(blocco, /bottarga/i);
+  assert.doesNotMatch(blocco, /trigl/i);
 });

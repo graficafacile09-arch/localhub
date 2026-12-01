@@ -83,7 +83,7 @@ const RE_CONDIMENTO_SPEZIA =
  * bottarga, farine, riso, funghi e tartufo. Il nome decide prima della categoria.
  */
 const RE_INGREDIENTE_DA_CUCINARE =
-  /\b(?:past[ae]|fileja|fusilli|maccheron\w*|stroncatur\w*|struncatur\w*|lagan\w*|tagliatell\w*|linguin\w*|legum\w*|fagiol\w*|ceci|lenticchi\w*|cipoll\w*|patat\w*|melanzan\w*|finocchi\w*|pomodor\w*|peperon\w*|zucchin\w*|cavol\w*|carciof\w*|'?nduja|nduja|stocc\w*|alic[ei]|bottarg\w*|farin\w*|ris[oi]|riso|funghi|porcin\w*|tartufo)\b/;
+  /\b(?:past[ae]|fileja|fusilli|maccheron\w*|stroncatur\w*|struncatur\w*|lagan\w*|tagliatell\w*|linguin\w*|legum\w*|fagiol\w*|ceci|lenticchi\w*|cipoll\w*|patat\w*|melanzan\w*|finocchi\w*|pomodor\w*|peperon\w*|zucchin\w*|cavol\w*|carciof\w*|'?nduja|nduja|stocc\w*|alic[ei]|bottarg\w*|liquirizi\w*|farin\w*|ris[oi]|riso|funghi|porcin\w*|tartufo)\b/;
 
 /** Classe gastronomica di un prodotto: finito (da degustazione) o ingrediente da cucinare. */
 export type ClasseGastronomicaPino = "finito" | "cucina";

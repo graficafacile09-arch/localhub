@@ -250,6 +250,68 @@ export function filtraStoricoPerDominio(
   return risultato;
 }
 
+/**
+ * Nome del prodotto aperto da una domanda di scheda: le domande precompilate
+ * mettono sempre il prodotto tra «virgolette caporali». Fuori da quel caso
+ * (chat libera) torna null e la history resta intatta.
+ */
+export function nomeProdottoDaDomandaScheda(domanda: string): string | null {
+  const nome = domanda.match(/«([^»]+)»/)?.[1]?.trim();
+  return nome ? nome : null;
+}
+
+/** Parole troppo generiche per identificare un prodotto nella history. */
+const PAROLE_PRODOTTO_GENERICHE = new Set([
+  "calabrese", "calabresi", "calabria", "dop", "igp", "pat", "deco",
+  "della", "delle", "degli", "dei", "del", "dello", "con", "senza",
+  "fetta", "fette", "prodotto", "prodotti", "alimentari", "alimento",
+  "tipico", "tipica", "tipici", "tipiche", "locale", "locali",
+]);
+
+/** Token che identificano davvero un prodotto («Fette di bottarga di tonno» → bottarga, tonno). */
+function tokensProdotto(nome: string): string[] {
+  return nome
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length >= 4 && !PAROLE_PRODOTTO_GENERICHE.has(token));
+}
+
+/**
+ * Turno da scheda prodotto: la history di un ALTRO prodotto non entra nel
+ * prompt. Senza questo filtro una ricetta precedente (le triglie) contamina la
+ * nuova scheda (stroncatura, bottarga, liquirizia). Restano la domanda corrente
+ * e i turni che citano il prodotto aperto; quelli senza prodotto vengono
+ * scartati insieme alla risposta dell'assistente, così il modello non eredita
+ * un piatto diverso.
+ */
+export function filtraStoricoPerProdotto(
+  messages: MessaggioAssistente[],
+  nomeProdottoCorrente: string | null
+): MessaggioAssistente[] {
+  if (!nomeProdottoCorrente) return messages;
+  const chiavi = tokensProdotto(nomeProdottoCorrente);
+  if (chiavi.length === 0) return messages;
+  const parlaDelProdotto = (testo: string) => {
+    const normalizzato = testo
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    return chiavi.some((chiave) => normalizzato.includes(chiave));
+  };
+  const risultato: MessaggioAssistente[] = [];
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i];
+    if (m.role === "user" && !parlaDelProdotto(m.content)) {
+      if (messages[i + 1]?.role === "assistant") i++;
+      continue;
+    }
+    risultato.push(m);
+  }
+  return risultato;
+}
+
 // ─── Storia conversazione compatta ───────────────────────────────────────────
 
 export function buildHistoryText(messages: MessaggioAssistente[]): string {

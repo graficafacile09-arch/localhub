@@ -55,6 +55,16 @@ export default function AssistantPanel() {
   const pendingInitialRef = useRef<string | null>(null);
   // Incrementata a ogni reset: la risposta di un invio precedente non entra nella chat nuova.
   const generazioneRef = useRef(0);
+  // Serve a handleOpen: se il pannello è già aperto, l'effetto su `isOpen` non
+  // riparte e la domanda precompilata andrebbe persa.
+  const isOpenRef = useRef(false);
+  // `sendMessage` è dichiarato più sotto: l'effetto di `assistant:open` lo
+  // raggiunge tramite ref, senza dipendere da una variabile ancora in TDZ.
+  const sendMessageRef = useRef<(query: string) => void>(() => {});
+
+  useEffect(() => {
+    isOpenRef.current = isOpen;
+  }, [isOpen]);
 
   // Chiusura del pannello: la conversazione riparte da zero (schermata iniziale,
   // sessione nuova, nessun errore o caricamento residuo).
@@ -81,17 +91,25 @@ export default function AssistantPanel() {
 
   useEffect(() => {
     const handleOpen = (e: Event) => {
+      const eraAperto = isOpenRef.current;
       setIsOpen(true);
       const query = (e as CustomEvent<{ initialQuery?: string }>).detail?.initialQuery?.trim();
       if (query) {
-        // Una domanda nuova (es. dal float di un prodotto) parte da una chat pulita.
+        // Una domanda nuova (es. dal float di un prodotto) parte da una chat pulita:
+        // nessun messaggio del prodotto precedente resta nella history inviata.
         resetConversazione();
-        pendingInitialRef.current = query;
+        if (eraAperto) {
+          // Pannello già aperto su un altro prodotto: l'effetto su `isOpen` non
+          // riparte, la domanda va inviata subito sulla chat appena azzerata.
+          sendMessageRef.current(query);
+        } else {
+          pendingInitialRef.current = query;
+        }
       }
     };
     window.addEventListener("assistant:open", handleOpen);
     return () => window.removeEventListener("assistant:open", handleOpen);
-  }, []);
+  }, [resetConversazione]);
 
   // Chiusura da eventi globali: i link dei risultati (card negozio/prodotto)
   // dispatchano "assistant:close" prima di navigare, così il pannello non
@@ -211,6 +229,9 @@ export default function AssistantPanel() {
       if (generazione === generazioneRef.current) setIsLoading(false);
     }
   }, []);
+
+  // La ref segue sempre l'ultima versione di sendMessage (stessa closure del render).
+  sendMessageRef.current = sendMessage;
 
   // Al primo render con il pannello aperto e una query in attesa, inviala.
   useEffect(() => {
