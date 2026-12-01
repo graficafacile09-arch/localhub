@@ -464,3 +464,35 @@ test("Olive schiacciate: restano finito_tagliere senza ricette cucinate nel cont
   assert.match(domanda, /tagliere|degustazione/i);
   assert.match(domanda, /senza inventare ricette/i);
 });
+
+test("Conserve sott'olio, sott'aceto e salate: sempre finito_tagliere, mai cucinate", () => {
+  const casi = [
+    ["Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto"],
+    ["Giardiniera di verdure del Pollino", "Alimentari", "Verdure di stagione in agrodolce"],
+    ["Melanzane nell'olio", "Alimentari", "Melanzane a fette conservate in olio"],
+    ["Melanzane sott'olio del Pollino", "Alimentari", "Melanzane a fette conservate in olio"],
+    ["Pomodori secchi sott'olio del Pollino", "Alimentari", "Pomodori essiccati e conservati in olio"],
+    ["Filetti di Cipolla Bianca di Castrovillari D.E.C.O.", "Conserve", "Conserva artigianale a base di cipolla"],
+    ["Pâté di olive nere", "Conserve", "Crema di olive"],
+  ];
+  for (const [nome, categoria, descrizione] of casi) {
+    assert.equal(categoriaGastronomicaPino(nome, categoria, descrizione), "finito_tagliere", nome);
+    const blocco = bloccoGastronomiaProdottoPino(nome, categoria, descrizione);
+    assert.match(blocco, /NON si cucina|non si cucina/, nome);
+    assert.match(blocco, /salumi/i, nome);
+    assert.match(blocco, /formaggi/i, nome);
+    const domanda = domandaProdottoPino(nome, categoria, descrizione);
+    assert.match(domanda, /tagliere|degustazione/i, nome);
+    assert.match(domanda, /senza inventare ricette/i, nome);
+    const fallback = rispostaFallbackMielePino(nome, categoria);
+    assert.ok(fallback, nome);
+    assert.match(fallback, /non si cucina/i, nome);
+    assert.match(fallback, /salumi|Soppressata|Capocollo/i, nome);
+  }
+});
+
+test("Compattezza del prompt per una conserva: nessuna ricetta cucinata iniettata", () => {
+  const blocco = bloccoGastronomiaProdottoPino("Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto");
+  assert.ok(blocco.length < 1200, `blocco troppo lungo: ${blocco.length}`);
+  assert.doesNotMatch(blocco, /ingredienti|preparazione|dosi per/i);
+});

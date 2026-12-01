@@ -63,7 +63,7 @@ export type CategoriaGastronomicaPino =
  * conserve salate. Si degustano al naturale, mai si cucinano.
  */
 const RE_FINITO_TAGLIERE =
-  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|giardinier\w*|olive|pat[eé]|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
+  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|olive|pat[eé]|bruschett\w*|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
 
 /**
  * Finito dolce o dispensa: miele, confetture, liquori, dolci pronti, fichi secchi
@@ -108,6 +108,9 @@ export function categoriaGastronomicaPino(
   // Il nome decide prima: sott'oli e salumi restano finiti anche se citano un ortaggio,
   // le polveri (crusco, peperoncino macinato) sono condimenti anche se citano un peperone.
   if (RE_FINITO_TAGLIERE.test(nome)) return "finito_tagliere";
+  // Una conserva del catalogo (categoria «Conserve») è sempre un prodotto pronto,
+  // anche se il nome cita un ortaggio o un pesce: Filetti di cipolla, Alicette al peperoncino.
+  if (/\bconserv\w*/.test(cat) && !RE_FINITO_DOLCE_DISPENSA.test(nome)) return "finito_tagliere";
   if (RE_CONDIMENTO_SPEZIA.test(nome)) return "condimento_spezia";
   // Un liquore resta una chiusura da abbinare anche quando il nome cita un ortaggio
   // («Liquore di finocchietto selvatico»): non è un ingrediente da cucinare.
@@ -223,6 +226,9 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
  * l'utente riceve comunque tagliere, colazione e vino abbinato. Null per gli altri prodotti.
  */
 export function rispostaFallbackMielePino(nome: string, categoria = ""): string | null {
+  if (categoriaGastronomicaPino(nome, categoria) === "finito_tagliere") {
+    return `«${nome}» è una conserva salata pronta: non si cucina, si serve come antipasto. Ti consiglio un tagliere con Soppressata di Calabria DOP o Capocollo di Calabria DOP, Pecorino del Pollino o Caciocavallo Silano, e Ricotta affumicata su pane casereccio tostato, con «${nome}» accanto. Per accompagnare, un vino calabrese DOC/IGT come un rosso del Pollino o un Cirò, che regge la sapidità delle conserve.`;
+  }
   if (!RE_MIELE_CONFETTURA.test(normalizza(nome))) return null;
   if (categoriaProdottoPino(nome, categoria) === "vino") return null;
   return `«${nome}» si gusta in tagliere e a colazione, non si cucina. Ti consiglio un tagliere con Pecorino del Pollino o Caciocavallo Silano, con Soppressata di Calabria DOP o Capocollo di Calabria DOP su pane casereccio tostato e noci. Per chiudere, un vino calabrese come il Moscato al Governo di Saracena, dolce e aromatico, che accompagna il miele senza coprirlo.`;
@@ -230,7 +236,7 @@ export function rispostaFallbackMielePino(nome: string, categoria = ""): string 
 
 /** Conserve salate pronte: si servono, non si cucinano. */
 const RE_CONSERVA_PRONTA =
-  /\b(?:sott'?oli\w*|sottoli|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|conserv\w*)\b/;
+  /\b(?:sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|bruschett\w*|conserv\w*)\b/;
 
 /** Latticini freschi tipici da degustazione al naturale. */
 const RE_LATTICINO_FRESCO = /\b(?:felciat\w*|ricotta fresca|ricotta normale)\b/;
@@ -313,7 +319,7 @@ export function bloccoGastronomiaProdottoPino(
     return [
       "<prodotto_finito_tagliere>",
       `«${nome}» è una conserva salata pronta: NON si cucina.`,
-      "Proponi un antipasto o tagliere calabrese tradizionale: questo prodotto con soppressata o capocollo, formaggi stagionati, pane casereccio tostato o bruschette e un vino calabrese DOC/IGT abbinato.",
+      "Va servita come antipasto su un tagliere calabrese: abbinala direttamente ai salumi calabresi (soppressata o capocollo di Calabria DOP, salsiccia stagionata, pancetta) e ai formaggi stagionati calabresi (Pecorino del Pollino, Pecorino Crotonese DOP, Caciocavallo Silano DOP, Ricotta affumicata), con pane casereccio tostato e un vino calabrese DOC/IGT abbinato.",
       "</prodotto_finito_tagliere>",
     ].join("\n");
   }
