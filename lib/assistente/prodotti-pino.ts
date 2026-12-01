@@ -48,6 +48,53 @@ export function eProdottoFinitoPino(nome: string): boolean {
   return RE_DOLCE_FINITO.test(normalizza(nome));
 }
 
+/**
+ * Prodotti finiti pronti da degustazione (formaggi stagionati e freschi, salumi,
+ * miele, conserve, sott'oli, dolci pronti). Non si cucinano: si degustano, con
+ * tagliere e abbinamento. Usato dalla scheda prodotto per la domanda automatica.
+ */
+const RE_PRODOTTO_FINITO_DEGUSTAZIONE =
+  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|miele|confettur\w*|marmellat\w*|sott'?oli|sottoli|conserv\w*|torron\w*|bocconott\w*|piparell\w*|ciotare[dt]d[ae]|pitta\s*'?\s*mpigliata|mostacciol\w*|biscott\w*|dolc\w*|liquor\w*|amar[oi]|grappa)\b/;
+
+/**
+ * Ingredienti da cucinare: paste, legumi, ortaggi, 'nduja, stocco, farine, riso.
+ * Hanno la precedenza sul "finito" solo quando il nome non ha già un termine
+ * di prodotto finito (es. «Crema di peperoncino» resta un condimento da cucina).
+ */
+const RE_INGREDIENTE_DA_CUCINARE =
+  /\b(?:past[ae]|fileja|fusilli|maccheron\w*|lagan\w*|tagliatell\w*|legum\w*|fagiol\w*|ceci|lenticchi\w*|cipoll\w*|patat\w*|melanzan\w*|finocchi\w*|pomodor\w*|peperoncin\w*|peperon\w*|zucchin\w*|cavol\w*|carciof\w*|'?nduja|nduja|stocc\w*|farin\w*|ris[oi]|riso)\b/;
+
+/** Classe gastronomica di un prodotto: prodotto finito da degustazione o ingrediente da cucinare. */
+export type ClasseGastronomicaPino = "finito" | "cucina";
+
+/**
+ * Classificazione deterministica del prodotto per la scheda. Nome, categoria e
+ * descrizione sono letti insieme: la categoria "Formaggi" o "Salumi" basta da
+ * sola a rendere il prodotto finito, mentre una pasta o un ortaggio restano
+ * ingredienti da cucinare anche se la descrizione nomina un formaggio.
+ */
+export function classificaProdottoGastronomiaPino(
+  nomeProdotto: string,
+  categoria = "",
+  descrizione = ""
+): ClasseGastronomicaPino {
+  const nome = normalizza(nomeProdotto);
+  const cat = normalizza(categoria);
+  const desc = normalizza(descrizione);
+  // Il nome decide prima della categoria: «Cipolla rossa di Tropea» in una
+  // categoria generica resta un ortaggio, non un prodotto finito.
+  if (RE_INGREDIENTE_DA_CUCINARE.test(nome)) return "cucina";
+  if (RE_PRODOTTO_FINITO_DEGUSTAZIONE.test(nome)) return "finito";
+  if (/\b(?:formaggi\w*|salumi?|miele|confettur\w*|marmellat\w*|sott'?oli|conserv\w*|dolci|liquor\w*|amar[oi]|grappa)\b/.test(cat)) {
+    return "finito";
+  }
+  if (RE_INGREDIENTE_DA_CUCINARE.test(cat)) return "cucina";
+  if (RE_PRODOTTO_FINITO_DEGUSTAZIONE.test(desc) && !/\b(?:ricett\w*|cucin\w*|ingredient\w*)\b/.test(desc)) {
+    return "finito";
+  }
+  return "cucina";
+}
+
 /** Vero per un vino o una bevanda. */
 export function eBevandaProdottoPino(nome: string): boolean {
   return RE_BEVANDA.test(normalizza(nome));
@@ -109,7 +156,12 @@ export function eBevandaDaAbbinarePino(nome: string, categoria = ""): boolean {
  * Domanda precompilata della scheda prodotto. Per i dolci e i prodotti finiti
  * chiede SOLO l'abbinamento enologico: niente ricette, nemmeno come spunto.
  */
-export function domandaProdottoPino(nome: string, categoria = ""): string {
+export function domandaProdottoPino(nome: string, categoria = "", descrizione = ""): string {
+  // Un prodotto finito da degustazione (formaggio, salume, miele, dolce...) non
+  // è mai un ingrediente da cucinare: la domanda chiede tagliere e abbinamento.
+  if (classificaProdottoGastronomiaPino(nome, categoria, descrizione) === "finito" && categoriaProdottoPino(nome, categoria) !== "vino") {
+    return `Come si degusta al meglio «${nome}»? Proponi un tagliere o una degustazione tradizionale calabrese con prodotti complementari della filiera, un filo di olio EVO, pane casereccio e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
+  }
   switch (categoriaProdottoPino(nome, categoria)) {
     case "dolce":
       return `Consigliami l'abbinamento enologico calabrese perfetto (vino passito, dolce o liquore artigianale) per gustare al meglio «${nome}», senza proporre ricette di cucina`;

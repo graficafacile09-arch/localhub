@@ -9,6 +9,10 @@ import {
   decidiDominioPino,
 } from "../lib/assistente/routing-policy.ts";
 import {
+  classificaProdottoGastronomiaPino,
+  domandaProdottoPino,
+} from "../lib/assistente/prodotti-pino.ts";
+import {
   costruisciSystemPromptPino,
   dominioPromptPino,
   filtraStoricoPerDominio,
@@ -64,4 +68,30 @@ test("storico: i turni di ricetta non entrano in una domanda turistica", () => {
   const filtrato = filtraStoricoPerDominio(storico, "turismo");
   assert.equal(filtrato.length, 1);
   assert.equal(filtrato[0].content, "voglio andare a castrovillari");
+});
+
+test("scheda prodotto: Ricette e abbinamenti su un formaggio DOP non chiede una ricetta", () => {
+  const domanda = domandaProdottoPino("Pecorino del Pollino PAT", "Formaggi");
+  assert.equal(classificaProdottoGastronomiaPino("Pecorino del Pollino PAT", "Formaggi"), "finito");
+  assert.match(domanda, /tagliere|degustazione/i);
+  assert.doesNotMatch(domanda, /ricetta tradizionale|Dammi una ricetta/i);
+});
+
+test("scheda prodotto: Ricette e abbinamenti su un salume DOP non chiede una ricetta", () => {
+  const domanda = domandaProdottoPino("Soppressata di Calabria DOP", "Salumi");
+  assert.equal(classificaProdottoGastronomiaPino("Soppressata di Calabria DOP", "Salumi"), "finito");
+  assert.match(domanda, /tagliere|degustazione/i);
+  assert.doesNotMatch(domanda, /Dammi una ricetta/i);
+});
+
+test("scheda prodotto: Cipolla Rossa di Tropea IGP resta un ingrediente con ricetta tradizionale", () => {
+  const domanda = domandaProdottoPino("Cipolla Rossa di Tropea IGP", "Ortaggi");
+  assert.equal(classificaProdottoGastronomiaPino("Cipolla Rossa di Tropea IGP", "Ortaggi"), "cucina");
+  assert.match(domanda, /Dammi una ricetta tradizionale calabrese/);
+});
+
+test("scheda prodotto: Fileja resta un ingrediente con ricetta tradizionale", () => {
+  const domanda = domandaProdottoPino("Fileja calabrese", "Pasta");
+  assert.equal(classificaProdottoGastronomiaPino("Fileja calabrese", "Pasta"), "cucina");
+  assert.match(domanda, /Dammi una ricetta tradizionale calabrese/);
 });
