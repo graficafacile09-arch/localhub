@@ -205,6 +205,16 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
   }
 }
 
+/**
+ * Paracadute deterministico per miele e confetture: se il modello non risponde,
+ * l'utente riceve comunque tagliere, colazione e vino abbinato. Null per gli altri prodotti.
+ */
+export function rispostaFallbackMielePino(nome: string, categoria = ""): string | null {
+  if (!RE_MIELE_CONFETTURA.test(normalizza(nome))) return null;
+  if (categoriaProdottoPino(nome, categoria) === "vino") return null;
+  return `«${nome}» si gusta in tagliere e a colazione, non si cucina. Ti consiglio un tagliere con Pecorino del Pollino o Caciocavallo Silano, con Soppressata di Calabria DOP o Capocollo di Calabria DOP su pane casereccio tostato e noci. Per chiudere, un vino calabrese come il Moscato al Governo di Saracena, dolce e aromatico, che accompagna il miele senza coprirlo.`;
+}
+
 /** Conserve salate pronte: si servono, non si cucinano. */
 const RE_CONSERVA_PRONTA =
   /\b(?:sott'?oli\w*|sottoli|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|conserv\w*)\b/;

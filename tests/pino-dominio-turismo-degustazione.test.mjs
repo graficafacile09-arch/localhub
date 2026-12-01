@@ -11,8 +11,10 @@ import {
 import {
   bloccoGastronomiaProdottoPino,
   categoriaGastronomicaPino,
+  categoriaProdottoPino,
   classificaProdottoGastronomiaPino,
   domandaProdottoPino,
+  rispostaFallbackMielePino,
 } from "../lib/assistente/prodotti-pino.ts";
 import {
   RICETTARIO_CALABRESE,
@@ -273,3 +275,20 @@ for (const nomeMiele of ["Miele di Castagno del Pollino", "Miele di sulla del Po
     assert.doesNotMatch(blocco, /non so|non saprei/i);
   });
 }
+
+test("miele: se il modello non risponde, il paracadute dà tagliere e vino, mai il messaggio generico", () => {
+  const testo = rispostaFallbackMielePino("Miele di Castagno del Pollino", "Alimentari");
+  assert.ok(testo);
+  assert.match(testo, /Pecorino del Pollino|Caciocavallo Silano/);
+  assert.match(testo, /Soppressata|Capocollo/);
+  assert.match(testo, /Moscato al Governo di Saracena/);
+  assert.doesNotMatch(testo, /Non riesco a rispondere/);
+  assert.equal(rispostaFallbackMielePino("Cipolla Rossa di Tropea IGP", "Alimentari"), null);
+});
+
+test("cipolla rossa di Tropea IGP resta alimento e riceve la ricetta del ricettario", () => {
+  assert.equal(categoriaProdottoPino("Cipolla Rossa di Tropea IGP", "Alimentari"), "alimento");
+  const blocco = bloccoGastronomiaProdottoPino("Cipolla Rossa di Tropea IGP", "Alimentari");
+  assert.match(blocco, /<ricette_prodotto>/);
+  assert.match(blocco, /Tropea/);
+});

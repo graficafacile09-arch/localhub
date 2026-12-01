@@ -214,7 +214,11 @@ import {
   richiedeAltroItinerarioPino,
   richiedeItinerarioNaturalisticoPino,
 } from "./itinerari-calabresi";
-import { bloccoGastronomiaProdottoPino, ricettaFallbackPerVino } from "./prodotti-pino";
+import {
+  bloccoGastronomiaProdottoPino,
+  ricettaFallbackPerVino,
+  rispostaFallbackMielePino,
+} from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
   rilevaDomandaAggregata,
@@ -4064,9 +4068,10 @@ export async function chatConAssistente(
         ? // Paracadute deterministico: se la generazione non risponde, l'utente
           // riceve comunque l'itinerario reale con tappe, consigli e link.
           formattaItinerarioNaturalisticoRisposta(itinerarioNaturalistico)
-        : linguaConversazione === "en"
-          ? "I can't answer this right now. Please try again in a moment."
-          : "Non riesco a rispondere in questo momento. Riprova tra poco.");
+        : rispostaFallbackMielePino(nomeProdottoChef ?? "", "") ??
+          (linguaConversazione === "en"
+            ? "I can't answer this right now. Please try again in a moment."
+            : "Non riesco a rispondere in questo momento. Riprova tra poco."));
     // Post-controllo deterministico su un alimento: il vino calabrese del
     // catalogo deve comparire nella risposta. Se il modello non l'ha linkato,
     // lo aggiungiamo in fondo, con lo stesso schema della sezione vino.
