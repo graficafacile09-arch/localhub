@@ -14,6 +14,8 @@
  * le istruzioni del prompt restano coerenti tra loro.
  */
 
+import { formattaRicetteIngredientePerPrompt } from "./ricettario-calabrese";
+
 /** Famiglia del prodotto, nell'ordine in cui va verificata. */
 export type CategoriaProdottoPino = "dolce" | "vino" | "alimento";
 
@@ -48,51 +50,79 @@ export function eProdottoFinitoPino(nome: string): boolean {
   return RE_DOLCE_FINITO.test(normalizza(nome));
 }
 
-/**
- * Prodotti finiti pronti da degustazione (formaggi stagionati e freschi, salumi,
- * miele, conserve, sott'oli, dolci pronti). Non si cucinano: si degustano, con
- * tagliere e abbinamento. Usato dalla scheda prodotto per la domanda automatica.
- */
-const RE_PRODOTTO_FINITO_DEGUSTAZIONE =
-  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|miele|confettur\w*|marmellat\w*|sott'?oli|sottoli|conserv\w*|torron\w*|bocconott\w*|piparell\w*|ciotare[dt]d[ae]|pitta\s*'?\s*mpigliata|mostacciol\w*|biscott\w*|dolc\w*|liquor\w*|amar[oi]|grappa)\b/;
+/** Le quattro categorie gastronomiche: ognuna ha una risposta diversa. */
+export type CategoriaGastronomicaPino =
+  | "finito_tagliere"
+  | "finito_dolce_dispensa"
+  | "condimento_spezia"
+  | "ingrediente_cucina";
 
 /**
- * Ingredienti da cucinare: paste, legumi, ortaggi, 'nduja, stocco, farine, riso.
- * Hanno la precedenza sul "finito" solo quando il nome non ha già un termine
- * di prodotto finito (es. «Crema di peperoncino» resta un condimento da cucina).
+ * Finito da tagliere: formaggi, salumi, sott'oli, giardiniere, olive, paté e
+ * conserve salate. Si degustano al naturale, mai si cucinano.
+ */
+const RE_FINITO_TAGLIERE =
+  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|giardinier\w*|olive|pat[eé]|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*)\b/;
+
+/**
+ * Finito dolce o dispensa: miele, confetture, liquori, dolci pronti, fichi secchi
+ * lavorati. Degustazione e abbinamento, niente cottura.
+ */
+const RE_FINITO_DOLCE_DISPENSA =
+  /\b(?:miel[ei]|confettur\w*|marmellat\w*|torron\w*|bocconott\w*|piparell\w*|ciotare[dt]d[ae]|pitta\s*'?\s*mpigliata|mostacciol\w*|biscott\w*|dolc\w*|liquor\w*|amar[oi]|grappa|fich\w* secch\w*)\b/;
+
+/**
+ * Condimento e spezia: polveri, spezie, aromi, olio extravergine. Si usano a
+ * crudo o a fine cottura, non sono un piatto.
+ */
+const RE_CONDIMENTO_SPEZIA =
+  /\b(?:crusc\w*|polver\w*|peperoncin\w* (?:macinat\w*|in polvere)|origan\w*|spezi\w*|aromi\w*|olio (?:extra\s?vergine|evo|d'oliva)|olio extravergine)\b/;
+
+/**
+ * Ingredienti da cucinare: paste, legumi, ortaggi freschi, 'nduja, stocco, alici,
+ * bottarga, farine, riso, funghi e tartufo. Il nome decide prima della categoria.
  */
 const RE_INGREDIENTE_DA_CUCINARE =
-  /\b(?:past[ae]|fileja|fusilli|maccheron\w*|lagan\w*|tagliatell\w*|legum\w*|fagiol\w*|ceci|lenticchi\w*|cipoll\w*|patat\w*|melanzan\w*|finocchi\w*|pomodor\w*|peperoncin\w*|peperon\w*|zucchin\w*|cavol\w*|carciof\w*|'?nduja|nduja|stocc\w*|farin\w*|ris[oi]|riso)\b/;
+  /\b(?:past[ae]|fileja|fusilli|maccheron\w*|stroncatur\w*|struncatur\w*|lagan\w*|tagliatell\w*|linguin\w*|legum\w*|fagiol\w*|ceci|lenticchi\w*|cipoll\w*|patat\w*|melanzan\w*|finocchi\w*|pomodor\w*|peperon\w*|zucchin\w*|cavol\w*|carciof\w*|'?nduja|nduja|stocc\w*|alic[ei]|bottarg\w*|farin\w*|ris[oi]|riso|funghi|porcin\w*|tartufo)\b/;
 
-/** Classe gastronomica di un prodotto: prodotto finito da degustazione o ingrediente da cucinare. */
+/** Classe gastronomica di un prodotto: finito (da degustazione) o ingrediente da cucinare. */
 export type ClasseGastronomicaPino = "finito" | "cucina";
 
 /**
- * Classificazione deterministica del prodotto per la scheda. Nome, categoria e
- * descrizione sono letti insieme: la categoria "Formaggi" o "Salumi" basta da
- * sola a rendere il prodotto finito, mentre una pasta o un ortaggio restano
- * ingredienti da cucinare anche se la descrizione nomina un formaggio.
+ * Categoria gastronomica del prodotto. Il nome decide per primo: «Cipolla rossa
+ * di Tropea» resta un ingrediente anche se la categoria è generica. Solo dopo
+ * si guarda la categoria del catalogo e infine la descrizione.
  */
+export function categoriaGastronomicaPino(
+  nomeProdotto: string,
+  categoria = "",
+  descrizione = ""
+): CategoriaGastronomicaPino {
+  const nome = normalizza(nomeProdotto);
+  const cat = normalizza(categoria);
+  const desc = normalizza(descrizione);
+  // Il nome decide prima: sott'oli e salumi restano finiti anche se citano un ortaggio,
+  // le polveri (crusco, peperoncino macinato) sono condimenti anche se citano un peperone.
+  if (RE_FINITO_TAGLIERE.test(nome)) return "finito_tagliere";
+  if (RE_CONDIMENTO_SPEZIA.test(nome)) return "condimento_spezia";
+  if (RE_INGREDIENTE_DA_CUCINARE.test(nome)) return "ingrediente_cucina";
+  if (RE_FINITO_DOLCE_DISPENSA.test(nome)) return "finito_dolce_dispensa";
+  if (/\b(?:formaggi\w*|salumi?|sott'?oli|giardinier\w*|conserv\w*)\b/.test(cat)) return "finito_tagliere";
+  if (/\b(?:dolci|miele|confettur\w*|marmellat\w*|liquor\w*|amar[oi]|grappa)\b/.test(cat)) return "finito_dolce_dispensa";
+  if (/\b(?:spezi\w*|aromi\w*|polver\w*|condiment\w*)\b/.test(cat)) return "condimento_spezia";
+  if (RE_INGREDIENTE_DA_CUCINARE.test(cat)) return "ingrediente_cucina";
+  if (RE_FINITO_TAGLIERE.test(desc) && !/\b(?:ricett\w*|cucin\w*|ingredient\w*)\b/.test(desc)) return "finito_tagliere";
+  return "ingrediente_cucina";
+}
+
+/** Vero per un prodotto finito (tagliere o dispensa): non si cucina mai. */
 export function classificaProdottoGastronomiaPino(
   nomeProdotto: string,
   categoria = "",
   descrizione = ""
 ): ClasseGastronomicaPino {
-  const nome = normalizza(nomeProdotto);
-  const cat = normalizza(categoria);
-  const desc = normalizza(descrizione);
-  // Il nome decide prima della categoria: «Cipolla rossa di Tropea» in una
-  // categoria generica resta un ortaggio, non un prodotto finito.
-  if (RE_INGREDIENTE_DA_CUCINARE.test(nome)) return "cucina";
-  if (RE_PRODOTTO_FINITO_DEGUSTAZIONE.test(nome)) return "finito";
-  if (/\b(?:formaggi\w*|salumi?|miele|confettur\w*|marmellat\w*|sott'?oli|conserv\w*|dolci|liquor\w*|amar[oi]|grappa)\b/.test(cat)) {
-    return "finito";
-  }
-  if (RE_INGREDIENTE_DA_CUCINARE.test(cat)) return "cucina";
-  if (RE_PRODOTTO_FINITO_DEGUSTAZIONE.test(desc) && !/\b(?:ricett\w*|cucin\w*|ingredient\w*)\b/.test(desc)) {
-    return "finito";
-  }
-  return "cucina";
+  const c = categoriaGastronomicaPino(nomeProdotto, categoria, descrizione);
+  return c === "finito_tagliere" || c === "finito_dolce_dispensa" ? "finito" : "cucina";
 }
 
 /** Vero per un vino o una bevanda. */
@@ -170,6 +200,72 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
     default:
       return `Dammi una ricetta tradizionale calabrese con «${nome}» e consigliami il vino calabrese ideale da abbinare`;
   }
+}
+
+/** Conserve salate pronte: si servono, non si cucinano. */
+const RE_CONSERVA_PRONTA =
+  /\b(?:sott'?oli\w*|sottoli|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|conserv\w*)\b/;
+
+/** Latticini freschi tipici da degustazione al naturale. */
+const RE_LATTICINO_FRESCO = /\b(?:felciat\w*|ricotta fresca|ricotta normale)\b/;
+
+/**
+ * Blocco gastronomico da iniettare nel prompt per il prodotto della domanda.
+ * Per un ingrediente da cucinare porta le ricette reali del ricettario che lo
+ * contengono; per un prodotto finito porta le istruzioni di degustazione o di
+ * uso a crudo, così il modello non cucina ciò che non va cucinato.
+ */
+export function bloccoGastronomiaProdottoPino(
+  nome: string,
+  categoria = "",
+  descrizione = ""
+): string {
+  const gastronomia = categoriaGastronomicaPino(nome, categoria, descrizione);
+  if (gastronomia === "ingrediente_cucina") {
+    return formattaRicetteIngredientePerPrompt(nome, 2);
+  }
+  if (gastronomia === "condimento_spezia") {
+    return [
+      "<condimento_spezia>",
+      `«${nome}» è un CONDIMENTO O UNA SPEZIA, non un piatto e non un ortaggio fresco.`,
+      "Si usa a crudo o a fine cottura, mai come ingrediente protagonista di una ricetta.",
+      "Tre usi reali calabresi: 1) pasta aglio, olio e crusco in polvere; 2) patate 'mpacchiuse o uova con una spolverata; 3) vellutate di legumi e baccalà, a fine cottura.",
+      "Non confonderlo con il peperone intero, che è un ortaggio da cucinare.",
+      "</condimento_spezia>",
+    ].join("\n");
+  }
+  if (gastronomia === "finito_dolce_dispensa") {
+    return [
+      "<prodotto_finito_dolce>",
+      `«${nome}» è un prodotto finito dolce o da dispensa: si degusta e si abbina, non si cucina.`,
+      "Proponi la degustazione e l'abbinamento con un passito o un liquore calabrese, senza inventare ricette.",
+      "</prodotto_finito_dolce>",
+    ].join("\n");
+  }
+  const testo = normalizza(nome);
+  if (RE_CONSERVA_PRONTA.test(testo)) {
+    return [
+      "<prodotto_finito_tagliere>",
+      `«${nome}» è una conserva salata pronta: NON si cucina.`,
+      "Proponi un antipasto o tagliere calabrese tradizionale: questo prodotto con soppressata o capocollo, formaggi stagionati, pane casereccio tostato o bruschette e un vino calabrese DOC/IGT abbinato.",
+      "</prodotto_finito_tagliere>",
+    ].join("\n");
+  }
+  if (RE_LATTICINO_FRESCO.test(testo)) {
+    return [
+      "<prodotto_finito_tagliere>",
+      `«${nome}» è un latticino fresco da degustazione: NON si cucina e NON si abbina a piatti di mare o a paste non pertinenti.`,
+      "Proponi come gustarlo al naturale: su pane casereccio caldo, con un filo di olio EVO calabrese e pepe nero, oppure con miele di castagno o di sulla del Pollino.",
+      "Puoi citare al massimo un utilizzo tradizionale reale con la ricotta fresca (ravioli ripieni di ricotta, pasta fresca con ricotta).",
+      "</prodotto_finito_tagliere>",
+    ].join("\n");
+  }
+  return [
+    "<prodotto_finito_tagliere>",
+    `«${nome}» è un prodotto finito da tagliere e degustazione: si gusta al naturale, non si cucina.`,
+    "Proponi un tagliere o una degustazione calabrese con salumi, formaggi stagionati, pane casereccio e il vino calabrese DOC/IGT abbinato.",
+    "</prodotto_finito_tagliere>",
+  ].join("\n");
 }
 
 type AbbinamentoDolcePino = {

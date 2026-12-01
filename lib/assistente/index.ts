@@ -214,7 +214,7 @@ import {
   richiedeAltroItinerarioPino,
   richiedeItinerarioNaturalisticoPino,
 } from "./itinerari-calabresi";
-import { ricettaFallbackPerVino } from "./prodotti-pino";
+import { bloccoGastronomiaProdottoPino, ricettaFallbackPerVino } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
   rilevaDomandaAggregata,
@@ -4026,6 +4026,13 @@ export async function chatConAssistente(
     const bloccoRicettaTradizionale = ricettaTradizionale
       ? formattaRicettaTradizionalePerPrompt(ricettaTradizionale)
       : "";
+    // Prodotto riconosciuto nel turno: il ricettario porta le ricette reali di
+    // QUEL prodotto (o le istruzioni di degustazione/uso a crudo se è finito).
+    // Il blocco impone che ogni piatto proposto contenga davvero l'ingrediente.
+    const bloccoGastronomiaProdotto =
+      famigliaChef && nomeProdottoChef
+        ? bloccoGastronomiaProdottoPino(nomeProdottoChef)
+        : "";
     const bloccoSuggerimentiChef =
       suggerimentiChef.length > 0
         ? `<suggerimenti_catalogo>\n${suggerimentiChef
@@ -4043,6 +4050,7 @@ export async function chatConAssistente(
         bloccoModalitaGuida,
         bloccoItinerarioNaturalistico,
         bloccoRicettaTradizionale,
+        bloccoGastronomiaProdotto,
         bloccoSuggerimentiChef,
         formattaContestoTerritorioESito(contestoTerritorioChef),
       ].filter(Boolean).join("\n\n"),

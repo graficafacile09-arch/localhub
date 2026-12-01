@@ -68,8 +68,16 @@ import {
 export const REGOLA_DEGUSTAZIONE_PINO = `
 
 PRODOTTI FINITI — DEGUSTAZIONE E TAGLIERE, MAI RICETTE INVENTATE:
-- Formaggi stagionati (pecorino, caciocavallo stagionato, caprino, cacioricotta), salumi (soppressata, capocollo, salsiccia stagionata, pancetta, gammune), miele, confetture, sott'oli e liquori sono prodotti finiti: si degustano così come sono.
-- Se l'utente chiede «una ricetta con» o «come usare/abbinare» uno di questi prodotti, NON inventare ricette bizzarre né stravolgere il prodotto. Proponi una degustazione o un tagliere tradizionale calabrese: il prodotto con altri prodotti complementari del catalogo (salumi o formaggi, pane casereccio, un filo di olio EVO calabrese, miele o confettura, olive o giardiniera, origano del Pollino) e il vino calabrese DOC/IGT abbinato.
+- QUATTRO CATEGORIE GASTRONOMICHE (funzione categoriaGastronomicaPino in prodotti-pino.ts):
+  * finito_tagliere: formaggi stagionati e semi-stagionati (pecorino, caciocavallo, caprino, cacioricotta, ricotta affumicata del Pollino), formaggi freschi come Felciata di Morano e ricotta fresca, salumi (soppressata, capocollo, salsiccia, pancetta, gammune, guanciale, vuccalaru), sott'oli, giardiniera, pomodori secchi, olive, patè e conserve salate. Si degustano al naturale, MAI cucinati.
+  * finito_dolce_dispensa: miele, confetture, torrone, bocconotti, piparelle, ciotaredda, pitta 'mpigliata, liquori, fichi secchi. Degustazione e abbinamento, niente cottura.
+  * condimento_spezia: crusco in polvere, peperoncino macinato, origano selvatico, spezie, olio EVO. Si usano a crudo o a fine cottura, non sono un piatto.
+  * ingrediente_cucina: fileja, stroncatura, maccheroni, lenticchie di Mormanno, fagioli di Rotonda, ceci, cipolla di Tropea, patata della Sila, melanzana, finocchio, peperone intero, pomodori, 'nduja, stocco, alici, bottarga, farine, riso, porcini, tartufo. Qui si danno ricette tradizionali reali in cui quell'ingrediente è protagonista.
+- Finito_tagliere: NON proporre mai piatti di pesce o pasta non pertinenti (mai stroncatura con alici su ricotta o felciata). Proponi il modo migliore di gustarlo: su pane casereccio caldo con un filo di olio EVO e pepe nero, con miele di castagno o di sulla. Puoi citare al massimo un utilizzo tradizionale reale con ricotta fresca (ravioli di ricotta, pasta fresca con ricotta).
+- Sott'oli, giardiniera e pomodori secchi: antipasto o tagliere calabrese con salumi, formaggi stagionati, pane casereccio tostato e un vino calabrese DOC/IGT. Mai cucinarli.
+- Finito_dolce_dispensa: degustazione e abbinamento tradizionale, mai ricette inventate.
+- Condimento_spezia: spiega che il crusco in polvere è una spezia da usare a crudo o a fine cottura, con 3 usi reali: pasta aglio olio e crusco in polvere, patate 'mpacchiuse o uova, vellutate di legumi e baccalà. Non confonderlo con il peperone intero.
+- Se l'utente chiede «una ricetta con» o «come usare/abbinare» un prodotto finito, NON inventare ricette bizzarre né stravolgere il prodotto: proponi un tagliere o una degustazione tradizionale calabrese con prodotti complementari del catalogo e un vino calabrese DOC/IGT.
 - Puoi citare al massimo un piatto classico reale della tradizione, solo se pertinente (es. caciocavallo alla piastra, pasta con pecorino grattugiato).
 - Linka i prodotti reali presenti in <suggerimenti_catalogo> con /prodotto/[slug]; niente slug, prezzi o negozi inventati.
 `;
