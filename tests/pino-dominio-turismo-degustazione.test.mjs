@@ -253,3 +253,23 @@ test("formattazione ricette prodotto: il blocco impone l'ingrediente", () => {
   assert.equal(formattaRicetteIngredientePerPrompt(""), "");
   assert.equal(formattaRicetteIngredientePerPrompt("prodotto inesistente xyz"), "");
 });
+
+for (const nomeMiele of ["Miele di Castagno del Pollino", "Miele di sulla del Pollino"]) {
+  test(`${nomeMiele}: tagliere con formaggi e salumi, mai evasivo`, () => {
+    assert.equal(classificaProdottoGastronomiaPino(nomeMiele), "finito");
+    const domanda = domandaProdottoPino(nomeMiele);
+    assert.match(domanda, /tagliere/i);
+    assert.match(domanda, /formaggi/i);
+    assert.match(domanda, /salumi/i);
+    assert.doesNotMatch(domanda, /non so|non saprei/i);
+    const blocco = bloccoGastronomiaProdottoPino(nomeMiele);
+    assert.match(blocco, /<prodotto_finito_miele>/);
+    assert.match(blocco, /Pecorino del Pollino/);
+    assert.match(blocco, /Caciocavallo Silano/);
+    assert.match(blocco, /Soppressata di Calabria DOP/);
+    assert.match(blocco, /Capocollo di Calabria DOP/);
+    assert.match(blocco, /Moscato al Governo di Saracena/);
+    assert.match(blocco, /colazione|yogurt/i);
+    assert.doesNotMatch(blocco, /non so|non saprei/i);
+  });
+}

@@ -189,6 +189,9 @@ export function eBevandaDaAbbinarePino(nome: string, categoria = ""): boolean {
 export function domandaProdottoPino(nome: string, categoria = "", descrizione = ""): string {
   // Un prodotto finito da degustazione (formaggio, salume, miele, dolce...) non
   // è mai un ingrediente da cucinare: la domanda chiede tagliere e abbinamento.
+  if (RE_MIELE_CONFETTURA.test(normalizza(nome)) && categoriaProdottoPino(nome, categoria) !== "vino") {
+    return `Come si gusta al meglio «${nome}»? Proponi abbinamenti in tagliere con formaggi calabresi stagionati e freschi, salumi della tradizione su pane casereccio tostato, la colazione con yogurt o dolci tipici, e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
+  }
   if (classificaProdottoGastronomiaPino(nome, categoria, descrizione) === "finito" && categoriaProdottoPino(nome, categoria) !== "vino") {
     return `Come si degusta al meglio «${nome}»? Proponi un tagliere o una degustazione tradizionale calabrese con prodotti complementari della filiera, un filo di olio EVO, pane casereccio e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
   }
@@ -208,6 +211,15 @@ const RE_CONSERVA_PRONTA =
 
 /** Latticini freschi tipici da degustazione al naturale. */
 const RE_LATTICINO_FRESCO = /\b(?:felciat\w*|ricotta fresca|ricotta normale)\b/;
+
+/** Miele e confetture: si abbinano in tagliere, a colazione o con un vino, mai cucinati. */
+const RE_MIELE_CONFETTURA = /\b(?:miel[ei]|confettur\w*|marmellat\w*)\b/;
+
+/** Regola dedicata al miele e alle confetture: tagliere con formaggi e salumi, colazione, vino. */
+const ISTRUZIONI_MIELE_CONFETTURA = [
+  "Abbinamenti classici del catalogo calabrese: 1) tagliere di formaggi stagionati e semi-stagionati (Pecorino del Pollino PAT, Pecorino Crotonese DOP, Pecorino del Monte Poro DOP, Caciocavallo Silano DOP) e formaggi freschi o affumicati (Ricotta affumicata del Pollino, Caprino di Morano, Felciata): la dolcezza e la nota amara del miele contrastano la sapidità del formaggio; 2) tagliere rustico con Soppressata di Calabria DOP, Capocollo di Calabria DOP o Pancetta su pane casereccio caldo tostato e noci; 3) colazione o dessert su pane tostato, yogurt o dolci tipici (ciotaredda, pitta 'mpigliata), accompagnato da un vino calabrese: Moscato al Governo di Saracena per la dolcezza o un rosso strutturato del Pollino o Cirò per il tagliere.",
+  "Spiega sempre il perché sensoriale dell'abbinamento (contrasto o concordanza). Non rispondere mai che non sai come abbinarlo: l'abbinamento è in questo blocco.",
+].join("\n");
 
 /**
  * Blocco gastronomico da iniettare nel prompt per il prodotto della domanda.
@@ -232,6 +244,14 @@ export function bloccoGastronomiaProdottoPino(
       "Tre usi reali calabresi: 1) pasta aglio, olio e crusco in polvere; 2) patate 'mpacchiuse o uova con una spolverata; 3) vellutate di legumi e baccalà, a fine cottura.",
       "Non confonderlo con il peperone intero, che è un ortaggio da cucinare.",
       "</condimento_spezia>",
+    ].join("\n");
+  }
+  if (gastronomia === "finito_dolce_dispensa" && RE_MIELE_CONFETTURA.test(normalizza(nome))) {
+    return [
+      "<prodotto_finito_miele>",
+      `«${nome}» è un prodotto da dispensa e tagliere: si degusta e si abbina, non si cucina.`,
+      ISTRUZIONI_MIELE_CONFETTURA,
+      "</prodotto_finito_miele>",
     ].join("\n");
   }
   if (gastronomia === "finito_dolce_dispensa") {
