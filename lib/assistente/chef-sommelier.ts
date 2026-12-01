@@ -427,7 +427,7 @@ const RE_CIBO =
 /** Vero quando la domanda chiede come cucinare o usare un prodotto. */
 export function richiestaCucinaPino(query: string): boolean {
   const testo = normalizza(query);
-  // Un dolce o un prodotto finito è già pronto: non si cucina, si abbina.
+  // Un dolce o un prodotto pronto è già in tavola: si gusta e si abbina.
   if (eProdottoFinitoPino(testo)) return false;
   if (!RE_CUCINA.test(testo)) return false;
   if (CUCINA.some((voce) => voce.forme.test(testo))) return true;

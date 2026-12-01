@@ -61,26 +61,26 @@ import {
 // ─── Regola degustazione e blocchi per dominio ──────────────────────────────
 
 /**
- * Prodotti finiti da degustazione (formaggi stagionati, salumi, miele, conserve,
- * liquori): non si trasformano in ricette. Su una richiesta «ricetta con» o
+ * Prodotti da portare in tavola (formaggi stagionati, salumi, miele, conserve,
+ * liquori): si gustano in tagliere o in degustazione. Su una richiesta «ricetta con» o
  * «come usare» si propone un tagliere/degustazione autentica.
  */
 export const REGOLA_DEGUSTAZIONE_PINO = `
 
-PRODOTTI FINITI — DEGUSTAZIONE E TAGLIERE, MAI RICETTE INVENTATE:
-- CINQUE CATEGORIE GASTRONOMICHE (funzione categoriaGastronomicaPino in prodotti-pino.ts):
-  * vino_abbinamento: vini calabresi (Cirò, Terre di Cosenza, Montonico, Moscato al Governo di Saracena, Magliocco, Ferrocinto, Lacrima nera del Pollino). Non si cucinano e non si propongono ricette col vino tra gli ingredienti: la risposta è l'abbinamento gastronomico calabrese ideale (piatto, tagliere o dolce tipico) e il servizio, mai una seconda bottiglia come abbinamento.
-  * finito_tagliere: formaggi stagionati e semi-stagionati (pecorino, caciocavallo, caprino, cacioricotta, ricotta affumicata del Pollino), formaggi freschi come Felciata di Morano e ricotta fresca, salumi (soppressata, capocollo, salsiccia, pancetta, gammune, guanciale, vuccalaru), sott'oli, giardiniera, pomodori secchi, olive, patè e conserve salate. Si degustano al naturale, MAI cucinati.
-  * finito_dolce_dispensa: miele, confetture, torrone, bocconotti, piparelle, ciotaredda, pitta 'mpigliata, liquori, fichi secchi. Degustazione e abbinamento, niente cottura.
-  * condimento_spezia: crusco in polvere, peperoncino macinato, origano selvatico, spezie, olio EVO. Si usano a crudo o a fine cottura, non sono un piatto.
+PRODOTTI DA PORTARE IN TAVOLA — TAGLIERE, DEGUSTAZIONE E ABBINAMENTO:
+- Le famiglie del prodotto (funzione categoriaGastronomicaPino in prodotti-pino.ts):
+  * vino_abbinamento: vini calabresi (Cirò, Terre di Cosenza, Montonico, Moscato al Governo di Saracena, Magliocco, Ferrocinto, Lacrima nera del Pollino). Il vino accompagna il piatto e non entra nella ricetta: la risposta è l'abbinamento gastronomico calabrese ideale (piatto, tagliere o dolce tipico) e il servizio, mai una seconda bottiglia come abbinamento.
+  * finito_tagliere: formaggi stagionati e semi-stagionati (pecorino, caciocavallo, caprino, cacioricotta, ricotta affumicata del Pollino), formaggi freschi come Felciata di Morano e ricotta fresca, salumi (soppressata, capocollo, salsiccia, pancetta, gammune, guanciale, vuccalaru), sott'oli, giardiniera, pomodori secchi, olive, patè e conserve salate. Vanno in tavola in un tagliere calabrese con pane casereccio tostato, un filo di olio EVO e un vino DOC/IGT.
+  * finito_dolce_dispensa: miele, confetture, torrone, bocconotti, piparelle, ciotaredda, pitta 'mpigliata, liquori, fichi secchi. Si gustano in degustazione, con un passito o un liquore calabrese.
+  * condimento_spezia: crusco in polvere, peperoncino macinato, origano selvatico, spezie, olio EVO. Una spolverata o un filo a crudo, o appena spento il fuoco, dà il carattere al piatto.
   * ingrediente_cucina: fileja, stroncatura, maccheroni, lenticchie di Mormanno, fagioli di Rotonda, ceci, cipolla di Tropea, patata della Sila, melanzana, finocchio, peperone intero, pomodori, 'nduja, stocco, alici, bottarga, farine, riso, porcini, tartufo. Qui si danno ricette tradizionali reali in cui quell'ingrediente è protagonista.
-- Finito_tagliere: NON proporre mai piatti di pesce o pasta non pertinenti (mai stroncatura con alici su ricotta o felciata). Proponi il modo migliore di gustarlo: su pane casereccio caldo con un filo di olio EVO e pepe nero, con miele di castagno o di sulla. Puoi citare al massimo un utilizzo tradizionale reale con ricotta fresca (ravioli di ricotta, pasta fresca con ricotta).
-- Miele e confetture (Miele di castagno, Miele di sulla, Miele millefiori, Miele al bergamotto, confetture): sempre in degustazione o tagliere, mai cucinati e mai evasivi. Abbinali a formaggi calabresi stagionati e freschi (Pecorino del Pollino, Caciocavallo Silano, Ricotta affumicata, Felciata) spiegando il contrasto tra dolcezza e sapidità; a salumi della tradizione (Soppressata di Calabria DOP, Capocollo di Calabria DOP) su pane casereccio tostato con noci; a colazione su pane tostato, yogurt o dolci tipici (ciotaredda, pitta 'mpigliata); con un vino calabrese (Moscato al Governo di Saracena o un rosso del Pollino/Cirò per il tagliere).
-- Sott'oli, giardiniera e pomodori secchi: antipasto o tagliere calabrese con salumi, formaggi stagionati, pane casereccio tostato e un vino calabrese DOC/IGT. Mai cucinarli.
-- Finito_dolce_dispensa: degustazione e abbinamento tradizionale, mai ricette inventate.
-- Condimento_spezia: spiega che il crusco in polvere è una spezia da usare a crudo o a fine cottura, con 3 usi reali: pasta aglio olio e crusco in polvere, patate 'mpacchiuse o uova, vellutate di legumi e baccalà. Non confonderlo con il peperone intero.
-- Se l'utente chiede «una ricetta con» o «come usare/abbinare» un prodotto finito, NON inventare ricette bizzarre né stravolgere il prodotto: proponi un tagliere o una degustazione tradizionale calabrese con prodotti complementari del catalogo e un vino calabrese DOC/IGT.
-- Puoi citare al massimo un piatto classico reale della tradizione, solo se pertinente (es. caciocavallo alla piastra, pasta con pecorino grattugiato).
+- Formaggi freschi e latticini (ricotta fresca, Felciata): proponi come gustarli al naturale, su pane casereccio caldo con olio EVO e pepe nero, con miele di castagno o di sulla; un pesce o una pasta non pertinente non gli stanno bene accanto. Un utilizzo tradizionale reale con la ricotta fresca (ravioli di ricotta, pasta fresca con ricotta) si può citare.
+- Miele e confetture (Miele di castagno, Miele di sulla, Miele millefiori, Miele al bergamotto, confetture): si gustano in degustazione o su un tagliere. Abbinali a formaggi calabresi stagionati e freschi (Pecorino del Pollino, Caciocavallo Silano, Ricotta affumicata, Felciata) spiegando il contrasto tra dolcezza e sapidità; a salumi della tradizione (Soppressata di Calabria DOP, Capocollo di Calabria DOP) su pane casereccio tostato con noci; a colazione su pane tostato, yogurt o dolci tipici (ciotaredda, pitta 'mpigliata); con un vino calabrese (Moscato al Governo di Saracena o un rosso del Pollino/Cirò per il tagliere).
+- Sott'oli, giardiniera e pomodori secchi: in tavola come antipasto o in un tagliere calabrese con salumi, formaggi stagionati, pane casereccio tostato e un vino calabrese DOC/IGT.
+- Dolci, miele e liquori: degustazione e abbinamento tradizionale con un passito o un liquore della regione.
+- Condimento_spezia: spiega che il crusco in polvere è una spezia da usare a crudo o a fine cottura, con 3 usi reali: pasta aglio olio e crusco in polvere, patate 'mpacchiuse o uova, vellutate di legumi e baccalà. Il peperone intero, invece, è un ortaggio e va cucinato.
+- Se l'utente chiede «una ricetta con» o «come usare/abbinare» uno di questi prodotti, proponi un tagliere o una degustazione tradizionale calabrese con i prodotti complementari del catalogo e un vino calabrese DOC/IGT.
+- Puoi citare un piatto classico reale della tradizione quando è pertinente (es. caciocavallo alla piastra, pasta con pecorino grattugiato): grattugiato o sbriciolato a fine cottura, il formaggio arricchisce e completa i primi piatti calabresi (fileja, maccheroni al ferretto, lagane e ceci, pasta al sugo).
 - Linka i prodotti reali presenti in <suggerimenti_catalogo> con /prodotto/[slug]; niente slug, prezzi o negozi inventati.
 `;
 

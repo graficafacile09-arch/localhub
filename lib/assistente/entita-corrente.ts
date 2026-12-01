@@ -19,7 +19,7 @@ function istruzioneProdottoPino(nome: string, categoria: string): string {
 
   switch (categoriaProdottoPino(nome, categoria)) {
     case "dolce":
-      return `${base} È un dolce o un prodotto finito pronto al consumo: è già pronto e NON si cucina. Non proporre ricette, impasti, cotture o trasformazioni in altri piatti. Dedica tutta la risposta all'abbinamento da sommelier con un vino passito o dolce calabrese (Moscato al Governo di Saracena, Greco di Bianco DOC, Magliocco Dolce, Mantonico) o un liquore tipico, spiegando l'equilibrio tra dolcezza, spezie, mandorle e tostatura, acidità e aromaticità, con temperatura di servizio e link alle bottiglie reali di <suggerimenti_catalogo>.`;
+      return `${base} È un dolce o un prodotto pronto al consumo: si gusta così com'è, in assaggio, e la risposta sta tutta nell'abbinamento, senza impasti, cotture o trasformazioni in altri piatti. Dedica tutta la risposta all'abbinamento da sommelier con un vino passito o dolce calabrese (Moscato al Governo di Saracena, Greco di Bianco DOC, Magliocco Dolce, Mantonico) o un liquore tipico, spiegando l'equilibrio tra dolcezza, spezie, mandorle e tostatura, acidità e aromaticità, con temperatura di servizio e link alle bottiglie reali di <suggerimenti_catalogo>.`;
     case "vino":
       return `${base} È un vino o una bevanda: consiglia un piatto tradizionale calabrese preciso da mangiare con questo prodotto, con il perché tecnico dell'abbinamento, e linka le etichette reali di <suggerimenti_catalogo>.`;
     default:

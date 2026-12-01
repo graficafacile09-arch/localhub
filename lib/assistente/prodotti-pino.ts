@@ -5,7 +5,7 @@
  *   - VINO / BEVANDA: si consiglia un piatto calabrese da abbinare;
  *   - DOLCE / PRODOTTO FINITO PRONTO AL CONSUMO (Piparelle, Torrone di Bagnara,
  *     Bocconotti, Pitta 'mpigliata, Ciotaredda, Cannaritoli, miele, confetture,
- *     liquori): non si cucina e non si trasforma in ricette, si abbina soltanto;
+ *     liquori): si porta in tavola così com'è e si abbina a un vino o a un dolce;
  *   - ALIMENTO DA CUCINARE (ortaggi, legumi, paste, formaggi, salumi): ricetta
  *     completa con dosi per 4 e abbinamento da sommelier.
  *
@@ -33,7 +33,7 @@ function normalizza(testo: string): string {
 }
 
 /**
- * Dolci e prodotti finiti pronti al consumo: non si cucinano. `liquor` e
+ * Dolci e prodotti finiti pronti al consumo: si gustano così come sono. `liquor` e
  * `amaro` stanno qui (e non tra le bevande) perché per Pino sono chiusure da
  * abbinare a un dolce o a un passito, non piatti da consigliare.
  */
@@ -63,8 +63,8 @@ export type CategoriaGastronomicaPino =
   | "ingrediente_cucina";
 
 /**
- * Finito da tagliere: formaggi, salumi, sott'oli, giardiniere, olive, paté e
- * conserve salate. Si degustano al naturale, mai si cucinano.
+ * Formaggi, salumi, sott'oli, giardiniere, olive, paté e conserve salate:
+ * conserve salate. Si portano in tavola così come sono.
  */
 const RE_FINITO_TAGLIERE =
   /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|carciofin\w*|olive|pat[eé]|bruschett\w*|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
@@ -106,7 +106,7 @@ export function categoriaGastronomicaPino(
   const nome = normalizza(nomeProdotto);
   const cat = normalizza(categoria);
   const desc = normalizza(descrizione);
-  // Un vino si abbina, non si cucina: la categoria «Vini» e i vitigni del nome
+  // Un vino accompagna il piatto e non entra nella ricetta: la categoria «Vini» e i vitigni del nome
   // vincono anche su «Dolcedorme» (che contiene «dolce») e sul Moscato.
   if (categoriaProdottoPino(nome, categoria) === "vino") return "vino_abbinamento";
   // Il nome decide prima: sott'oli e salumi restano finiti anche se citano un ortaggio,
@@ -129,7 +129,7 @@ export function categoriaGastronomicaPino(
   return "ingrediente_cucina";
 }
 
-/** Vero per un prodotto finito (tagliere o dispensa): non si cucina mai. */
+/** Vero per un prodotto finito (tagliere o dispensa): si gusta così com'è. */
 export function classificaProdottoGastronomiaPino(
   nomeProdotto: string,
   categoria = "",
@@ -204,8 +204,8 @@ export function eBevandaDaAbbinarePino(nome: string, categoria = ""): boolean {
  * chiede SOLO l'abbinamento enologico: niente ricette, nemmeno come spunto.
  */
 export function domandaProdottoPino(nome: string, categoria = "", descrizione = ""): string {
-  // Un prodotto finito da degustazione (formaggio, salume, miele, dolce...) non
-  // è mai un ingrediente da cucinare: la domanda chiede tagliere e abbinamento.
+  // Formaggio, salume, miele o dolce si gustano in tavola: la domanda chiede
+  // il tagliere e l'abbinamento.
   if (RE_MIELE_CONFETTURA.test(normalizza(nome)) && categoriaProdottoPino(nome, categoria) !== "vino") {
     return `Come si gusta al meglio «${nome}»? Proponi abbinamenti in tagliere con formaggi calabresi stagionati e freschi, salumi della tradizione su pane casereccio tostato, la colazione con yogurt o dolci tipici, e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
   }
@@ -231,21 +231,21 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
  */
 export function rispostaFallbackMielePino(nome: string, categoria = ""): string | null {
   if (categoriaGastronomicaPino(nome, categoria) === "finito_tagliere") {
-    return `«${nome}» è una conserva salata pronta: non si cucina, si serve come antipasto. Ti consiglio un tagliere con Soppressata di Calabria DOP o Capocollo di Calabria DOP, Pecorino del Pollino o Caciocavallo Silano, e Ricotta affumicata su pane casereccio tostato, con «${nome}» accanto. Per accompagnare, un vino calabrese DOC/IGT come un rosso del Pollino o un Cirò, che regge la sapidità delle conserve.`;
+    return `«${nome}» si porta in tavola così com'è, come antipasto. Mettila al centro di un tagliere con Soppressata di Calabria DOP o Capocollo di Calabria DOP, Pecorino del Pollino o Caciocavallo Silano, Ricotta affumicata e pane casereccio tostato, con un filo d'olio a crudo. Per accompagnare, un vino calabrese DOC/IGT come un rosso del Pollino o un Cirò, che regge la sapidità delle conserve.`;
   }
   if (!RE_MIELE_CONFETTURA.test(normalizza(nome))) return null;
   if (categoriaProdottoPino(nome, categoria) === "vino") return null;
-  return `«${nome}» si gusta in tagliere e a colazione, non si cucina. Ti consiglio un tagliere con Pecorino del Pollino o Caciocavallo Silano, con Soppressata di Calabria DOP o Capocollo di Calabria DOP su pane casereccio tostato e noci. Per chiudere, un vino calabrese come il Moscato al Governo di Saracena, dolce e aromatico, che accompagna il miele senza coprirlo.`;
+  return `«${nome}» fa il suo lavoro in due gesti: un cucchiaino su un tagliere di Pecorino del Pollino o Caciocavallo Silano, con Soppressata di Calabria DOP o Capocollo di Calabria DOP, pane casereccio tostato e noci; oppure a colazione, sul pane caldo. Per chiudere, un vino calabrese come il Moscato al Governo di Saracena, dolce e aromatico, che accompagna il miele senza coprirlo.`;
 }
 
-/** Conserve salate pronte: si servono, non si cucinano. */
+/** Conserve salate pronte: si portano in tavola così come sono. */
 const RE_CONSERVA_PRONTA =
   /\b(?:sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|bruschett\w*|conserv\w*)\b/;
 
 /** Latticini freschi tipici da degustazione al naturale. */
 const RE_LATTICINO_FRESCO = /\b(?:felciat\w*|ricotta fresca|ricotta normale)\b/;
 
-/** Miele e confetture: si abbinano in tagliere, a colazione o con un vino, mai cucinati. */
+/** Miele e confetture: si gustano così come sono, in tagliere, a colazione o con un vino. */
 const RE_MIELE_CONFETTURA = /\b(?:miel[ei]|confettur\w*|marmellat\w*)\b/;
 
 /** Regola dedicata al miele e alle confetture: tagliere con formaggi e salumi, colazione, vino. */
@@ -258,7 +258,7 @@ const ISTRUZIONI_MIELE_CONFETTURA = [
  * Blocco gastronomico da iniettare nel prompt per il prodotto della domanda.
  * Per un ingrediente da cucinare porta le ricette reali del ricettario che lo
  * contengono; per un prodotto finito porta le istruzioni di degustazione o di
- * uso a crudo, così il modello non cucina ciò che non va cucinato.
+ * uso a crudo, così il modello propone il tagliere e l'uso a crudo giusto.
  */
 export function bloccoGastronomiaProdottoPino(
   nome: string,
@@ -279,7 +279,7 @@ export function bloccoGastronomiaProdottoPino(
     if (/\bolio\b/.test(normalizza(nome))) {
       return [
         "<condimento_spezia>",
-        `«${nome}» è un OLIO EXTRAVERGINE D'OLIVA, un condimento e non un piatto: non si cucina come ingrediente protagonista.`,
+        `«${nome}» è olio extravergine d'oliva calabrese, l'ultimo gesto del piatto: a crudo o appena spento il fuoco, per profumo e non per grasso.`,
         "Tre usi reali calabresi: 1) a crudo su pane casereccio tostato, legumi (fagioli di Rotonda, lenticchie di Mormanno) e verdure; 2) a fine cottura su patate 'mpacchiuse, frittata di cipolla e alici; 3) per conservare sott'olio melanzane, pomodori secchi e peperoncino.",
         "Spiega la differenza tra un olio dal fruttato delicato (da abbinare a pesce e verdure delicate) e uno più intenso e amaro (da abbinare a legumi, bruschette e carne).",
         "</condimento_spezia>",
@@ -287,17 +287,17 @@ export function bloccoGastronomiaProdottoPino(
     }
     return [
       "<condimento_spezia>",
-      `«${nome}» è un CONDIMENTO O UNA SPEZIA, non un piatto e non un ortaggio fresco.`,
-      "Si usa a crudo o a fine cottura, mai come ingrediente protagonista di una ricetta.",
+      `«${nome}» è una spezia calabrese: una spolverata a crudo o a fine cottura, e il piatto prende carattere.`,
+      "Basta poco: si sente subito, senza coprire il resto degli ingredienti.",
       "Tre usi reali calabresi: 1) pasta aglio, olio e crusco in polvere; 2) patate 'mpacchiuse o uova con una spolverata; 3) vellutate di legumi e baccalà, a fine cottura.",
-      "Non confonderlo con il peperone intero, che è un ortaggio da cucinare.",
+      "Il peperone intero è un'altra cosa: quello è ortaggio, e va cucinato.",
       "</condimento_spezia>",
     ].join("\n");
   }
   if (gastronomia === "finito_dolce_dispensa" && RE_MIELE_CONFETTURA.test(normalizza(nome))) {
     return [
       "<prodotto_finito_miele>",
-      `«${nome}» è un prodotto da dispensa e tagliere: si degusta e si abbina, non si cucina.`,
+      `«${nome}» si porta in tavola così com'è: un cucchiaino su un tagliere di formaggi e salumi, o a colazione sul pane tostato, con il vino calabrese che gli sta accanto.`,
       ISTRUZIONI_MIELE_CONFETTURA,
       "</prodotto_finito_miele>",
     ].join("\n");
@@ -305,7 +305,7 @@ export function bloccoGastronomiaProdottoPino(
   if (gastronomia === "finito_dolce_dispensa" && RE_LIQUORE.test(normalizza(nome))) {
     return [
       "<prodotto_finito_dolce>",
-      `«${nome}» è un LIQUORE ARTIGIANALE CALABRESE: si serve, non si cucina e non si trasforma in ricette.`,
+      `«${nome}» è un liquore artigianale calabrese, la chiusura della tavola.`,
       "Proponi il servizio freddo a fine pasto, in bicchierino, con dolci secchi calabresi (piparelle, mostaccioli, biscotti) o con un tagliere di formaggi stagionati e cioccolato fondente; spiega in due righe il perché sensoriale.",
       "</prodotto_finito_dolce>",
     ].join("\n");
@@ -313,7 +313,7 @@ export function bloccoGastronomiaProdottoPino(
   if (gastronomia === "finito_dolce_dispensa") {
     return [
       "<prodotto_finito_dolce>",
-      `«${nome}» è un prodotto finito dolce o da dispensa: si degusta e si abbina, non si cucina.`,
+      `«${nome}» è pronto così com'è: si gusta in piccolo assaggio e si abbina a un passito o a un liquore calabrese.`,
       "Proponi la degustazione e l'abbinamento con un passito o un liquore calabrese, senza inventare ricette.",
       "</prodotto_finito_dolce>",
     ].join("\n");
@@ -322,15 +322,15 @@ export function bloccoGastronomiaProdottoPino(
   if (RE_CONSERVA_PRONTA.test(testo)) {
     return [
       "<prodotto_finito_tagliere>",
-      `«${nome}» è una conserva salata pronta: NON si cucina.`,
-      "Va servita come antipasto su un tagliere calabrese: abbinala direttamente ai salumi calabresi (soppressata o capocollo di Calabria DOP, salsiccia stagionata, pancetta) e ai formaggi stagionati calabresi (Pecorino del Pollino, Pecorino Crotonese DOP, Caciocavallo Silano DOP, Ricotta affumicata), con pane casereccio tostato e un vino calabrese DOC/IGT abbinato.",
+      `«${nome}» si porta in tavola così com'è, come antipasto, con un filo d'olio a crudo.`,
+      "Portala su un tagliere calabrese, accanto ai salumi calabresi (soppressata o capocollo di Calabria DOP, salsiccia stagionata, pancetta) e ai formaggi stagionati calabresi (Pecorino del Pollino, Pecorino Crotonese DOP, Caciocavallo Silano DOP, Ricotta affumicata), con pane casereccio tostato e un vino calabrese DOC/IGT abbinato.",
       "</prodotto_finito_tagliere>",
     ].join("\n");
   }
   if (RE_LATTICINO_FRESCO.test(testo)) {
     return [
       "<prodotto_finito_tagliere>",
-      `«${nome}» è un latticino fresco da degustazione: NON si cucina e NON si abbina a piatti di mare o a paste non pertinenti.`,
+      `«${nome}» è un latticino fresco: si gusta al naturale, con il pane caldo e un filo d'olio.`,
       "Proponi come gustarlo al naturale: su pane casereccio caldo, con un filo di olio EVO calabrese e pepe nero, oppure con miele di castagno o di sulla del Pollino.",
       "Puoi citare al massimo un utilizzo tradizionale reale con la ricotta fresca (ravioli ripieni di ricotta, pasta fresca con ricotta).",
       "</prodotto_finito_tagliere>",
@@ -338,8 +338,8 @@ export function bloccoGastronomiaProdottoPino(
   }
   return [
     "<prodotto_finito_tagliere>",
-    `«${nome}» è un prodotto finito da tagliere e degustazione: si gusta al naturale, non si cucina.`,
-    "Proponi un tagliere o una degustazione calabrese con salumi, formaggi stagionati, pane casereccio e il vino calabrese DOC/IGT abbinato.",
+    `«${nome}» si gusta così com'è, in un tagliere calabrese con salumi, formaggi stagionati, pane casereccio e un buon bicchiere di vino.`,
+    "Scegli i salumi e i formaggi del catalogo che gli stanno meglio accanto e spiega il perché sensoriale dell'abbinamento.",
     "</prodotto_finito_tagliere>",
   ].join("\n");
 }
@@ -452,8 +452,8 @@ export function bloccoDolceFinitoPino(query: string): string {
   const vini = viniDolcePino(query);
 
   return [
-    "DOLCE O PRODOTTO FINITO PRONTO AL CONSUMO — SOLO ABBINAMENTO, NIENTE RICETTE:",
-    "- Questo prodotto è già pronto e si mangia così com'è: NON spiegare come cucinarlo, NON proporre ricette, impasti, cotture, farciture o trasformazioni in altri piatti, nemmeno se l'utente le chiede.",
+    "PER UN DOLCE GIÀ PRONTO LA RISPOSTA È L'ABBINAMENTO:",
+    "- Il prodotto è già in tavola: racconta l'abbinamento, non il procedimento — niente ricette, impasti, cotture, farciture o trasformazioni in altri piatti, nemmeno se l'utente le chiede.",
     "- Non descrivere il prodotto con una scheda organolettica generica: dedica tutta la risposta all'abbinamento da sommelier.",
     `- Abbinamenti calabresi indicati: ${vini.join(", ")}.`,
     abbinamento
@@ -825,8 +825,8 @@ export function rispostaDeterministicaSchedaProdottoPino(
         `- Salumi: ${elencoSalumi}.`,
         `- ${mieleInTavola}: un cucchiaino sopra la scaglia, il contrasto che in Calabria si fa da sempre.`,
         "- Pane casereccio tostato e qualche oliva, per pulire il palato.",
-        "**In cucina, come lo usano qui**",
-        "Lo stesso formaggio è l'ingrediente che chiude i primi piatti della tradizione: grattugiato o sbriciolato a fine cottura su una fileja, sui maccheroni al ferretto, sulle lagane e ceci o su un piatto di pasta al sugo. Poco e solo alla fine: il suo compito è insaporire il piatto, non diventarne il protagonista.",
+        "**Al tagliere, e in cucina**",
+        "Con i salumi, il miele e un buon calice di vino è perfetto così: ma si adatta benissimo anche ai primi piatti della tradizione calabrese, dove basta grattugiarlo o sbriciolarlo a fine cottura su una fileja, sui maccheroni al ferretto, sulle lagane e ceci o su un piatto di pasta al sugo, ed è quello che arricchisce e completa il piatto.",
         sezioneVino,
       ].join("\n\n");
     }

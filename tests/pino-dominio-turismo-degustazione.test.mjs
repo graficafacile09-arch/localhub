@@ -59,7 +59,11 @@ test("degustazione: ricetta con formaggio o salume va al tagliere, non alla rice
   assert.equal(richiestaDegustazionePino("ricetta con un formaggio pecorino"), true);
   assert.equal(richiestaDegustazionePino("cosa posso fare con la soppressata"), true);
   assert.equal(richiestaDegustazionePino("ricetta con la cipolla rossa di tropea"), false);
-  assert.match(REGOLA_DEGUSTAZIONE_PINO, /MAI RICETTE INVENTATE/);
+  assert.match(REGOLA_DEGUSTAZIONE_PINO, /TAGLIERE, DEGUSTAZIONE E ABBINAMENTO/);
+  assert.doesNotMatch(
+    REGOLA_DEGUSTAZIONE_PINO,
+    /non si cucin|mai cucinat|prodotto finito da tagliere|non un piatto|al naturale, mai/i
+  );
 });
 
 test("ristorazione, logistica e offerte hanno un instradamento proprio", () => {
@@ -198,8 +202,8 @@ test("ricotta affumicata del Pollino: resta un prodotto finito da tagliere", () 
   assert.equal(categoriaGastronomicaPino("Ricotta affumicata del Pollino"), "finito_tagliere");
   const blocco = bloccoGastronomiaProdottoPino("Ricotta affumicata del Pollino");
   assert.match(blocco, /<prodotto_finito_tagliere>/);
-  assert.match(blocco, /tagliere o una degustazione/);
-  assert.match(blocco, /salumi, formaggi stagionati/);
+  assert.match(blocco, /tagliere calabrese con salumi, formaggi stagionati/);
+  assert.doesNotMatch(blocco, /non si cucina|prodotto da tagliere/i);
   assert.doesNotMatch(blocco, /latticino fresco|ricotta fresca|miele di castagno/i);
   assert.match(domandaProdottoPino("Ricotta affumicata del Pollino", "Formaggi"), /tagliere|degustazione/i);
   assert.doesNotMatch(domandaProdottoPino("Ricotta affumicata del Pollino", "Formaggi"), /Dammi una ricetta/i);
@@ -210,7 +214,9 @@ test("sott'oli, giardiniera e pomodori secchi: conserve da tagliere, non cucinat
     assert.equal(categoriaGastronomicaPino(nome), "finito_tagliere", nome);
     const blocco = bloccoGastronomiaProdottoPino(nome);
     assert.match(blocco, /<prodotto_finito_tagliere>/, nome);
-    assert.match(blocco, /NON si cucina/, nome);
+    assert.match(blocco, /si porta in tavola così com'è|si gusta così com'è/, nome);
+    assert.match(blocco, /tagliere/i, nome);
+    assert.doesNotMatch(blocco, /non si cucina|NON si cucina|prodotto da tagliere/i, nome);
     assert.match(blocco, /soppressata o capocollo/, nome);
     assert.match(blocco, /formaggi stagionati/, nome);
     assert.match(blocco, /pane casereccio tostato/, nome);
@@ -227,7 +233,7 @@ test("crusco di Senise in polvere: condimento a crudo, non ortaggio intero", () 
   assert.match(blocco, /pasta aglio, olio e crusco in polvere/);
   assert.match(blocco, /patate 'mpacchiuse o uova/);
   assert.match(blocco, /vellutate di legumi e baccalà/);
-  assert.match(blocco, /Non confonderlo con il peperone intero/);
+  assert.match(blocco, /Il peperone intero è un'altra cosa/);
   assert.doesNotMatch(blocco, /Dammi una ricetta tradizionale/);
 });
 
@@ -400,7 +406,7 @@ test("liquore di finocchietto: prodotto finito da servire, non ingrediente", () 
   assert.equal(categoriaGastronomicaPino(nome, "Alimenti", "Liquore artigianale."), "finito_dolce_dispensa");
   const blocco = bloccoGastronomiaProdottoPino(nome, "Alimenti");
   assert.match(blocco, /<prodotto_finito_dolce>/);
-  assert.match(blocco, /LIQUORE ARTIGIANALE CALABRESE/);
+  assert.match(blocco, /liquore artigianale calabrese/i);
   assert.doesNotMatch(blocco, /<ricette_prodotto>/);
   assert.match(domandaProdottoPino(nome, "Alimenti"), /Come si serve al meglio/i);
 });
@@ -420,7 +426,7 @@ test("oli: Olio di Calabria IGP è condimento, con usi da olio e non da peperonc
   assert.equal(categoriaGastronomicaPino(nome, "Alimentari", "Olio extravergine d'oliva."), "condimento_spezia");
   const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
   assert.match(blocco, /<condimento_spezia>/);
-  assert.match(blocco, /OLIO EXTRAVERGINE D'OLIVA/);
+  assert.match(blocco, /olio extravergine d'oliva/i);
   assert.doesNotMatch(blocco, /crusco|peperone intero/i);
 });
 
@@ -448,7 +454,7 @@ test("cedro, clementine e tartufo nero del Pollino: zero prodotti scoperti", () 
 
 test("prompt Pino: la quinta categoria vino_abbinamento è dichiarata al modello", () => {
   const prompt = costruisciSystemPromptPino("gastronomia");
-  assert.match(prompt, /CINQUE CATEGORIE GASTRONOMICHE/i);
+  assert.match(prompt, /Le famiglie del prodotto/i);
   assert.match(prompt, /vino_abbinamento/);
 });
 
@@ -481,7 +487,8 @@ test("Conserve sott'olio, sott'aceto e salate: sempre finito_tagliere, mai cucin
   for (const [nome, categoria, descrizione] of casi) {
     assert.equal(categoriaGastronomicaPino(nome, categoria, descrizione), "finito_tagliere", nome);
     const blocco = bloccoGastronomiaProdottoPino(nome, categoria, descrizione);
-    assert.match(blocco, /NON si cucina|non si cucina/, nome);
+    assert.match(blocco, /si porta in tavola così com'è|si gusta così com'è/, nome);
+    assert.doesNotMatch(blocco, /non si cucina|NON si cucina|prodotto da tagliere/i, nome);
     assert.match(blocco, /salumi/i, nome);
     assert.match(blocco, /formaggi/i, nome);
     const domanda = domandaProdottoPino(nome, categoria, descrizione);
@@ -489,7 +496,8 @@ test("Conserve sott'olio, sott'aceto e salate: sempre finito_tagliere, mai cucin
     assert.match(domanda, /senza inventare ricette/i, nome);
     const fallback = rispostaFallbackMielePino(nome, categoria);
     assert.ok(fallback, nome);
-    assert.match(fallback, /non si cucina/i, nome);
+    assert.match(fallback, /tagliere/i, nome);
+    assert.doesNotMatch(fallback, /non si cucina|prodotto da tagliere|non un piatto/i, nome);
     assert.match(fallback, /salumi|Soppressata|Capocollo/i, nome);
   }
 });
@@ -600,11 +608,19 @@ test("scheda deterministica: il formaggio apre il tagliere e chiude i primi piat
   assert.match(testo, /Il tagliere calabrese/);
   assert.match(testo, /Soppressata di Calabria DOP/);
   assert.match(testo, /Miele di Castagno del Pollino/);
-  assert.match(testo, /grattugiato o sbriciolato a fine cottura/i);
+  // Il tagliere resta il centro: salumi, miele e vino.
+  assert.match(testo, /Con i salumi, il miele e un buon calice di vino è perfetto così/);
+  assert.match(testo, /Il vino abbinato/);
+  // E in cucina si adatta ai primi piatti, senza divieti.
+  assert.match(testo, /grattugiarlo o sbriciolarlo a fine cottura/i);
   assert.match(testo, /fileja/i);
   assert.match(testo, /maccheroni al ferretto/i);
   assert.match(testo, /lagane e ceci/i);
-  assert.match(testo, /insaporire il piatto/i);
+  assert.match(testo, /arricchisce e completa il piatto/i);
+  assert.doesNotMatch(
+    testo,
+    /poco e solo alla fine|non diventarne il protagonista|solo alla fine|da usare con misura/i
+  );
 });
 
 test("scheda deterministica: nessuna frase robotica su «prodotto» e «cottura»", () => {
@@ -626,7 +642,7 @@ test("scheda deterministica: nessuna frase robotica su «prodotto» e «cottura�
     );
     assert.doesNotMatch(
       testo,
-      /non si cucina|non va cucinat|non va trasformato in ricetta|prodotto finito da tagliere|prodotto da tagliere|mai cotto|non un piatto/i,
+      /non si cucina|non va cucinat|non va trasformato in ricetta|prodotto finito da tagliere|prodotto da tagliere|mai cotto|non un piatto|non diventarne il protagonista|poco e solo alla fine|si degustano al naturale/i,
       nome
     );
     assert.ok(testo.length > 120, `${nome}: testo troppo corto`);
@@ -706,7 +722,10 @@ test("carciofini: conserva salata da tagliere, non ortaggio da cucinare", () => 
   assert.equal(categoriaGastronomicaPino("Carciofini di Calabria", "Conserve", ""), "finito_tagliere");
   assert.equal(categoriaGastronomicaPino("Carciofini sott'olio"), "finito_tagliere");
   assert.equal(categoriaGastronomicaPino("Carciofini"), "finito_tagliere");
-  assert.match(bloccoGastronomiaProdottoPino("Carciofini"), /non si cucina/i);
+  const bloccoCarciofini = bloccoGastronomiaProdottoPino("Carciofini");
+  assert.match(bloccoCarciofini, /si gusta così com'è/);
+  assert.match(bloccoCarciofini, /tagliere calabrese/i);
+  assert.doesNotMatch(bloccoCarciofini, /non si cucina|prodotto da tagliere/i);
 });
 
 // ── Il turno della scheda non passa dal modello ─────────────────────────────
