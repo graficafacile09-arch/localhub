@@ -218,6 +218,7 @@ import {
 } from "./itinerari-calabresi";
 import {
   bloccoGastronomiaProdottoPino,
+  categoriaGastronomicaPino,
   ricettaFallbackPerVino,
   rispostaFallbackMielePino,
 } from "./prodotti-pino";
@@ -4018,8 +4019,18 @@ export async function chatConAssistente(
     const bloccoModalitaGuida = itinerarioNaturalistico
       ? "<modalita_guida_turistica>\nMODALITÀ GUIDA TURISTICA ATTIVA: l'utente vuole visitare questo luogo. NON proporre ricette di cucina né schede prodotto non richieste; proponi esclusivamente l'itinerario turistico-naturalistico dettagliato con le tappe della giornata.\n</modalita_guida_turistica>"
       : "";
+    // Un prodotto finito (tagliere, dispensa, vino) non riceve mai una ricetta
+    // cucinata casuale: il modello lo tratta da degustazione e abbinamento.
+    const gastronomiaChef = nomeProdottoChef
+      ? categoriaGastronomicaPino(nomeProdottoChef)
+      : null;
+    const prodottoFinitoNoRicetta =
+      gastronomiaChef === "finito_tagliere" ||
+      gastronomiaChef === "finito_dolce_dispensa" ||
+      gastronomiaChef === "vino_abbinamento";
     const vuoleRicettaCalabrese =
       !itinerarioNaturalistico &&
+      !prodottoFinitoNoRicetta &&
       (famigliaChef === "alimento" ||
         (famigliaChef !== "vino" &&
           famigliaChef !== "dolce" &&
@@ -4094,6 +4105,7 @@ export async function chatConAssistente(
         : rispostaChefBase;
     const rispostaSenzaRicetta =
       !itinerarioNaturalistico &&
+      !prodottoFinitoNoRicetta &&
       famigliaChef === "alimento" &&
       mancaRicettaAlimento(rispostaChefSicura);
     // Scheda vino senza testo utile (rate limit): ricetta della sua tipologia,

@@ -448,3 +448,19 @@ test("prompt Pino: la quinta categoria vino_abbinamento è dichiarata al modello
   assert.match(prompt, /CINQUE CATEGORIE GASTRONOMICHE/i);
   assert.match(prompt, /vino_abbinamento/);
 });
+
+test("Olive schiacciate: restano finito_tagliere senza ricette cucinate nel contesto", () => {
+  const descrizione = "Olive schiacciate in stile calabrese, prodotto dimostrativo nella selezione delle eccellenze.";
+  for (const nome of [
+    "Olive schiacciate alla calabrese",
+    "Olive condite",
+    "Olive in salamoia",
+    "Olive al peperoncino",
+    "Paté di olive",
+  ]) {
+    assert.equal(categoriaGastronomicaPino(nome, "Conserve", descrizione), "finito_tagliere", nome);
+  }
+  const domanda = domandaProdottoPino("Olive schiacciate alla calabrese", "Conserve", descrizione);
+  assert.match(domanda, /tagliere|degustazione/i);
+  assert.match(domanda, /senza inventare ricette/i);
+});
