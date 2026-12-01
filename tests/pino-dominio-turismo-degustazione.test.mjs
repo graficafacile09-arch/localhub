@@ -15,6 +15,7 @@ import {
   classificaProdottoGastronomiaPino,
   domandaProdottoPino,
   rispostaFallbackMielePino,
+  tipologiaVinoPino,
 } from "../lib/assistente/prodotti-pino.ts";
 import {
   RICETTARIO_CALABRESE,
@@ -364,4 +365,86 @@ test("fette di bottarga di tonno: primo e antipasto con bottarga, zero triglie",
   const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
   assert.match(blocco, /bottarga/i);
   assert.doesNotMatch(blocco, /trigl/i);
+});
+test("vini calabresi: scheda in sola degustazione con abbinamenti, mai ricette", () => {
+  const casi = [
+    ["CIRÒ DOC Rosso Classico Superiore Riserva \"0727\" Magnum 1,5 Litri", "rosso"],
+    ["Montonico IGP Calabria 2023 (bianco)", "bianco"],
+    ["Moscato al governo di Saracena", "dolce-passito"],
+    ["Terre di Cosenza DOC Pollino Rosato", "rosato"],
+    ["Terre di Cosenza DOC Verbicaro Rosso", "rosso"],
+    ["Ferrocinto Marmellone Rosso", "rosso"],
+  ];
+  for (const [nome, tipologia] of casi) {
+    assert.equal(categoriaGastronomicaPino(nome, "Vini", "Vino calabrese."), "vino_abbinamento");
+    assert.equal(tipologiaVinoPino(nome), tipologia);
+    const blocco = bloccoGastronomiaProdottoPino(nome, "Vini", "Vino calabrese.");
+    assert.match(blocco, /<abbinamenti_vino>/);
+    assert.match(blocco, /abbinamento gastronomico calabrese ideale/i);
+    assert.doesNotMatch(blocco, /<ricette_prodotto>/);
+    const domanda = domandaProdottoPino(nome, "Vini", "Vino calabrese.");
+    assert.match(domanda, /abbinare/i);
+    assert.doesNotMatch(domanda, /ricetta tradizionale calabrese con/i);
+  }
+  // Descrizione che elogia un tannino «dolce» non deve trasformare un rosso in passito.
+  assert.equal(tipologiaVinoPino("Terre di Cosenza DOC Verbicaro Rosso", "Rosso dal tannino dolce."), "rosso");
+  assert.equal(tipologiaVinoPino("Vino Magliocco Dolce"), "dolce-passito");
+});
+
+test("liquore di finocchietto: prodotto finito da servire, non ingrediente", () => {
+  const nome = "Liquore di finocchietto selvatico";
+  assert.notEqual(categoriaGastronomicaPino(nome, "Alimenti", "Liquore artigianale."), "ingrediente_cucina");
+  assert.equal(categoriaGastronomicaPino(nome, "Alimenti", "Liquore artigianale."), "finito_dolce_dispensa");
+  const blocco = bloccoGastronomiaProdottoPino(nome, "Alimenti");
+  assert.match(blocco, /<prodotto_finito_dolce>/);
+  assert.match(blocco, /LIQUORE ARTIGIANALE CALABRESE/);
+  assert.doesNotMatch(blocco, /<ricette_prodotto>/);
+  assert.match(domandaProdottoPino(nome, "Alimenti"), /Come si serve al meglio/i);
+});
+
+test("taralli e cannaritoli: prodotti finiti da tagliere e dispensa, non ingredienti", () => {
+  for (const nome of ["Taralli calabresi", "Cannaritoli di Castrovillari"]) {
+    const gastronomia = categoriaGastronomicaPino(nome, "Alimentari", "Prodotto da forno tipico.");
+    assert.notEqual(gastronomia, "ingrediente_cucina");
+    const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
+    assert.match(blocco, /<prodotto_finito/);
+    assert.doesNotMatch(blocco, /<ricette_prodotto>/);
+  }
+});
+
+test("oli: Olio di Calabria IGP è condimento, con usi da olio e non da peperoncino", () => {
+  const nome = "Olio di Calabria IGP";
+  assert.equal(categoriaGastronomicaPino(nome, "Alimentari", "Olio extravergine d'oliva."), "condimento_spezia");
+  const blocco = bloccoGastronomiaProdottoPino(nome, "Alimentari");
+  assert.match(blocco, /<condimento_spezia>/);
+  assert.match(blocco, /OLIO EXTRAVERGINE D'OLIVA/);
+  assert.doesNotMatch(blocco, /crusco|peperone intero/i);
+});
+
+test("cedro, clementine e tartufo nero del Pollino: zero prodotti scoperti", () => {
+  const casi = [
+    ["Cedro di Santa Maria del Cedro DOP", "cedro"],
+    ["Clementine di Calabria IGP", "clementine"],
+    ["Tartufo  nero del Pollino", "tartufo"],
+  ];
+  for (const [nome, parola] of casi) {
+    assert.equal(categoriaGastronomicaPino(nome, "Alimentari", "Prodotto tipico calabrese."), "ingrediente_cucina");
+    const ricette = ricettePerProdotto(nome);
+    assert.ok(ricette.length >= 1, `${nome} deve avere almeno una ricetta`);
+    assert.ok(ricette.some((r) => r.paroleChiaveIngrediente.includes(parola)));
+    const testo = formattaRicetteIngredientePerPrompt(nome);
+    assert.ok(testo && testo.length > 0, `${nome} deve avere un blocco ricette non vuoto`);
+    assert.match(testo, new RegExp(parola, "i"));
+    assert.doesNotMatch(testo, /non trovo|non ho trovato/i);
+  }
+  const tartufo = ricettePerProdotto("Tartufo  nero del Pollino");
+  assert.ok(tartufo.length >= 2);
+  assert.ok(tartufo.some((r) => /tagliolini/i.test(r.titolo)));
+  assert.ok(tartufo.some((r) => /risotto/i.test(r.titolo)));
+});
+
+test("prompt Pino: la quinta categoria vino_abbinamento è dichiarata al modello", () => {
+  const prompt = costruisciSystemPromptPino("gastronomia");
+  assert.match(prompt, /CINQUE CATEGORIE GASTRONOMICHE/i);
+  assert.match(prompt, /vino_abbinamento/);
 });

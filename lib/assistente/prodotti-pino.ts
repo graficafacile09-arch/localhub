@@ -43,15 +43,16 @@ const RE_DOLCE_FINITO =
  * alimento da cucinare.
  */
 const RE_BEVANDA =
-  /\b(vin[oi]|vitign[oi]|cir[oò]|gaglioppo|magliocco|mantonico|montonico|greco|aglianico|savuto|bivongi|verbicaro|pecorello|moscato|grappa|distillat\w*|birra|spumante|passito|doc)(?![a-zà-ü])/;
+  /\b(vin[oi]|vitign[oi]|cir[oò]|gaglioppo|magliocco|mantonico|montonico|greco|aglianico|savuto|bivongi|verbicaro|pecorello|moscato|ferrocinto|grappa|distillat\w*|birra|spumante|passito|doc)(?![a-zà-ü])/;
 
 /** Vero per un dolce o un prodotto finito pronto al consumo. */
 export function eProdottoFinitoPino(nome: string): boolean {
   return RE_DOLCE_FINITO.test(normalizza(nome));
 }
 
-/** Le quattro categorie gastronomiche: ognuna ha una risposta diversa. */
+/** Le cinque categorie gastronomiche: ognuna ha una risposta diversa. */
 export type CategoriaGastronomicaPino =
+  | "vino_abbinamento"
   | "finito_tagliere"
   | "finito_dolce_dispensa"
   | "condimento_spezia"
@@ -62,21 +63,21 @@ export type CategoriaGastronomicaPino =
  * conserve salate. Si degustano al naturale, mai si cucinano.
  */
 const RE_FINITO_TAGLIERE =
-  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|giardinier\w*|olive|pat[eé]|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*)\b/;
+  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|giardinier\w*|olive|pat[eé]|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
 
 /**
  * Finito dolce o dispensa: miele, confetture, liquori, dolci pronti, fichi secchi
  * lavorati. Degustazione e abbinamento, niente cottura.
  */
 const RE_FINITO_DOLCE_DISPENSA =
-  /\b(?:miel[ei]|confettur\w*|marmellat\w*|torron\w*|bocconott\w*|piparell\w*|ciotare[dt]d[ae]|pitta\s*'?\s*mpigliata|mostacciol\w*|biscott\w*|dolc\w*|liquor\w*|amar[oi]|grappa|fich\w* secch\w*)\b/;
+  /\b(?:miel[ei]|confettur\w*|marmellat\w*|torron\w*|bocconott\w*|piparell\w*|ciotare[dt]d[ae]|cannarit[oi]l[oi]|pitta\s*'?\s*mpigliata|mostacciol\w*|biscott\w*|dolc\w*|liquor\w*|amar[oi]|grappa|fich\w* secch\w*)\b/;
 
 /**
  * Condimento e spezia: polveri, spezie, aromi, olio extravergine. Si usano a
  * crudo o a fine cottura, non sono un piatto.
  */
 const RE_CONDIMENTO_SPEZIA =
-  /\b(?:crusc\w*|polver\w*|peperoncin\w* (?:macinat\w*|in polvere)|origan\w*|spezi\w*|aromi\w*|olio (?:extra\s?vergine|evo|d'oliva)|olio extravergine)\b/;
+  /\b(?:crusc\w*|polver\w*|peperoncin\w* (?:macinat\w*|in polvere)|origan\w*|spezi\w*|aromi\w*|olio)\b/
 
 /**
  * Ingredienti da cucinare: paste, legumi, ortaggi freschi, 'nduja, stocco, alici,
@@ -101,10 +102,16 @@ export function categoriaGastronomicaPino(
   const nome = normalizza(nomeProdotto);
   const cat = normalizza(categoria);
   const desc = normalizza(descrizione);
+  // Un vino si abbina, non si cucina: la categoria «Vini» e i vitigni del nome
+  // vincono anche su «Dolcedorme» (che contiene «dolce») e sul Moscato.
+  if (categoriaProdottoPino(nome, categoria) === "vino") return "vino_abbinamento";
   // Il nome decide prima: sott'oli e salumi restano finiti anche se citano un ortaggio,
   // le polveri (crusco, peperoncino macinato) sono condimenti anche se citano un peperone.
   if (RE_FINITO_TAGLIERE.test(nome)) return "finito_tagliere";
   if (RE_CONDIMENTO_SPEZIA.test(nome)) return "condimento_spezia";
+  // Un liquore resta una chiusura da abbinare anche quando il nome cita un ortaggio
+  // («Liquore di finocchietto selvatico»): non è un ingrediente da cucinare.
+  if (eLiquoreProdottoPino(nome, categoria)) return "finito_dolce_dispensa";
   if (RE_INGREDIENTE_DA_CUCINARE.test(nome)) return "ingrediente_cucina";
   if (RE_FINITO_DOLCE_DISPENSA.test(nome)) return "finito_dolce_dispensa";
   if (/\b(?:formaggi\w*|salumi?|sott'?oli|giardinier\w*|conserv\w*)\b/.test(cat)) return "finito_tagliere";
@@ -123,6 +130,7 @@ export function classificaProdottoGastronomiaPino(
 ): ClasseGastronomicaPino {
   const c = categoriaGastronomicaPino(nomeProdotto, categoria, descrizione);
   return c === "finito_tagliere" || c === "finito_dolce_dispensa" ? "finito" : "cucina";
+
 }
 
 /** Vero per un vino o una bevanda. */
@@ -160,8 +168,10 @@ export function categoriaProdottoPino(
   ) {
     return "alimento";
   }
-  if (eProdottoFinitoPino(testo)) return "dolce";
+  // Il vino viene prima del dolce: «Moscato», «Magliocco Dolce» e «Ferrocinto —
+  // Dolcedorme» sono bottiglie, non prodotti da dispensa.
   if (eBevandaProdottoPino(testo)) return "vino";
+  if (eProdottoFinitoPino(testo)) return "dolce";
   return "alimento";
 }
 
@@ -192,6 +202,9 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
   if (RE_MIELE_CONFETTURA.test(normalizza(nome)) && categoriaProdottoPino(nome, categoria) !== "vino") {
     return `Come si gusta al meglio «${nome}»? Proponi abbinamenti in tagliere con formaggi calabresi stagionati e freschi, salumi della tradizione su pane casereccio tostato, la colazione con yogurt o dolci tipici, e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
   }
+  if (eLiquoreProdottoPino(nome, categoria) && categoriaProdottoPino(nome, categoria) !== "vino") {
+    return `Come si serve al meglio «${nome}»? Proponi l'abbinamento di fine pasto con dolci secchi calabresi o formaggi stagionati e il momento giusto per servirlo, senza inventare ricette`;
+  }
   if (classificaProdottoGastronomiaPino(nome, categoria, descrizione) === "finito" && categoriaProdottoPino(nome, categoria) !== "vino") {
     return `Come si degusta al meglio «${nome}»? Proponi un tagliere o una degustazione tradizionale calabrese con prodotti complementari della filiera, un filo di olio EVO, pane casereccio e il vino calabrese DOC/IGT abbinato, senza inventare ricette`;
   }
@@ -199,7 +212,7 @@ export function domandaProdottoPino(nome: string, categoria = "", descrizione = 
     case "dolce":
       return `Consigliami l'abbinamento enologico calabrese perfetto (vino passito, dolce o liquore artigianale) per gustare al meglio «${nome}», senza proporre ricette di cucina`;
     case "vino":
-      return `Consigliami un piatto tradizionale calabrese da cucinare e quali prodotti tipici abbinare a «${nome}»`;
+      return `Quali piatti e prodotti tipici calabresi abbinare a «${nome}»? Proponi l'abbinamento gastronomico ideale e il servizio, senza ricette che cucinano il vino`;
     default:
       return `Dammi una ricetta tradizionale calabrese con «${nome}» e consigliami il vino calabrese ideale da abbinare`;
   }
@@ -243,10 +256,25 @@ export function bloccoGastronomiaProdottoPino(
   descrizione = ""
 ): string {
   const gastronomia = categoriaGastronomicaPino(nome, categoria, descrizione);
+  // Vino aperto dalla scheda: solo abbinamenti gastronomici calabresi.
+  if (gastronomia === "vino_abbinamento") {
+    return bloccoVinoSchedaPino(nome, categoria, descrizione);
+  }
   if (gastronomia === "ingrediente_cucina") {
     return formattaRicetteIngredientePerPrompt(nome, 2);
   }
   if (gastronomia === "condimento_spezia") {
+    // L'olio EVO e le spezie non si trattano allo stesso modo: l'olio è un
+    // condimento grasso da usare a crudo, non una polvere piccante.
+    if (/\bolio\b/.test(normalizza(nome))) {
+      return [
+        "<condimento_spezia>",
+        `«${nome}» è un OLIO EXTRAVERGINE D'OLIVA, un condimento e non un piatto: non si cucina come ingrediente protagonista.`,
+        "Tre usi reali calabresi: 1) a crudo su pane casereccio tostato, legumi (fagioli di Rotonda, lenticchie di Mormanno) e verdure; 2) a fine cottura su patate 'mpacchiuse, frittata di cipolla e alici; 3) per conservare sott'olio melanzane, pomodori secchi e peperoncino.",
+        "Spiega la differenza tra un olio dal fruttato delicato (da abbinare a pesce e verdure delicate) e uno più intenso e amaro (da abbinare a legumi, bruschette e carne).",
+        "</condimento_spezia>",
+      ].join("\n");
+    }
     return [
       "<condimento_spezia>",
       `«${nome}» è un CONDIMENTO O UNA SPEZIA, non un piatto e non un ortaggio fresco.`,
@@ -262,6 +290,14 @@ export function bloccoGastronomiaProdottoPino(
       `«${nome}» è un prodotto da dispensa e tagliere: si degusta e si abbina, non si cucina.`,
       ISTRUZIONI_MIELE_CONFETTURA,
       "</prodotto_finito_miele>",
+    ].join("\n");
+  }
+  if (gastronomia === "finito_dolce_dispensa" && RE_LIQUORE.test(normalizza(nome))) {
+    return [
+      "<prodotto_finito_dolce>",
+      `«${nome}» è un LIQUORE ARTIGIANALE CALABRESE: si serve, non si cucina e non si trasforma in ricette.`,
+      "Proponi il servizio freddo a fine pasto, in bicchierino, con dolci secchi calabresi (piparelle, mostaccioli, biscotti) o con un tagliere di formaggi stagionati e cioccolato fondente; spiega in due righe il perché sensoriale.",
+      "</prodotto_finito_dolce>",
     ].join("\n");
   }
   if (gastronomia === "finito_dolce_dispensa") {
@@ -428,31 +464,68 @@ export type TipologiaVinoPino = "bianco" | "rosato" | "rosso" | "dolce-passito";
  */
 export function tipologiaVinoPino(nome: string, descrizione = ""): TipologiaVinoPino {
   const testo = normalizza(`${nome} ${descrizione}`);
-  if (/(?:^|[^a-zà-ü])(passit\w*|moscat\w*|governo|liquor\w*|dolce|vendemmia tardiva)(?![a-zà-ü])/.test(testo)) return "dolce-passito";
+  const nomeNormalizzato = normalizza(nome);
+  // Passiti e moscati si riconoscono ovunque; «dolce» solo nel nome (Magliocco
+  // Dolce), perché in descrizione è spesso un aggettivo del tannino e faceva
+  // diventare passito un Verbicaro Rosso.
+  if (/(?:^|[^a-zà-ü])(passit\w*|moscat\w*|governo|liquor\w*|vendemmia tardiva)(?![a-zà-ü])/.test(testo)) return "dolce-passito";
+  if (/(?:^|[^a-zà-ü])dolce(?![a-zà-ü])/.test(nomeNormalizzato)) return "dolce-passito";
   if (/(?:^|[^a-zà-ü])(rosat\w*|rose)(?![a-zà-ü])/.test(testo)) return "rosato";
-  if (/(?:^|[^a-zà-ü])(rossi?|riserva|ciro|cir[oò]|nero|aglianico|gaglioppo|magliocco)(?![a-zà-ü])/.test(testo)) return "rosso";
+  if (/(?:^|[^a-zà-ü])(ross[oi]|riserva|ciro|cir[oò]|nero|aglianico|gaglioppo|magliocco|ferrocinto)(?![a-zà-ü])/.test(testo)) return "rosso";
   return "bianco";
 }
 
 /** Piatto e abbinamento calibrati sulla tipologia del vino. */
-const ABBINAMENTI_VINO_PINO: Record<TipologiaVinoPino, { piatto: string; abbinamenti: string }> = {
+const ABBINAMENTI_VINO_PINO: Record<
+  TipologiaVinoPino,
+  { piatto: string; abbinamenti: string; servizio: string }
+> = {
   bianco: {
     piatto: "un piatto di mare o delicato, es. Linguine con alici di Scilla, mollica tostata e finocchietto, oppure Baccalà alla cosentina",
     abbinamenti: "alicette, olio extravergine d'oliva, formaggi freschi",
+    servizio: "8-10 °C in calice medio",
   },
   rosato: {
     piatto: "un piatto versatile e saporito, es. Fileja con cipolla rossa di Tropea, 'nduja dolce e ricotta affumicata, oppure Polpette di melanzane calabresi",
     abbinamenti: "salumi, formaggi e conserve compatibili",
+    servizio: "10-12 °C in calice medio",
   },
   rosso: {
     piatto: "un piatto ricco e strutturato, es. Maccheroni al ferretto con ragù di suino nero calabrese e Caciocavallo Silano DOP, oppure Tagliere di Soppressata di Calabria DOP, Capocollo e Pecorino Crotonese stagionato",
     abbinamenti: "salumi e formaggi stagionati",
+    servizio: "16-18 °C in calice ampio",
   },
   "dolce-passito": {
     piatto: "nessun piatto salato: l'abbinamento è con i dolci tipici calabresi, es. Piparelle di Villa San Giovanni, Bocconotti di Mormanno, Pitta 'mpigliata o Fichi di Cosenza DOP",
     abbinamenti: "dolci tipici presenti nel catalogo",
+    servizio: "10-12 °C in calice piccolo",
   },
 };
+
+/**
+ * Blocco per un vino che arriva dalla scheda prodotto: la risposta è tutta
+ * sull'abbinamento gastronomico calabrese, mai una ricetta col vino dentro né
+ * una seconda bottiglia come abbinamento. Restituisce "" per gli altri prodotti.
+ */
+export function bloccoVinoSchedaPino(
+  nome: string,
+  categoria = "",
+  descrizione = ""
+): string {
+  if (categoriaProdottoPino(nome, categoria) !== "vino") return "";
+  const tipo = tipologiaVinoPino(nome, descrizione);
+  const regole = ABBINAMENTI_VINO_PINO[tipo];
+  return [
+    "<abbinamenti_vino>",
+    `«${nome}» è un VINO (${tipo.toUpperCase()}) e non un ingrediente da cucinare: la risposta è di sola degustazione e abbinamento.`,
+    "- NON proporre ricette con il vino tra gli ingredienti, NON dire di cucinarlo, NON abbinare un altro vino, un liquore, un amaro o una birra.",
+    `- Abbinamento gastronomico calabrese ideale: ${regole.piatto}.`,
+    `- Cibi e prodotti del catalogo da abbinare: ${regole.abbinamenti}. Se compaiono in <suggerimenti_catalogo>, linkali come [Nome Esatto](/prodotto/slug) con il prezzo reale.`,
+    `- Servizio: ${regole.servizio}; spiega in due righe il perché sensoriale (acidità, tannino, dolcezza, sapidità) e se è concordanza o contrapposizione.`,
+    "- Resta solo sul vino aperto: niente schede organolettiche generiche e niente domande finali.",
+    "</abbinamenti_vino>",
+  ].join("\n");
+}
 
 /**
  * Blocco per un vino o una bevanda aperta: vietato abbinare altri vini o

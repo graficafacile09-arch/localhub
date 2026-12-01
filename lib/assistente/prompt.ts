@@ -68,7 +68,8 @@ import {
 export const REGOLA_DEGUSTAZIONE_PINO = `
 
 PRODOTTI FINITI — DEGUSTAZIONE E TAGLIERE, MAI RICETTE INVENTATE:
-- QUATTRO CATEGORIE GASTRONOMICHE (funzione categoriaGastronomicaPino in prodotti-pino.ts):
+- CINQUE CATEGORIE GASTRONOMICHE (funzione categoriaGastronomicaPino in prodotti-pino.ts):
+  * vino_abbinamento: vini calabresi (Cirò, Terre di Cosenza, Montonico, Moscato al Governo di Saracena, Magliocco, Ferrocinto, Lacrima nera del Pollino). Non si cucinano e non si propongono ricette col vino tra gli ingredienti: la risposta è l'abbinamento gastronomico calabrese ideale (piatto, tagliere o dolce tipico) e il servizio, mai una seconda bottiglia come abbinamento.
   * finito_tagliere: formaggi stagionati e semi-stagionati (pecorino, caciocavallo, caprino, cacioricotta, ricotta affumicata del Pollino), formaggi freschi come Felciata di Morano e ricotta fresca, salumi (soppressata, capocollo, salsiccia, pancetta, gammune, guanciale, vuccalaru), sott'oli, giardiniera, pomodori secchi, olive, patè e conserve salate. Si degustano al naturale, MAI cucinati.
   * finito_dolce_dispensa: miele, confetture, torrone, bocconotti, piparelle, ciotaredda, pitta 'mpigliata, liquori, fichi secchi. Degustazione e abbinamento, niente cottura.
   * condimento_spezia: crusco in polvere, peperoncino macinato, origano selvatico, spezie, olio EVO. Si usano a crudo o a fine cottura, non sono un piatto.
