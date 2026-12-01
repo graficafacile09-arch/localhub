@@ -674,6 +674,21 @@ function pescaSchedaPino(
     .slice(0, limite);
 }
 
+/** Il miele calabrese del catalogo: il compagno naturale di salumi e formaggi. */
+function mieleSchedaPino(
+  catalogo: readonly ProdottoSchedaPino[],
+  nomeEscluso: string
+): ProdottoSchedaPino | null {
+  return (
+    pescaSchedaPino(
+      catalogo,
+      (prodotto) => /\bmiel/.test(normalizza(prodotto.nome)),
+      nomeEscluso,
+      1
+    )[0] ?? null
+  );
+}
+
 /** Bottiglia reale del catalogo: dolce per mieli e dessert, da tavolo per il salato. */
 function vinoSchedaPino(
   catalogo: readonly ProdottoSchedaPino[],
@@ -739,8 +754,8 @@ export function rispostaDeterministicaSchedaProdottoPino(
         "**Il vino abbinato**",
         `${vino.nome}, da servire a ${servizioVinoPino(vino.nome, vino.descrizione ?? "")}: ${
           dolceDispensa
-            ? "la sua dolcezza accompagna il prodotto senza coprirlo."
-            : "freschezza e tannino puliscono il palato dalla sapidità."
+            ? "la sua dolcezza raccoglie il prodotto e lo accompagna fino all'ultimo sorso."
+            : "un sorso vivo, che pulisce il palato e invita al boccone successivo."
         }`,
       ].join("\n")
     : [
@@ -751,6 +766,7 @@ export function rispostaDeterministicaSchedaProdottoPino(
       ].join("\n");
 
   if (gastronomia === "finito_tagliere") {
+    const nomeNormalizzato = normalizza(nomePulito);
     const salumi = pescaSchedaPino(
       catalogo,
       (prodotto) => RE_SALUME_SCHEDA_PINO.test(normalizza(prodotto.nome)),
@@ -763,6 +779,13 @@ export function rispostaDeterministicaSchedaProdottoPino(
       nomeEscluso,
       3
     );
+    const conserve = pescaSchedaPino(
+      catalogo,
+      (prodotto) => RE_CONSERVA_PRONTA.test(normalizza(prodotto.nome)),
+      nomeEscluso,
+      2
+    );
+    const miele = mieleSchedaPino(catalogo, nomeEscluso);
     const elencoSalumi =
       salumi.length > 0
         ? salumi.map((prodotto) => prodotto.nome).join(", ")
@@ -771,15 +794,53 @@ export function rispostaDeterministicaSchedaProdottoPino(
       formaggi.length > 0
         ? formaggi.map((prodotto) => prodotto.nome).join(", ")
         : "Pecorino del Pollino, Pecorino Crotonese DOP e Caciocavallo Silano DOP";
+    const elencoConserve =
+      conserve.length > 0
+        ? conserve.map((prodotto) => prodotto.nome).join(", ")
+        : "giardiniera sotto aceto, melanzane sott'olio e olive in salamoia";
+    const mieleInTavola = miele
+      ? miele.nome
+      : "miele di castagno o di sulla delle colline calabresi";
+
+    if (RE_SALUME_SCHEDA_PINO.test(nomeNormalizzato)) {
+      return [
+        `**«${nomePulito}» al centro del tagliere**`,
+        "Taglialo sottile e lascialo qualche minuto fuori dal frigo: il grasso si scalda, il profumo si apre e il sapore diventa più dolce.",
+        "**Il tagliere calabrese**",
+        `- Formaggi: ${elencoFormaggi}, meglio se di due stagionature diverse.`,
+        `- Sott'oli e giardiniera: ${elencoConserve}.`,
+        `- Un cucchiaino di ${mieleInTavola}, o una confettura di cipolla: la dolcezza fa da ponte tra il salume e il formaggio.`,
+        "- Pane casereccio tostato, di semola e con la crosta scura, e qualche oliva.",
+        "**Come lo servo**",
+        "Nel mezzo il salume, intorno i formaggi dal più fresco al più stagionato: si parte dal delicato, si chiude sul sapore più deciso e si torna al vino tra un assaggio e l'altro.",
+        sezioneVino,
+      ].join("\n\n");
+    }
+
+    if (RE_FORMAGGIO_SCHEDA_PINO.test(nomeNormalizzato)) {
+      return [
+        `**«${nomePulito}» in tagliere**`,
+        "Portalo in tavola a temperatura ambiente, tagliato a scaglie non troppo sottili: così si sente la pasta e la nota che porta con sé, di latte, di erba o di legno.",
+        "**Il tagliere calabrese**",
+        `- Salumi: ${elencoSalumi}.`,
+        `- ${mieleInTavola}: un cucchiaino sopra la scaglia, il contrasto che in Calabria si fa da sempre.`,
+        "- Pane casereccio tostato e qualche oliva, per pulire il palato.",
+        "**In cucina, come lo usano qui**",
+        "Lo stesso formaggio è l'ingrediente che chiude i primi piatti della tradizione: grattugiato o sbriciolato a fine cottura su una fileja, sui maccheroni al ferretto, sulle lagane e ceci o su un piatto di pasta al sugo. Poco e solo alla fine: il suo compito è insaporire il piatto, non diventarne il protagonista.",
+        sezioneVino,
+      ].join("\n\n");
+    }
+
     return [
-      `**«${nomePulito}» si gusta al naturale**`,
-      "È un prodotto finito da tagliere: non si cucina e non va trasformato in ricetta. Si porta in tavola a temperatura ambiente, con un filo di olio extravergine a crudo.",
+      `**«${nomePulito}» in tavola**`,
+      "Apri il barattolo mezz'ora prima e portalo così com'è, con un filo di olio extravergine a crudo: la sapidità chiede pane, formaggio e un bicchiere di vino.",
       "**Il tagliere calabrese**",
       `- Salumi: ${elencoSalumi}.`,
       `- Formaggi: ${elencoFormaggi}.`,
+      `- Un cucchiaino di ${mieleInTavola}: la dolcezza smorza la sapidità e allunga il sorso.`,
       "- Pane casereccio tostato, di semola e con la crosta scura, e qualche oliva.",
-      "**L'ordine di degustazione**",
-      "Parti dal formaggio fresco, passa al salume, chiudi con la conserva: la sapidità prepara il sorso di vino.",
+      "**Come lo servo**",
+      "Parti dal formaggio fresco, passa al salume, chiudi sulla conserva: ogni boccone chiama il sorso successivo, e il vino torna pulito.",
       sezioneVino,
     ].join("\n\n");
   }
@@ -797,21 +858,21 @@ export function rispostaDeterministicaSchedaProdottoPino(
         : "Pecorino del Pollino, Pecorino Crotonese DOP e Caciocavallo Silano DOP";
     if (RE_MIELE_CONFETTURA.test(normalizza(nomePulito))) {
       return [
-        `**«${nomePulito}» si gusta a cucchiaio, mai cotto**`,
-        "È un prodotto di dispensa: si serve al naturale, senza cottura e senza scioglierlo in una preparazione.",
+        `**«${nomePulito}» sulla tavola calabrese**`,
+        "Un cucchiaio sopra una scaglia di formaggio stagionato, o sul pane tostato con la ricotta: è così che qui si apre il pasto, con il dolce che gira intorno al salato.",
         "**Con i formaggi calabresi**",
         `- ${elencoFormaggi}: la dolcezza contrasta la sapidità e la nota amara del formaggio.`,
         "- Pane casereccio tostato e noci, oppure una ricotta fresca.",
         "**A colazione**",
-        "- Yogurt bianco, ricotta fresca o pane tostato: porzioni piccole, il prodotto resta protagonista.",
+        "- Yogurt bianco, ricotta o pane tostato, in porzioni piccole: il miele resta il protagonista.",
         sezioneVino,
       ].join("\n\n");
     }
     return [
-      `**«${nomePulito}» è la chiusura del pasto**`,
-      eLiquoreProdottoPino(nomePulito, categoriaReale)
-        ? "È un liquore artigianale: si serve a fine pasto, in bicchierino piccolo, a temperatura ambiente o appena fresco."
-        : "È un dolce di dispensa: si serve al naturale, a fine pasto, senza cottura.",
+              `**«${nomePulito}» chiude la tavola**`,
+        eLiquoreProdottoPino(nomePulito, categoriaReale)
+          ? "In bicchierino piccolo, a temperatura ambiente o appena fresco: è il sorso che si beve in piedi, quando il pasto è finito e la conversazione continua."
+          : "Si porta in tavola a fine pasto, al naturale, con i dolci secchi calabresi.",
       "**Come servirlo**",
       "- A fine pasto con i dolci secchi calabresi, oppure con un formaggio stagionato per chi cerca il contrasto salato.",
       sezioneVino,
@@ -820,9 +881,9 @@ export function rispostaDeterministicaSchedaProdottoPino(
 
   if (gastronomia === "condimento_spezia") {
     return [
-      `**«${nomePulito}» è un condimento, non un piatto**`,
-      "Si usa a crudo o a fine cottura, in quantità piccole: il calore prolungato gli fa perdere profumo.",
-      "**Tre usi calabresi**",
+      `**«${nomePulito}»: poche gocce, tutto il profumo**`,
+      "In Calabria si dosa a occhio e si aggiunge all'ultimo, a crudo o appena spento il fuoco: il calore lungo porta via proprio quello che conta, il profumo.",
+      "**Tre usi di casa**",
       "- A crudo su una bruschetta di pane casereccio tostato, con pomodoro maturo.",
       "- A fine cottura sulle 'mpacchiuse di patate, appena spente sul fuoco.",
       "- A crudo su una zuppa di fagioli bianchi di Rotonda o su verdure grigliate.",
@@ -877,7 +938,7 @@ export function rispostaDeterministicaSchedaProdottoPino(
       ].join("\n")
     : [
         `**«${nomePulito}» in cucina**`,
-        "Il ricettario calabrese non ha una ricetta dedicata a questo prodotto: usalo in una preparazione tradizionale della sua zona, con pochi ingredienti e senza aggiunte moderne.",
+        "Per questo la cucina calabrese non ha un piatto suo: scegli una preparazione della zona, con pochi ingredienti e niente aggiunte moderne.",
       ].join("\n");
   return [bloccoRicetta, sezioneVino].join("\n\n");
 }

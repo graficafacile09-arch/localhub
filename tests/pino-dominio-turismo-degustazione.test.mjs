@@ -521,6 +521,8 @@ const CATALOGO_SCHEDA_PINO = [
     descrizione: "Vino dolce passito.",
   },
   { nome: "Giardiniera sotto aceto", slug: "giardiniera-sotto-aceto", categoria: "Conserve" },
+  { nome: "Melanzane sott'olio del Pollino", slug: "melanzane-sott-olio", categoria: "Conserve" },
+  { nome: "Miele di Castagno del Pollino", slug: "miele-castagno-pollino", categoria: "Alimentari" },
 ];
 
 test("scheda deterministica: Giardiniera sotto aceto è un tagliere, mai una ricetta", () => {
@@ -530,14 +532,17 @@ test("scheda deterministica: Giardiniera sotto aceto è un tagliere, mai una ric
     "Verdure sott'aceto",
     CATALOGO_SCHEDA_PINO
   );
-  assert.match(testo, /si gusta al naturale/i);
-  assert.match(testo, /non si cucina/i);
+  assert.match(testo, /«Giardiniera sotto aceto» in tavola/);
+  assert.match(testo, /portalo così com'è/i);
   assert.match(testo, /Il tagliere calabrese/);
   assert.match(testo, /Soppressata di Calabria DOP/);
   assert.match(testo, /Pecorino del Pollino/);
   assert.match(testo, /pane casereccio tostato/i);
   assert.match(testo, /CIRÒ DOC Rosso Classico Superiore/);
   assert.match(testo, /16-18 °C/);
+  // Il miele entra anche nel tagliere delle conserve.
+  assert.match(testo, /Miele di Castagno del Pollino/);
+  assert.match(testo, /Come lo servo/);
   assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Preparazione:/i);
 });
 
@@ -561,11 +566,71 @@ test("scheda deterministica: Miele con i formaggi calabresi e il Moscato", () =>
     "",
     CATALOGO_SCHEDA_PINO
   );
-  assert.match(testo, /si gusta a cucchiaio, mai cotto/i);
+  assert.match(testo, /«Miele di Castagno del Pollino» sulla tavola calabrese/);
   assert.match(testo, /Con i formaggi calabresi/);
   assert.match(testo, /Pecorino del Pollino/);
   assert.match(testo, /Moscato al governo di Saracena/);
   assert.match(testo, /10-12 °C/);
+});
+
+test("scheda deterministica: il salume apre il tagliere con formaggi, sott'oli e miele", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Soppressata di Calabria DOP",
+    "Salumi",
+    "",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /«Soppressata di Calabria DOP» al centro del tagliere/);
+  assert.match(testo, /Il tagliere calabrese/);
+  assert.match(testo, /Pecorino del Pollino/);
+  assert.match(testo, /Melanzane sott'olio del Pollino/);
+  assert.match(testo, /Miele di Castagno del Pollino/);
+  assert.match(testo, /confettura di cipolla/i);
+  assert.match(testo, /pane casereccio tostato/i);
+  assert.match(testo, /CIRÒ DOC Rosso Classico Superiore/);
+});
+
+test("scheda deterministica: il formaggio apre il tagliere e chiude i primi piatti", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Pecorino del Pollino",
+    "Formaggi",
+    "",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /Il tagliere calabrese/);
+  assert.match(testo, /Soppressata di Calabria DOP/);
+  assert.match(testo, /Miele di Castagno del Pollino/);
+  assert.match(testo, /grattugiato o sbriciolato a fine cottura/i);
+  assert.match(testo, /fileja/i);
+  assert.match(testo, /maccheroni al ferretto/i);
+  assert.match(testo, /lagane e ceci/i);
+  assert.match(testo, /insaporire il piatto/i);
+});
+
+test("scheda deterministica: nessuna frase robotica su «prodotto» e «cottura»", () => {
+  const casi = [
+    ["Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto"],
+    ["Soppressata di Calabria DOP", "Salumi", ""],
+    ["Pecorino del Pollino", "Formaggi", ""],
+    ["Miele di Castagno del Pollino", "Alimentari", ""],
+    ["Olio extravergine di oliva del Pollino", "Alimentari", ""],
+    ["CIRÒ DOC Rosso Classico Superiore", "Vini", ""],
+    ["Fileja", "Alimentari", ""],
+  ];
+  for (const [nome, categoria, descrizione] of casi) {
+    const testo = rispostaDeterministicaSchedaProdottoPino(
+      nome,
+      categoria,
+      descrizione,
+      CATALOGO_SCHEDA_PINO
+    );
+    assert.doesNotMatch(
+      testo,
+      /non si cucina|non va cucinat|non va trasformato in ricetta|prodotto finito da tagliere|prodotto da tagliere|mai cotto|non un piatto/i,
+      nome
+    );
+    assert.ok(testo.length > 120, `${nome}: testo troppo corto`);
+  }
 });
 
 test("scheda deterministica: un vino riceve servizio e piatto, mai una ricetta", () => {
@@ -658,7 +723,7 @@ test("scheda prodotto: il pulsante Ricette e abbinamenti non interroga il modell
       { role: "user", content: domandaProdottoPino("Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto") },
     ]);
     assert.match(conserva.risposta, /Il tagliere calabrese/);
-    assert.match(conserva.risposta, /L'ordine di degustazione/);
+    assert.match(conserva.risposta, /Come lo servo/);
     const vino = await chatConAssistente([
       { role: "user", content: domandaProdottoPino("CIRÒ DOC Rosso Classico Superiore", "Vini", "Vino rosso.") },
     ]);
