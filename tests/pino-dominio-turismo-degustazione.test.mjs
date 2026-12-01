@@ -19,6 +19,11 @@ import {
   tipologiaVinoPino,
 } from "../lib/assistente/prodotti-pino.ts";
 import { chatConAssistente } from "../lib/assistente/index.ts";
+import {
+  caricaSchedeVerificatePino,
+  rispostaMemoriaProdottoPino,
+  trovaSchedaVerificataPino,
+} from "../lib/assistente/memoria-prodotti-pino.ts";
 import { applicaLinkCatalogoInRisposta } from "../lib/assistente/auto-linker-testo.ts";
 import {
   RICETTARIO_CALABRESE,
@@ -202,9 +207,13 @@ test("ricotta affumicata del Pollino: resta un prodotto finito da tagliere", () 
   assert.equal(categoriaGastronomicaPino("Ricotta affumicata del Pollino"), "finito_tagliere");
   const blocco = bloccoGastronomiaProdottoPino("Ricotta affumicata del Pollino");
   assert.match(blocco, /<prodotto_finito_tagliere>/);
-  assert.match(blocco, /tagliere calabrese con salumi, formaggi stagionati/);
+  // La ricotta affumicata è un latticino: si porta in tavola come un formaggio,
+  // mai come una conserva da aprire.
+  assert.match(blocco, /formaggio calabrese/);
+  assert.match(blocco, /tagliere/i);
+  assert.doesNotMatch(blocco, /barattol/i);
   assert.doesNotMatch(blocco, /non si cucina|prodotto da tagliere/i);
-  assert.doesNotMatch(blocco, /latticino fresco|ricotta fresca|miele di castagno/i);
+  assert.doesNotMatch(blocco, /latticino fresco|ricotta fresca/i);
   assert.match(domandaProdottoPino("Ricotta affumicata del Pollino", "Formaggi"), /tagliere|degustazione/i);
   assert.doesNotMatch(domandaProdottoPino("Ricotta affumicata del Pollino", "Formaggi"), /Dammi una ricetta/i);
 });
@@ -746,8 +755,96 @@ test("scheda prodotto: il pulsante Ricette e abbinamenti non interroga il modell
     const vino = await chatConAssistente([
       { role: "user", content: domandaProdottoPino("CIRÒ DOC Rosso Classico Superiore", "Vini", "Vino rosso.") },
     ]);
-    assert.match(vino.risposta, /in tavola/);
-    assert.match(vino.risposta, /Servizio: 16-18 °C/);
+    // Il Cirò ha la scheda verificata in memoria, quindi la risposta parte da lì.
+    assert.match(vino.risposta, /Come si gusta/);
+    assert.match(vino.risposta, /Gaglioppo/);
+  } finally {
+    globalThis.fetch = fetchOriginale;
+  }
+});
+
+// ── Memoria Gastronomica Verificata, prodotto per prodotto ───────────────────
+
+const RE_FORMAGGIO_O_LATTICINO =
+  /formagg|latticin|ricotta|pecorin|cacioricott|caprin|caciocavall|felciat/i;
+
+test("memoria prodotti: ogni prodotto attivo ha una scheda verificata completa", async () => {
+  const schede = await caricaSchedeVerificatePino();
+  assert.ok(schede.size >= 100, `schede verificate: ${schede.size}`);
+  for (const scheda of schede.values()) {
+    assert.ok(scheda.naturaReale.trim().length > 20, `${scheda.nome}: natura reale assente`);
+    assert.ok(scheda.comeSiGusta.trim().length > 80, `${scheda.nome}: come si gusta assente`);
+    assert.doesNotMatch(
+      scheda.comeSiGusta,
+      /prodotto dimostrativo|eccellenza|ottimo con|ideale per ogni/i,
+      `${scheda.nome}: frase da template`
+    );
+    assert.ok(
+      scheda.abbinamentiConsigliati.prodotti.length > 0,
+      `${scheda.nome}: nessun prodotto abbinato`
+    );
+  }
+});
+
+test("memoria prodotti: Cacioricotta del Pollino è un formaggio, zero barattolo", async () => {
+  const scheda = await trovaSchedaVerificataPino("Cacioricotta del Pollino");
+  assert.ok(scheda, "scheda verificata del Cacioricotta assente");
+  assert.match(scheda.naturaReale, /formaggio/i);
+  assert.doesNotMatch(scheda.comeSiGusta, /barattol|conserva sott'olio/i);
+  const risposta = rispostaMemoriaProdottoPino(scheda, [
+    { nome: "Pane Casereccio di Cerchiara", slug: "pane-casereccio-cerchiara" },
+    { nome: "Terre di Cosenza DOC Pollino Rosso", slug: "pollino-rosso" },
+  ]);
+  assert.doesNotMatch(risposta, /barattol/i);
+  assert.match(risposta, /formaggio/i);
+  assert.match(risposta, /\[Pane Casereccio di Cerchiara\]\(\/prodotto\/pane-casereccio-cerchiara\)/);
+  assert.match(risposta, /\[Terre di Cosenza DOC Pollino Rosso\]\(\/prodotto\/pollino-rosso\)/);
+});
+
+test("memoria prodotti: nessun formaggio o latticino parla di barattoli", async () => {
+  const schede = await caricaSchedeVerificatePino();
+  for (const scheda of schede.values()) {
+    if (!RE_FORMAGGIO_O_LATTICINO.test(`${scheda.nome} ${scheda.naturaReale}`)) continue;
+    assert.doesNotMatch(scheda.comeSiGusta, /barattol|apri il barattolo/i, scheda.nome);
+  }
+});
+
+test("memoria prodotti: conserve, mieli, pasta e liquirizia hanno la scheda reale", async () => {
+  const attese = new Map([
+    ["Giardiniera di verdure del Pollino", /conserva.*agrodolce/i],
+    ["Miele di Castagno del Pollino", /miele di castagno/i],
+    ["Liquirizia di Calabria DOP", /liquirizia/i],
+    ["Stroncatura calabrese", /pasta/i],
+    ["Olive schiacciate alla calabrese", /conserva di olive/i],
+  ]);
+  for (const [nome, natura] of attese) {
+    const scheda = await trovaSchedaVerificataPino(nome);
+    assert.ok(scheda, `${nome}: scheda assente`);
+    assert.match(scheda.naturaReale, natura, `${nome}: natura reale sbagliata`);
+    assert.ok(scheda.abbinamentiConsigliati.prodotti.length > 0, `${nome}: abbinamenti assenti`);
+  }
+});
+
+test("scheda Cacioricotta: la risposta arriva dalla memoria verificata, senza modello", async () => {
+  const fetchOriginale = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    throw new Error(`rete disattivata nei test Pino: ${String(url)}`);
+  };
+  try {
+    const risposta = await chatConAssistente([
+      {
+        role: "user",
+        content: domandaProdottoPino(
+          "Cacioricotta del Pollino",
+          "Formaggi",
+          "Formaggio di latte ovino e caprino della tradizione del Pollino."
+        ),
+      },
+    ]);
+    assert.doesNotMatch(risposta.risposta, /barattol/i);
+    assert.doesNotMatch(risposta.risposta, /Apri il barattolo/i);
+    assert.match(risposta.risposta, /Come si gusta/);
+    assert.match(risposta.risposta, /formaggio/i);
   } finally {
     globalThis.fetch = fetchOriginale;
   }

@@ -242,6 +242,14 @@ export function rispostaFallbackMielePino(nome: string, categoria = ""): string 
 const RE_CONSERVA_PRONTA =
   /\b(?:sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|olive|pat[eé]|bruschett\w*|conserv\w*)\b/;
 
+/**
+ * Formaggi e latticini di ogni tipo. Il nome decide per primo: «Cacioricotta del
+ * Pollino» e «Butirro» non sono conserve, e non devono mai attivare il testo del
+ * barattolo qualunque sia la categoria del catalogo.
+ */
+const RE_FORMAGGIO_LATTICINO_PINO =
+  /\b(?:formagg\w*|cacioricott\w*|caciotta|casciotta|caciocavall\w*|pecorin\w*|ricott\w*|caprin\w*|felciat\w*|butirr\w*|provol\w*|scamorz\w*|toma|mozzarell\w*|giuncat\w*|primo sale|primosale|robiol\w*|gorgonzol\w*|grana|parmigian\w*)\b/;
+
 /** Latticini freschi tipici da degustazione al naturale. */
 const RE_LATTICINO_FRESCO = /\b(?:felciat\w*|ricotta fresca|ricotta normale)\b/;
 
@@ -319,20 +327,30 @@ export function bloccoGastronomiaProdottoPino(
     ].join("\n");
   }
   const testo = normalizza(nome);
+  // Formaggi e latticini prima delle conserve: nessun formaggio si apre come un barattolo.
+  if (RE_FORMAGGIO_LATTICINO_PINO.test(testo)) {
+    if (RE_LATTICINO_FRESCO.test(testo)) {
+      return [
+        "<prodotto_finito_tagliere>",
+        `«${nome}» è un latticino fresco: si gusta al naturale, con il pane caldo e un filo d'olio.`,
+        "Proponi come gustarlo al naturale: su pane casereccio caldo, con un filo di olio EVO calabrese e pepe nero, oppure con miele di castagno o di sulla del Pollino.",
+        "Puoi citare al massimo un utilizzo tradizionale reale con la ricotta fresca (ravioli ripieni di ricotta, pasta fresca con ricotta).",
+        "</prodotto_finito_tagliere>",
+      ].join("\n");
+    }
+    return [
+      "<prodotto_finito_tagliere>",
+      `«${nome}» è un formaggio calabrese: si porta in tavola a temperatura ambiente, a scaglie o a fette, e si gusta con il pane casereccio e un filo d'olio.`,
+      "In tagliere sta accanto ai salumi calabresi (soppressata o capocollo di Calabria DOP, salsiccia stagionata), alle conserve del catalogo (giardiniera, melanzane sott'olio, olive schiacciate) e a un cucchiaino di miele di castagno o di sulla del Pollino.",
+      "In cucina, dove la tradizione lo prevede, si grattugia o si sbriciola a fine cottura su fileja, maccheroni al ferretto, lagane e ceci o pasta al sugo; i formaggi freschi si servono anche con olio, pepe e pane caldo.",
+      "</prodotto_finito_tagliere>",
+    ].join("\n");
+  }
   if (RE_CONSERVA_PRONTA.test(testo)) {
     return [
       "<prodotto_finito_tagliere>",
       `«${nome}» si porta in tavola così com'è, come antipasto, con un filo d'olio a crudo.`,
       "Portala su un tagliere calabrese, accanto ai salumi calabresi (soppressata o capocollo di Calabria DOP, salsiccia stagionata, pancetta) e ai formaggi stagionati calabresi (Pecorino del Pollino, Pecorino Crotonese DOP, Caciocavallo Silano DOP, Ricotta affumicata), con pane casereccio tostato e un vino calabrese DOC/IGT abbinato.",
-      "</prodotto_finito_tagliere>",
-    ].join("\n");
-  }
-  if (RE_LATTICINO_FRESCO.test(testo)) {
-    return [
-      "<prodotto_finito_tagliere>",
-      `«${nome}» è un latticino fresco: si gusta al naturale, con il pane caldo e un filo d'olio.`,
-      "Proponi come gustarlo al naturale: su pane casereccio caldo, con un filo di olio EVO calabrese e pepe nero, oppure con miele di castagno o di sulla del Pollino.",
-      "Puoi citare al massimo un utilizzo tradizionale reale con la ricotta fresca (ravioli ripieni di ricotta, pasta fresca con ricotta).",
       "</prodotto_finito_tagliere>",
     ].join("\n");
   }
@@ -641,9 +659,8 @@ export type ProdottoSchedaPino = {
 const RE_SALUME_SCHEDA_PINO =
   /\b(?:soppressat|capocoll|salsicc|pancett|guanciale|spianat|salum)\w*/;
 
-/** Formaggi del catalogo, stagionati e freschi. */
-const RE_FORMAGGIO_SCHEDA_PINO =
-  /\b(?:pecorin|caciocavall|ricott|caprin|felciat|formagg|provol|scamorz|toma)\w*/;
+/** Formaggi del catalogo, stagionati e freschi: la stessa lista dei latticini. */
+const RE_FORMAGGIO_SCHEDA_PINO = RE_FORMAGGIO_LATTICINO_PINO;
 
 /** Vini e liquori dolci: mieli, confetture e fine pasto. */
 const RE_BEVANDA_DOLCE_SCHEDA_PINO = /(?:passit|moscat|governo|zibibbo|liquor|amar)/;
@@ -831,9 +848,14 @@ export function rispostaDeterministicaSchedaProdottoPino(
       ].join("\n\n");
     }
 
+    // Il barattolo vale solo per una conserva: taralli, paté e prodotti da forno
+    // si portano in tavola così come sono.
+    const eConservaInBarattolo = RE_CONSERVA_PRONTA.test(nomeNormalizzato);
     return [
       `**«${nomePulito}» in tavola**`,
-      "Apri il barattolo mezz'ora prima e portalo così com'è, con un filo di olio extravergine a crudo: la sapidità chiede pane, formaggio e un bicchiere di vino.",
+      eConservaInBarattolo
+        ? "Apri il barattolo mezz'ora prima e portalo così com'è, con un filo di olio extravergine a crudo: la sapidità chiede pane, formaggio e un bicchiere di vino."
+        : "Portalo in tavola così com'è, a temperatura ambiente e con del pane casereccio tostato accanto: si gusta da solo, senza cottura e senza condimenti che coprano il sapore.",
       "**Il tagliere calabrese**",
       `- Salumi: ${elencoSalumi}.`,
       `- Formaggi: ${elencoFormaggi}.`,

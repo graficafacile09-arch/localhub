@@ -223,6 +223,10 @@ import {
   rispostaDeterministicaSchedaProdottoPino,
   rispostaFallbackMielePino,
 } from "./prodotti-pino";
+import {
+  rispostaMemoriaProdottoPino,
+  trovaSchedaVerificataPino,
+} from "./memoria-prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
 import {
   rilevaDomandaAggregata,
@@ -4069,9 +4073,18 @@ export async function chatConAssistente(
     // inventati: i prodotti citati sono quelli del catalogo del turno.
     const catalogoAttivo = await caricaProdottiAttiviCatalogo();
     const nomeSchedaProdotto = nomeProdottoDaDomandaScheda(domanda);
+    // La scheda verificata della memoria prodotto-per-prodotto viene prima di
+    // tutto: niente regole generiche, niente strafalcioni. Il fallback
+    // deterministico resta solo per i prodotti nuovi, non ancora arricchiti.
+    const schedaMemoriaProdotto =
+      nomeSchedaProdotto && !itinerarioNaturalistico
+        ? await trovaSchedaVerificataPino(nomeSchedaProdotto)
+        : null;
     const rispostaSchedaDeterministica =
       nomeSchedaProdotto && !itinerarioNaturalistico
-        ? rispostaDeterministicaSchedaProdottoPino(nomeSchedaProdotto, "", "", catalogoAttivo)
+        ? schedaMemoriaProdotto
+          ? rispostaMemoriaProdottoPino(schedaMemoriaProdotto, catalogoAttivo)
+          : rispostaDeterministicaSchedaProdottoPino(nomeSchedaProdotto, "", "", catalogoAttivo)
         : null;
     const testoChef = rispostaSchedaDeterministica
       ? rispostaSchedaDeterministica
