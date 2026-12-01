@@ -14,9 +14,12 @@ import {
   categoriaProdottoPino,
   classificaProdottoGastronomiaPino,
   domandaProdottoPino,
+  rispostaDeterministicaSchedaProdottoPino,
   rispostaFallbackMielePino,
   tipologiaVinoPino,
 } from "../lib/assistente/prodotti-pino.ts";
+import { chatConAssistente } from "../lib/assistente/index.ts";
+import { applicaLinkCatalogoInRisposta } from "../lib/assistente/auto-linker-testo.ts";
 import {
   RICETTARIO_CALABRESE,
   cercaRicettaTradizionaleCalabrese,
@@ -495,4 +498,173 @@ test("Compattezza del prompt per una conserva: nessuna ricetta cucinata iniettat
   const blocco = bloccoGastronomiaProdottoPino("Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto");
   assert.ok(blocco.length < 1200, `blocco troppo lungo: ${blocco.length}`);
   assert.doesNotMatch(blocco, /ingredienti|preparazione|dosi per/i);
+});
+
+// ── Risposta deterministica della scheda prodotto (zero modello) ─────────────
+
+/** Catalogo minimo del turno: salumi, formaggi, due vini e il prodotto aperto. */
+const CATALOGO_SCHEDA_PINO = [
+  { nome: "Soppressata di Calabria DOP", slug: "soppressata-calabria-dop", categoria: "Salumi" },
+  { nome: "Capocollo di Calabria DOP", slug: "capocollo-calabria-dop", categoria: "Salumi" },
+  { nome: "Pecorino del Pollino", slug: "pecorino-pollino", categoria: "Formaggi" },
+  { nome: "Caciocavallo Silano DOP", slug: "caciocavallo-silano-dop", categoria: "Formaggi" },
+  {
+    nome: "CIRÒ DOC Rosso Classico Superiore",
+    slug: "ciro-doc-rosso",
+    categoria: "Vini",
+    descrizione: "Vino rosso calabrese.",
+  },
+  {
+    nome: "Moscato al governo di Saracena",
+    slug: "moscato-saracena",
+    categoria: "Vini",
+    descrizione: "Vino dolce passito.",
+  },
+  { nome: "Giardiniera sotto aceto", slug: "giardiniera-sotto-aceto", categoria: "Conserve" },
+];
+
+test("scheda deterministica: Giardiniera sotto aceto è un tagliere, mai una ricetta", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Giardiniera sotto aceto",
+    "Conserve",
+    "Verdure sott'aceto",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /si gusta al naturale/i);
+  assert.match(testo, /non si cucina/i);
+  assert.match(testo, /Il tagliere calabrese/);
+  assert.match(testo, /Soppressata di Calabria DOP/);
+  assert.match(testo, /Pecorino del Pollino/);
+  assert.match(testo, /pane casereccio tostato/i);
+  assert.match(testo, /CIRÒ DOC Rosso Classico Superiore/);
+  assert.match(testo, /16-18 °C/);
+  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Preparazione:/i);
+});
+
+test("scheda deterministica: Melanzane nell'olio vanno al tagliere, non in padella", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Melanzane nell'olio",
+    "Alimentari",
+    "Melanzane a fette conservate in olio",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /Il tagliere calabrese/);
+  assert.match(testo, /olio extravergine a crudo/i);
+  assert.match(testo, /Il vino abbinato/);
+  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Preparazione:/i);
+});
+
+test("scheda deterministica: Miele con i formaggi calabresi e il Moscato", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Miele di Castagno del Pollino",
+    "Alimentari",
+    "",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /si gusta a cucchiaio, mai cotto/i);
+  assert.match(testo, /Con i formaggi calabresi/);
+  assert.match(testo, /Pecorino del Pollino/);
+  assert.match(testo, /Moscato al governo di Saracena/);
+  assert.match(testo, /10-12 °C/);
+});
+
+test("scheda deterministica: un vino riceve servizio e piatto, mai una ricetta", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "CIRÒ DOC Rosso Classico Superiore",
+    "Vini",
+    "Vino rosso calabrese.",
+    CATALOGO_SCHEDA_PINO
+  );
+  assert.match(testo, /«CIRÒ DOC Rosso Classico Superiore» in tavola/);
+  assert.match(testo, /Servizio: 16-18 °C/);
+  assert.match(testo, /Il piatto calabrese/);
+  assert.match(testo, /Soppressata di Calabria DOP/);
+  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Preparazione:/i);
+});
+
+test("scheda deterministica: i prodotti citati diventano link e card con l'auto-linker", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino(
+    "Giardiniera sotto aceto",
+    "Conserve",
+    "Verdure sott'aceto",
+    CATALOGO_SCHEDA_PINO
+  );
+  // Nessun link cucito a mano: li crea il linker, che è anche quello che
+  // restituisce i prodotti da mostrare nelle card cliccabili.
+  assert.doesNotMatch(testo, /\]\(\/prodotto\//);
+  const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+    testo,
+    CATALOGO_SCHEDA_PINO,
+    { slugEscluso: "giardiniera-sotto-aceto" }
+  );
+  assert.match(testoArricchito, /\[Soppressata di Calabria DOP\]\(\/prodotto\/soppressata-calabria-dop\)/);
+  assert.match(testoArricchito, /\[Pecorino del Pollino\]\(\/prodotto\/pecorino-pollino\)/);
+  const slugs = prodottiCollegati.map((p) => p.slug);
+  assert.ok(slugs.includes("soppressata-calabria-dop"), String(slugs));
+  assert.ok(slugs.includes("pecorino-pollino"), String(slugs));
+  // Il prodotto aperto nella scheda non si auto-linka né diventa card.
+  assert.ok(!slugs.includes("giardiniera-sotto-aceto"), String(slugs));
+});
+
+test("scheda deterministica: Liquirizia porta la ricetta del ricettario e il vino", () => {
+  const nome = "Liquirizia di Calabria DOP";
+  const testo = rispostaDeterministicaSchedaProdottoPino(nome, "Alimentari", "", CATALOGO_SCHEDA_PINO);
+  const ricette = ricettePerProdotto(nome);
+  assert.ok(ricette.length > 0, `ricette trovate: ${ricette.length}`);
+  assert.ok(testo.includes(ricette[0].titolo), testo.slice(0, 120));
+  assert.match(testo, /Ingredienti \(4 persone\)/);
+  assert.match(testo, /Preparazione:/);
+  assert.match(testo, /Il vino abbinato/);
+});
+
+test("scheda deterministica: Pasta e legumi, ricetta tradizionale e vino calabrese", () => {
+  for (const nome of ["Fileja", "Fagioli bianchi di Rotonda"]) {
+    const testo = rispostaDeterministicaSchedaProdottoPino(nome, "Alimentari", "", CATALOGO_SCHEDA_PINO);
+    const ricette = ricettePerProdotto(nome);
+    assert.ok(ricette.length > 0, `${nome}: ricette trovate ${ricette.length}`);
+    assert.ok(testo.includes(ricette[0].titolo), `${nome}: ricetta assente`);
+    assert.match(testo, /Ingredienti \(4 persone\)/, nome);
+    assert.match(testo, /Il vino abbinato/, nome);
+    assert.match(testo, /°C/, nome);
+  }
+});
+
+test("scheda deterministica: senza catalogo restano i nomi della tradizione, mai un vino inventato", () => {
+  const testo = rispostaDeterministicaSchedaProdottoPino("Giardiniera sotto aceto", "Conserve", "");
+  assert.match(testo, /Soppressata di Calabria DOP/);
+  assert.match(testo, /Pecorino del Pollino/);
+  assert.match(testo, /Cirò/);
+  assert.doesNotMatch(testo, /\/prodotto\//);
+});
+
+test("carciofini: conserva salata da tagliere, non ortaggio da cucinare", () => {
+  assert.equal(categoriaGastronomicaPino("Carciofini di Calabria", "Conserve", ""), "finito_tagliere");
+  assert.equal(categoriaGastronomicaPino("Carciofini sott'olio"), "finito_tagliere");
+  assert.equal(categoriaGastronomicaPino("Carciofini"), "finito_tagliere");
+  assert.match(bloccoGastronomiaProdottoPino("Carciofini"), /non si cucina/i);
+});
+
+// ── Il turno della scheda non passa dal modello ─────────────────────────────
+
+test("scheda prodotto: il pulsante Ricette e abbinamenti non interroga il modello", async () => {
+  // Rete spenta: se il turno chiamasse Groq, la risposta cadrebbe nel paracadute
+  // e perderebbe le sezioni deterministiche qui verificate.
+  const fetchOriginale = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    throw new Error(`rete disattivata nei test Pino: ${String(url)}`);
+  };
+  try {
+    const conserva = await chatConAssistente([
+      { role: "user", content: domandaProdottoPino("Giardiniera sotto aceto", "Conserve", "Verdure sott'aceto") },
+    ]);
+    assert.match(conserva.risposta, /Il tagliere calabrese/);
+    assert.match(conserva.risposta, /L'ordine di degustazione/);
+    const vino = await chatConAssistente([
+      { role: "user", content: domandaProdottoPino("CIRÒ DOC Rosso Classico Superiore", "Vini", "Vino rosso.") },
+    ]);
+    assert.match(vino.risposta, /in tavola/);
+    assert.match(vino.risposta, /Servizio: 16-18 °C/);
+  } finally {
+    globalThis.fetch = fetchOriginale;
+  }
 });

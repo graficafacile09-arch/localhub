@@ -14,7 +14,11 @@
  * le istruzioni del prompt restano coerenti tra loro.
  */
 
-import { formattaRicetteIngredientePerPrompt } from "./ricettario-calabrese";
+import {
+  cercaRicettaTradizionaleCalabrese,
+  formattaRicetteIngredientePerPrompt,
+  ricettePerProdotto,
+} from "./ricettario-calabrese";
 
 /** Famiglia del prodotto, nell'ordine in cui va verificata. */
 export type CategoriaProdottoPino = "dolce" | "vino" | "alimento";
@@ -63,7 +67,7 @@ export type CategoriaGastronomicaPino =
  * conserve salate. Si degustano al naturale, mai si cucinano.
  */
 const RE_FINITO_TAGLIERE =
-  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|olive|pat[eé]|bruschett\w*|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
+  /\b(?:pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*|formaggi\w*|soppressat\w*|salsicc\w*|capocoll\w*|pancett\w*|gammun\w*|guanciale|vuccalar\w*|salumi?|sott'?oli\w*|sottoli|sott'?acet\w*|sottacet\w*|sotto aceto|sotto olio|in agrodolce|nell'?olio|in olio|giardinier\w*|carciofin\w*|olive|pat[eé]|bruschett\w*|conserv\w*|pomodor\w* secch\w*|pomodorin\w* secch\w*|tarall\w*)\b/;
 
 /**
  * Finito dolce o dispensa: miele, confetture, liquori, dolci pronti, fichi secchi
@@ -623,4 +627,257 @@ export function bloccoAlimentoDaCucinarePino(query: string): string {
     "- Se il catalogo non ha una ricetta specifica del prodotto, NON dire «non ho trovato ricette»: scegli subito una ricetta tradizionale calabrese collaudata, per esempio Frittata calabrese con Cipolla bianca di Castrovillari e Pecorino del Pollino, Cipolle bianche di Castrovillari ripiene al forno oppure Spaghetti con cipolla bianca stufata e guanciale.",
     "- Non chiudere con domande o rinvii: la risposta è completa e auto-sufficiente.",
   ].join("\n");
+}
+
+/** Prodotto del catalogo nella forma minima che serve alla risposta di scheda. */
+export type ProdottoSchedaPino = {
+  nome: string;
+  slug: string;
+  categoria?: string | null;
+  descrizione?: string | null;
+};
+
+/** Salumi del catalogo: l'ossatura del tagliere calabrese. */
+const RE_SALUME_SCHEDA_PINO =
+  /\b(?:soppressat|capocoll|salsicc|pancett|guanciale|spianat|salum)\w*/;
+
+/** Formaggi del catalogo, stagionati e freschi. */
+const RE_FORMAGGIO_SCHEDA_PINO =
+  /\b(?:pecorin|caciocavall|ricott|caprin|felciat|formagg|provol|scamorz|toma)\w*/;
+
+/** Vini e liquori dolci: mieli, confetture e fine pasto. */
+const RE_BEVANDA_DOLCE_SCHEDA_PINO = /(?:passit|moscat|governo|zibibbo|liquor|amar)/;
+
+/** Vini da tavola: chiudono un tagliere o una ricetta. */
+const RE_BEVANDA_SALATA_SCHEDA_PINO =
+  /(?:cir[oò]|gaglioppo|magliocco|pollino|savuto|bivongi|verbicaro|rosso|rosato|doc|igp)/;
+
+/** Servizio della bottiglia, ricavato dalla tipologia del vino. */
+function servizioVinoPino(nome: string, descrizione = ""): string {
+  return ABBINAMENTI_VINO_PINO[tipologiaVinoPino(nome, descrizione)].servizio;
+}
+
+/** Prodotti del catalogo che rispettano il filtro; il prodotto aperto resta fuori. */
+function pescaSchedaPino(
+  catalogo: readonly ProdottoSchedaPino[],
+  filtro: (prodotto: ProdottoSchedaPino) => boolean,
+  nomeEscluso: string,
+  limite: number
+): ProdottoSchedaPino[] {
+  return catalogo
+    .filter(
+      (prodotto) =>
+        Boolean(prodotto?.slug) &&
+        normalizza(prodotto.nome) !== nomeEscluso &&
+        filtro(prodotto)
+    )
+    .slice(0, limite);
+}
+
+/** Bottiglia reale del catalogo: dolce per mieli e dessert, da tavolo per il salato. */
+function vinoSchedaPino(
+  catalogo: readonly ProdottoSchedaPino[],
+  nomeEscluso: string,
+  dolce: boolean
+): ProdottoSchedaPino | null {
+  const bevande = catalogo.filter(
+    (prodotto) =>
+      Boolean(prodotto?.slug) &&
+      normalizza(prodotto.nome) !== nomeEscluso &&
+      categoriaProdottoPino(prodotto.nome, prodotto.categoria ?? "") === "vino"
+  );
+  const preferenza = dolce ? RE_BEVANDA_DOLCE_SCHEDA_PINO : RE_BEVANDA_SALATA_SCHEDA_PINO;
+  return (
+    bevande.find((prodotto) =>
+      preferenza.test(normalizza(`${prodotto.nome} ${prodotto.categoria ?? ""}`))
+    ) ??
+    bevande[0] ??
+    null
+  );
+}
+
+/** Il prodotto della scheda dentro il catalogo del turno, se c'è. */
+export function trovaProdottoSchedaPino(
+  nome: string,
+  catalogo: readonly ProdottoSchedaPino[]
+): ProdottoSchedaPino | null {
+  const cercato = normalizza(nome);
+  if (!cercato) return null;
+  const esatto = catalogo.find((prodotto) => normalizza(prodotto.nome) === cercato);
+  if (esatto) return esatto;
+  return (
+    catalogo.find((prodotto) => {
+      const candidato = normalizza(prodotto.nome);
+      return Boolean(candidato) && (candidato.includes(cercato) || cercato.includes(candidato));
+    }) ?? null
+  );
+}
+
+/**
+ * Risposta della scheda prodotto scritta SENZA modello: stessa struttura e
+ * stesso tono per ogni categoria gastronomica, zero invenzioni e nessuna
+ * chiamata a Groq (niente timeout, niente HTTP 413). I prodotti citati arrivano
+ * dal catalogo del turno; quando il catalogo non li ha restano i nomi della
+ * tradizione calabrese, mai un abbinamento inventato.
+ */
+export function rispostaDeterministicaSchedaProdottoPino(
+  nome: string,
+  categoria = "",
+  descrizione = "",
+  catalogo: readonly ProdottoSchedaPino[] = []
+): string {
+  const nomePulito = String(nome ?? "").trim();
+  const inCatalogo = trovaProdottoSchedaPino(nomePulito, catalogo);
+  const categoriaReale = categoria || inCatalogo?.categoria || "";
+  const descrizioneReale = descrizione || inCatalogo?.descrizione || "";
+  const nomeEscluso = normalizza(inCatalogo?.nome ?? nomePulito);
+  const gastronomia = categoriaGastronomicaPino(nomePulito, categoriaReale, descrizioneReale);
+  const dolceDispensa = gastronomia === "finito_dolce_dispensa";
+  const vino = vinoSchedaPino(catalogo, nomeEscluso, dolceDispensa);
+  const sezioneVino = vino
+    ? [
+        "**Il vino abbinato**",
+        `${vino.nome}, da servire a ${servizioVinoPino(vino.nome, vino.descrizione ?? "")}: ${
+          dolceDispensa
+            ? "la sua dolcezza accompagna il prodotto senza coprirlo."
+            : "freschezza e tannino puliscono il palato dalla sapidità."
+        }`,
+      ].join("\n")
+    : [
+        "**Il vino abbinato**",
+        dolceDispensa
+          ? "Un Moscato al Governo di Saracena o un passito calabrese, servito fresco."
+          : "Un vino calabrese DOC/IGT: un Cirò rosso per il tagliere, un rosato del Pollino per la ricetta.",
+      ].join("\n");
+
+  if (gastronomia === "finito_tagliere") {
+    const salumi = pescaSchedaPino(
+      catalogo,
+      (prodotto) => RE_SALUME_SCHEDA_PINO.test(normalizza(prodotto.nome)),
+      nomeEscluso,
+      2
+    );
+    const formaggi = pescaSchedaPino(
+      catalogo,
+      (prodotto) => RE_FORMAGGIO_SCHEDA_PINO.test(normalizza(prodotto.nome)),
+      nomeEscluso,
+      3
+    );
+    const elencoSalumi =
+      salumi.length > 0
+        ? salumi.map((prodotto) => prodotto.nome).join(", ")
+        : "Soppressata di Calabria DOP, Capocollo di Calabria DOP e salsiccia stagionata";
+    const elencoFormaggi =
+      formaggi.length > 0
+        ? formaggi.map((prodotto) => prodotto.nome).join(", ")
+        : "Pecorino del Pollino, Pecorino Crotonese DOP e Caciocavallo Silano DOP";
+    return [
+      `**«${nomePulito}» si gusta al naturale**`,
+      "È un prodotto finito da tagliere: non si cucina e non va trasformato in ricetta. Si porta in tavola a temperatura ambiente, con un filo di olio extravergine a crudo.",
+      "**Il tagliere calabrese**",
+      `- Salumi: ${elencoSalumi}.`,
+      `- Formaggi: ${elencoFormaggi}.`,
+      "- Pane casereccio tostato, di semola e con la crosta scura, e qualche oliva.",
+      "**L'ordine di degustazione**",
+      "Parti dal formaggio fresco, passa al salume, chiudi con la conserva: la sapidità prepara il sorso di vino.",
+      sezioneVino,
+    ].join("\n\n");
+  }
+
+  if (dolceDispensa) {
+    const formaggi = pescaSchedaPino(
+      catalogo,
+      (prodotto) => RE_FORMAGGIO_SCHEDA_PINO.test(normalizza(prodotto.nome)),
+      nomeEscluso,
+      3
+    );
+    const elencoFormaggi =
+      formaggi.length > 0
+        ? formaggi.map((prodotto) => prodotto.nome).join(", ")
+        : "Pecorino del Pollino, Pecorino Crotonese DOP e Caciocavallo Silano DOP";
+    if (RE_MIELE_CONFETTURA.test(normalizza(nomePulito))) {
+      return [
+        `**«${nomePulito}» si gusta a cucchiaio, mai cotto**`,
+        "È un prodotto di dispensa: si serve al naturale, senza cottura e senza scioglierlo in una preparazione.",
+        "**Con i formaggi calabresi**",
+        `- ${elencoFormaggi}: la dolcezza contrasta la sapidità e la nota amara del formaggio.`,
+        "- Pane casereccio tostato e noci, oppure una ricotta fresca.",
+        "**A colazione**",
+        "- Yogurt bianco, ricotta fresca o pane tostato: porzioni piccole, il prodotto resta protagonista.",
+        sezioneVino,
+      ].join("\n\n");
+    }
+    return [
+      `**«${nomePulito}» è la chiusura del pasto**`,
+      eLiquoreProdottoPino(nomePulito, categoriaReale)
+        ? "È un liquore artigianale: si serve a fine pasto, in bicchierino piccolo, a temperatura ambiente o appena fresco."
+        : "È un dolce di dispensa: si serve al naturale, a fine pasto, senza cottura.",
+      "**Come servirlo**",
+      "- A fine pasto con i dolci secchi calabresi, oppure con un formaggio stagionato per chi cerca il contrasto salato.",
+      sezioneVino,
+    ].join("\n\n");
+  }
+
+  if (gastronomia === "condimento_spezia") {
+    return [
+      `**«${nomePulito}» è un condimento, non un piatto**`,
+      "Si usa a crudo o a fine cottura, in quantità piccole: il calore prolungato gli fa perdere profumo.",
+      "**Tre usi calabresi**",
+      "- A crudo su una bruschetta di pane casereccio tostato, con pomodoro maturo.",
+      "- A fine cottura sulle 'mpacchiuse di patate, appena spente sul fuoco.",
+      "- A crudo su una zuppa di fagioli bianchi di Rotonda o su verdure grigliate.",
+      sezioneVino,
+    ].join("\n\n");
+  }
+
+  if (gastronomia === "vino_abbinamento") {
+    const tipo = tipologiaVinoPino(nomePulito, descrizioneReale);
+    const abbinamento = ABBINAMENTI_VINO_PINO[tipo];
+    const dalCatalogo = [
+      ...pescaSchedaPino(
+        catalogo,
+        (prodotto) => RE_SALUME_SCHEDA_PINO.test(normalizza(prodotto.nome)),
+        nomeEscluso,
+        1
+      ),
+      ...pescaSchedaPino(
+        catalogo,
+        (prodotto) => RE_FORMAGGIO_SCHEDA_PINO.test(normalizza(prodotto.nome)),
+        nomeEscluso,
+        2
+      ),
+      ...pescaSchedaPino(
+        catalogo,
+        (prodotto) => RE_CONSERVA_PRONTA.test(normalizza(prodotto.nome)),
+        nomeEscluso,
+        1
+      ),
+    ].map((prodotto) => prodotto.nome);
+    return [
+      `**«${nomePulito}» in tavola**`,
+      `- Servizio: ${abbinamento.servizio}.`,
+      `- Abbinamenti naturali: ${abbinamento.abbinamenti}.`,
+      "**Il piatto calabrese**",
+      `- ${abbinamento.piatto}.`,
+      dalCatalogo.length > 0 ? `- Dal catalogo: ${dalCatalogo.join(", ")}.` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+  }
+
+  const ricette = ricettePerProdotto(nomePulito);
+  const ricetta = ricette[0] ?? cercaRicettaTradizionaleCalabrese(nomePulito, nomePulito);
+  const bloccoRicetta = ricetta
+    ? [
+        `**La ricetta: ${ricetta.titolo}**`,
+        `- *Ingredienti (4 persone):* ${ricetta.ingredienti.join(", ")}.`,
+        `- *Preparazione:* ${ricetta.preparazione
+          .map((passo, indice) => `${indice + 1}) ${passo}`)
+          .join(" ")}`,
+      ].join("\n")
+    : [
+        `**«${nomePulito}» in cucina**`,
+        "Il ricettario calabrese non ha una ricetta dedicata a questo prodotto: usalo in una preparazione tradizionale della sua zona, con pochi ingredienti e senza aggiunte moderne.",
+      ].join("\n");
+  return [bloccoRicetta, sezioneVino].join("\n\n");
 }

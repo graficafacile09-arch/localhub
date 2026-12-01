@@ -220,6 +220,7 @@ import {
   bloccoGastronomiaProdottoPino,
   categoriaGastronomicaPino,
   ricettaFallbackPerVino,
+  rispostaDeterministicaSchedaProdottoPino,
   rispostaFallbackMielePino,
 } from "./prodotti-pino";
 import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
@@ -4063,7 +4064,18 @@ export async function chatConAssistente(
             )
             .join("\n")}\n</suggerimenti_catalogo>`
         : "";
-    const testoChef = await componiRispostaChefPino({
+    // Scheda prodotto: risposta deterministica, scritta senza modello. Zero
+    // chiamate a Groq, quindi zero timeout, zero HTTP 413 e zero abbinamenti
+    // inventati: i prodotti citati sono quelli del catalogo del turno.
+    const catalogoAttivo = await caricaProdottiAttiviCatalogo();
+    const nomeSchedaProdotto = nomeProdottoDaDomandaScheda(domanda);
+    const rispostaSchedaDeterministica =
+      nomeSchedaProdotto && !itinerarioNaturalistico
+        ? rispostaDeterministicaSchedaProdottoPino(nomeSchedaProdotto, "", "", catalogoAttivo)
+        : null;
+    const testoChef = rispostaSchedaDeterministica
+      ? rispostaSchedaDeterministica
+      : await componiRispostaChefPino({
       systemPrompt: systemPromptPino,
       storico,
       blocchi: [
@@ -4114,7 +4126,11 @@ export async function chatConAssistente(
       !itinerarioNaturalistico &&
       famigliaChef === "vino" &&
       mancaRicettaAlimento(rispostaChefSicura);
-    const rispostaConRicetta = rispostaSenzaRicetta
+    // La risposta della scheda è già completa e verificata: nessun paracadute
+    // deve sostituirla con una ricetta o un testo di riserva.
+    const rispostaConRicetta = rispostaSchedaDeterministica
+      ? rispostaSchedaDeterministica
+      : rispostaSenzaRicetta
       ? ricettaTradizionale
         ? componiRicettaTradizionalePino(ricettaTradizionale)
         : ricettaCalabreseDiRiserva(nomeProdottoChef)
@@ -4131,7 +4147,6 @@ export async function chatConAssistente(
     // Garanzia universale e inaggirabile: ogni alimento o dolce chiude con un
     // vino o liquore REALE del catalogo attivo (nome + categoria, non la
     // descrizione), con link e card, anche se il testo linka altri prodotti.
-    const catalogoAttivo = await caricaProdottiAttiviCatalogo();
     const { risposta: rispostaPrimaDelLink, vinoScelto } = itinerarioNaturalisticoSenzaCibo
       ? { risposta: rispostaConRicetta, vinoScelto: null }
       : garantisciVinoAbbinatoPino({
