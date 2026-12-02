@@ -23,9 +23,16 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   es: "Spanish",
 };
 
-/** Modello veloce per la traduzione (~0,6 s con reasoning low). */
-const MODELLO_TRADUZIONE = "openai/gpt-oss-20b";
+/**
+ * Modello di traduzione. Il 120b traduce in modo affidabile anche i testi
+ * lunghi e strutturati (ricette con ingredienti, preparazione, nota sommelier):
+ * il 20b su questi testi restituiva a volte l'italiano invariato (soprattutto
+ * per fr/de/es), quindi la ricetta arrivava al browser non tradotta.
+ */
+const MODELLO_TRADUZIONE = "openai/gpt-oss-120b";
 const TIMEOUT_TRADUZIONE_MS = 8_000;
+/** Tentativi massimi quando il modello ricopia il testo italiano. */
+const TENTATIVI_TRADUZIONE = 2;
 
 /** Pausa minima tra due chiamate Groq consecutive della coda. */
 const PAUSA_MIN_MS = 350;
@@ -68,6 +75,16 @@ export function enqueueGroqTranslation(params: CallGroqTextParams): Promise<stri
   // La coda prosegue anche se una chiamata fallisce.
   codaInCorso = esecuzione.catch(() => undefined);
   return esecuzione;
+}
+
+/**
+ * Vero quando il modello ha ricopiato l'originale invece di tradurlo: la
+ * traduzione di un testo italiano non può coincidere parola per parola con la
+ * fonte (spazi e ritorni a capo normalizzati).
+ */
+function ecoDelTesto(tradotto: string, originale: string): boolean {
+  const normalizza = (valore: string) => valore.replace(/\s+/g, " ").trim();
+  return normalizza(tradotto) === normalizza(originale);
 }
 
 const REGEX_LINK = /\[([^\]\n]*)\]\(([^)\s]*)\)/g;
@@ -118,29 +135,50 @@ export async function traduciRispostaPino(
 
   const { testo: protetto, url } = proteggiUrl(testo);
   const t0 = Date.now();
+  const systemPrompt =
+    `Translate the Italian assistant reply into ${NOMI_LINGUA[codice]}. ` +
+    "Keep unchanged: URLs and placeholders like __URL0__, numbers, prices, " +
+    "markdown symbols (**, -, line breaks). " +
+    "Keep DOP/IGP names, product names and place names in Italian " +
+    "(e.g. 'nduja di Spilinga', 'Pecorino del Pollino', 'Fileja', 'Tropea'). " +
+    "Translate EVERY sentence fully: the output must contain no Italian words except " +
+    "DOP/IGP and place names. Translate the link labels inside square brackets too " +
+    "(e.g. 'stagionalità' -> 'seasonality'/'Saisonalität'/'estacionalidad'). " +
+    "Reply only with the translated text, without quotes, code blocks or comments.";
+  // Secondo tentativo esplicito: serve quando il modello ricopia l'italiano
+  // (era il caso delle ricette con il modello piccolo).
+  const systemPromptRinforzato =
+    `The text below is written in Italian: rewrite it entirely in ${NOMI_LINGUA[codice]}. ` +
+    "Do not copy the Italian sentences and do not leave any Italian word: " +
+    "translate titles, bullet lists, ingredients, preparation steps and closing notes. " +
+    "Keep unchanged: URLs and __URL0__ placeholders, numbers, prices and markdown symbols. " +
+    "Keep DOP/IGP names, product names and place names in Italian. " +
+    "Reply only with the translated text.";
   try {
-    const risposta = await enqueueGroqTranslation({
-      systemPrompt:
-        `Translate the Italian assistant reply into ${NOMI_LINGUA[codice]}. ` +
-        "Keep unchanged: URLs and placeholders like __URL0__, numbers, prices, " +
-        "markdown symbols (**, -, line breaks). " +
-        "Keep DOP/IGP names, product names and place names in Italian " +
-        "(e.g. 'nduja di Spilinga', 'Pecorino del Pollino', 'Fileja', 'Tropea'). " +
-        "Translate EVERY sentence fully: the output must contain no Italian words except " +
-        "DOP/IGP and place names. Translate the link labels inside square brackets too " +
-        "(e.g. 'stagionalità' -> 'seasonality'/'Saisonalität'/'estacionalidad'). " +
-        "Reply only with the translated text, without quotes, code blocks or comments.",
-      userPrompt: protetto,
-      temperature: 0,
-      maxTokens: 2000,
-      timeoutMs: TIMEOUT_TRADUZIONE_MS,
-      model: MODELLO_TRADUZIONE,
-      reasoningEffort: "low",
-    });
-    const tradotto = risposta.trim().replace(/^```[a-z]*\n?|\n?```$/g, "").trim();
-    if (!tradotto) {
-      console.error(`[traduciRispostaPino] risposta vuota da Groq (${codice}), testo originale.`);
-      return testo;
+    let tradotto = "";
+    for (let tentativo = 1; tentativo <= TENTATIVI_TRADUZIONE; tentativo++) {
+      const risposta = await enqueueGroqTranslation({
+        systemPrompt: tentativo === 1 ? systemPrompt : systemPromptRinforzato,
+        userPrompt: protetto,
+        temperature: 0,
+        maxTokens: 2000,
+        timeoutMs: TIMEOUT_TRADUZIONE_MS,
+        model: MODELLO_TRADUZIONE,
+        reasoningEffort: "low",
+      });
+      tradotto = risposta.trim().replace(/^```[a-z]*\n?|\n?```$/g, "").trim();
+      if (!tradotto) {
+        console.error(`[traduciRispostaPino] risposta vuota da Groq (${codice}), testo originale.`);
+        return testo;
+      }
+      if (!ecoDelTesto(tradotto, protetto)) break;
+      console.error(
+        `[traduciRispostaPino] ${codice}: testo non tradotto (identico all'italiano), tentativo ${tentativo}/${TENTATIVI_TRADUZIONE}.`,
+      );
+      if (tentativo === TENTATIVI_TRADUZIONE) {
+        console.error(`[traduciRispostaPino] ${codice}: ripiego sul testo italiano.`);
+        return testo;
+      }
     }
     const { testo: finale, mancanti } = ripristinaUrl(tradotto, url);
     if (mancanti.length > 0) {
