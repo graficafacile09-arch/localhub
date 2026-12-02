@@ -3737,6 +3737,8 @@ export type OpzioniChatPino = {
   currentPath?: string | null;
   /** Segnale di scadenza della route: interrompe le chiamate AI in corso. */
   signal?: AbortSignal;
+  /** Lingua attiva del sito dichiarata dal client; se assente si rileva dal testo. */
+  lingua?: "it" | "en" | null;
 };
 
 /**
@@ -3902,7 +3904,8 @@ export async function chatConAssistente(
     richiesta: domandaSemantica,
     analisi: analisiSemantica,
   });
-  const linguaConversazione = comprensione.lingua;
+  // La lingua dichiarata dal sito (opzioni.lingua) vince sul rilevamento dal testo.
+  const linguaConversazione = opzioni?.lingua ?? comprensione.lingua;
 
   // Ora e data sono dati deterministici: nessun planner, nessun modello e
   // nessuna ricerca di catalogo (prima «che ore sono?» costava ~7 s).

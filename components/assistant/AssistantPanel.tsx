@@ -18,6 +18,7 @@ import {
   sessionIdPino,
   nuovaSessionePino,
 } from "./pino-fetch";
+import { useLingua } from "@/components/i18n/LanguageProvider";
 
 const SUGGESTIONS = [
   "Qual è una ricetta tipica calabrese?",
@@ -36,6 +37,7 @@ export default function AssistantPanel() {
   const searchParams = useSearchParams();
   const isAdminLogin = pathname === "/login" && searchParams.get("area") === "admin";
   const isAdminArea = isAdminLogin || pathname === "/amministratore" || pathname.startsWith("/amministratore/");
+  const { lingua } = useLingua();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
@@ -184,6 +186,7 @@ export default function AssistantPanel() {
         messaggi: storico,
         sessionId,
         currentPath: pathname,
+        lingua: lingua === "en" ? "en" : "it",
       });
 
       let content = data.risposta?.trim() ?? "";

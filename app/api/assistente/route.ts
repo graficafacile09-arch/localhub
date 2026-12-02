@@ -103,7 +103,8 @@ function vuoleStreaming(request: Request): boolean {
  */
 async function rispostaPino(
   messaggi: MessaggioAssistente[],
-  currentPath: string | null
+  currentPath: string | null,
+  lingua: "it" | "en" | null = null
 ): Promise<{
   risultato: RispostaAssistente;
   dalPercorsoAI: boolean;
@@ -125,6 +126,7 @@ async function rispostaPino(
         return chatConAssistente(messaggi, {
           contestoDatabase: contesto?.blocco ?? null,
           currentPath,
+          lingua,
           signal: controller.signal,
           deadlineMs: Date.now() + SCADENZA_PERCORSO_AI_MS,
         });
@@ -211,10 +213,11 @@ function rispostaInStreaming(
   messaggi: MessaggioAssistente[],
   origine: string,
   sessionId: string | null,
-  currentPath: string | null
+  currentPath: string | null,
+  lingua: "it" | "en" | null = null
 ): Response {
   const encoder = new TextEncoder();
-  const codiceLingua = rilevaLinguaConversazionePino(messaggi);
+  const codiceLingua = lingua ?? rilevaLinguaConversazionePino(messaggi);
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -224,7 +227,7 @@ function rispostaInStreaming(
 
       try {
         invia({ type: "stato", fase: "ricerca" });
-        const esito = await rispostaPino(messaggi, currentPath);
+        const esito = await rispostaPino(messaggi, currentPath, lingua);
         invia({ type: "risultato", ...esito.risultato, lingua: codiceLingua });
         // Il risultato è già partito: la scrittura può attendere senza
         // aggiungere latenza percepita, e garantisce la riga anche se la
@@ -280,7 +283,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { messages?: unknown; sessionId?: string; currentPath?: unknown };
+  let body: { messages?: unknown; sessionId?: string; currentPath?: unknown; lingua?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -316,6 +319,8 @@ export async function POST(request: Request) {
   // Pagina corrente inviata dal client: solo percorso relativo, lunghezza limitata.
   const percorsoGrezzo = typeof body.currentPath === "string" ? body.currentPath.trim() : "";
   const currentPath = /^\/[^\s<>]{0,199}$/.test(percorsoGrezzo) ? percorsoGrezzo : null;
+  // Lingua attiva del sito: accettata solo se supportata dal motore di Pino.
+  const lingua: "it" | "en" | null = body.lingua === "it" || body.lingua === "en" ? body.lingua : null;
   const ultimoUtente = [...messaggi].reverse().find((m) => m.role === "user");
   const sessionePrecedente: SessionePino | null =
     sessionId && ultimoUtente && sembraContinuazionePino(ultimoUtente.content)
@@ -335,10 +340,10 @@ export async function POST(request: Request) {
   // Streaming opt-in: i client della chat lo richiedono, gli altri ricevono
   // il JSON storico. In entrambi i casi lo status è 200.
   if (vuoleStreaming(request)) {
-    return rispostaInStreaming(messaggiPerPino, origine, sessionId, currentPath);
+    return rispostaInStreaming(messaggiPerPino, origine, sessionId, currentPath, lingua);
   }
 
-  const esito = await rispostaPino(messaggiPerPino, currentPath);
+  const esito = await rispostaPino(messaggiPerPino, currentPath, lingua);
   const risultato = esito.risultato;
 
   // Telemetria del turno: una riga per risposta, scritta DOPO la risposta

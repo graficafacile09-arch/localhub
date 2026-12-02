@@ -223,6 +223,8 @@ export async function chiediAPino(input: {
   sessionId: string;
   /** Percorso relativo della pagina corrente (es. /prodotto/slug), se noto. */
   currentPath?: string | null;
+  /** Lingua attiva del sito: la risposta di Pino usa questa lingua. */
+  lingua?: string | null;
 }): Promise<RispostaPino> {
   const ultimo = input.messaggi[input.messaggi.length - 1];
   if (ultimo?.role === "user" && isDuplicatoRecentePino(ultimo.content)) {
@@ -240,6 +242,7 @@ export async function chiediAPino(input: {
       messages: input.messaggi,
       sessionId: input.sessionId,
       currentPath: input.currentPath ?? null,
+      lingua: input.lingua ?? null,
     }),
   });
 

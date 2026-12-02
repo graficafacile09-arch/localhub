@@ -22,6 +22,7 @@ import AssistantMessage, { type ChatMessage } from "./AssistantMessage";
 import AssistantInput from "./AssistantInput";
 import TypingIndicator from "./TypingIndicator";
 import { chiediAPino, sessionIdPino } from "./pino-fetch";
+import { useLingua } from "@/components/i18n/LanguageProvider";
 
 // ─── Suggerimenti iniziali ────────────────────────────────────────────────────
 
@@ -43,6 +44,7 @@ function nextId(): string {
 // ─── Componente ───────────────────────────────────────────────────────────────
 
 export default function AssistantChat() {
+  const { lingua } = useLingua();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -134,6 +136,7 @@ export default function AssistantChat() {
       const data = await chiediAPino({
         messaggi: storico,
         sessionId,
+        lingua: lingua === "en" ? "en" : "it",
       });
 
       let content = data.risposta?.trim() ?? "";
