@@ -106,15 +106,14 @@ async function gestisciAnalisi(request: Request): Promise<Response> {
     // restano consultabili dal link ufficiale ma non rallentano la scansione.
     creaRicerca: () =>
       creaRicercaEAmbrosia({
-        // Budget stretto: la corsia del registro calabrese chiude la maggior
-        // parte delle scansioni senza rete; quando eAmbrosia serve, resta in
-        // parallelo al riconoscimento con un tetto di 2,5 s. I risultati sono
-        // in cache per un'ora, quindi le scansioni ripetute sono immediate.
-        timeoutMs: 2_500,
+        // Le chiamate eAmbrosia namelike richiedono circa 7 s: il budget
+        // ripristina i 9 s precedenti, entro il timeout complessivo di 18 s.
+        // La lettura PDF resta limitata e separata, senza cambiare il provider.
+        timeoutMs: 9_000,
         lettura: {
-          timeoutTotaleMs: 1_500,
-          timeoutDocumentoMs: 1_200,
-          maxDocumenti: 1,
+          timeoutTotaleMs: 6_500,
+          timeoutDocumentoMs: 5_500,
+          maxDocumenti: 2,
           maxPagine: 40,
           maxBytes: 15_000_000,
           maxCaratteriTotali: 180_000,
