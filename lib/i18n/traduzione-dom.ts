@@ -1,4 +1,5 @@
 import { traduci, type Lingua } from "./dictionary";
+import { richiediTraduzioni, traduzioneCache, type LinguaAI } from "./traduzione-ai";
 
 /**
  * Traduzione del DOM lato browser.
@@ -46,6 +47,45 @@ function conSpazi(base: string, testo: string): string {
   return iniziali + testo + finali;
 }
 
+/**
+ * Dizionario statico, poi cache della traduzione automatica. Un testo non
+ * ancora tradotto resta in italiano e viene richiesto in background (vedi
+ * `accodaTraduzione`): alla visita successiva è già servito dalla cache.
+ */
+function traduciTesto(testo: string, lingua: Lingua): string | null {
+  const statica = traduci(testo, lingua);
+  if (statica !== null) return statica;
+  if (lingua === "it") return null;
+  const automatica = traduzioneCache(testo.trim(), lingua as LinguaAI);
+  if (automatica !== null) return automatica;
+  accodaTraduzione(testo.trim(), lingua as LinguaAI);
+  return null;
+}
+
+const daRichiedere = new Set<string>();
+let richiestaInCorso = false;
+let linguaRichiesta: LinguaAI | null = null;
+let timerRichiesta: ReturnType<typeof setTimeout> | null = null;
+
+function accodaTraduzione(testo: string, lingua: LinguaAI): void {
+  if (!testo || testo.length > 600) return;
+  if (linguaRichiesta !== null && linguaRichiesta !== lingua) daRichiedere.clear();
+  linguaRichiesta = lingua;
+  daRichiedere.add(testo);
+  if (timerRichiesta !== null || richiestaInCorso) return;
+  timerRichiesta = setTimeout(async () => {
+    timerRichiesta = null;
+    const lista = Array.from(daRichiedere);
+    daRichiedere.clear();
+    if (lista.length === 0 || linguaRichiesta === null) return;
+    richiestaInCorso = true;
+    await richiediTraduzioni(linguaRichiesta, lista);
+    richiestaInCorso = false;
+    // Traduzioni pronte: si riapplica la lingua alla pagina.
+    traduciAlbero(document.body, linguaOsservata);
+  }, 300);
+}
+
 function traduciNodo(nodo: Text, lingua: Lingua): void {
   const corrente = nodo.nodeValue ?? "";
   if (!corrente.trim()) return;
@@ -70,7 +110,7 @@ function traduciNodo(nodo: Text, lingua: Lingua): void {
   // `voce.originale` (italiano), anche se a video c'è la traduzione vecchia.
 
   const originale = voce?.originale ?? corrente;
-  const tradotto = traduci(originale, lingua);
+  const tradotto = traduciTesto(originale, lingua);
   if (tradotto === null) return;
 
   const nuovo = conSpazi(originale, tradotto);
@@ -104,7 +144,7 @@ function traduciAttributi(elemento: Element, lingua: Lingua): void {
     }
 
     const originale = voce?.originale ?? valore;
-    const tradotto = traduci(originale, lingua);
+    const tradotto = traduciTesto(originale, lingua);
     if (tradotto === null || tradotto === originale) continue;
 
     if (voce) {

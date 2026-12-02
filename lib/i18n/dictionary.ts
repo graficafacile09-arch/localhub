@@ -346,6 +346,22 @@ export const DIZIONARIO: Record<string, string> = {
   ...DIZIONARIO_INTERFACCIA,
   ...DIZIONARIO_TERRITORI,
   ...DIZIONARIO_PRODOTTI,
+  "Esplora le filiere calabresi": "Explore the Calabrian supply chains",
+  "Cerca un prodotto DOP o IGP": "Find a DOP or IGP product",
+  "Scopri i parchi della Calabria": "Discover the parks of Calabria",
+  "Ultime notizie sulle filiere": "Latest supply chain news",
+  "Produttori e eccellenze del territorio": "Producers and local excellence",
+  "Consigliami una ricetta tipica calabrese": "Suggest a typical Calabrian recipe",
+  "Abbina un vino calabrese a un piatto": "Pair a Calabrian wine with a dish",
+  "Scopri prodotti DOP/IGP e filiere": "Discover DOP/IGP products and supply chains",
+  "Cerca negozi e prodotti vicino a me": "Find shops and products near me",
+  "Chiedi qualcosa… es. farmacia aperta adesso, pizzeria in centro": "Ask something… e.g. pharmacy open now, pizzeria downtown",
+  "Chiedi qualcosa...": "Ask something...",
+  "Chiedi a Pino": "Ask Pino",
+  "Chiedi a Pino: ricette e abbinamenti": "Ask Pino: recipes and pairings",
+  "Chiedi a Pino: abbinamento e vino": "Ask Pino: pairing and wine",
+  "Ricette e abbinamenti": "Recipes and pairings",
+  "Abbinamento e vino": "Pairing and wine",
 };
 
 
@@ -723,7 +739,8 @@ for (const [italiano, inglese] of Object.entries(DIZIONARIO)) {
  * fuori dal bundle iniziale: si scaricano solo quando l'utente sceglie quella
  * lingua.
  */
-const DIZIONARI_EXTRA: Partial<Record<LinguaTradotta, Record<string, string>>> = {};
+const DIZIONARI_EXTRA: Partial<Record<LinguaTradotta, Record<string, string>>> = {
+}
 
 /** Registra il dizionario di una lingua appena caricata. */
 export function registraDizionario(

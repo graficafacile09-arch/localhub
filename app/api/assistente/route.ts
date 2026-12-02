@@ -320,7 +320,10 @@ export async function POST(request: Request) {
   const percorsoGrezzo = typeof body.currentPath === "string" ? body.currentPath.trim() : "";
   const currentPath = /^\/[^\s<>]{0,199}$/.test(percorsoGrezzo) ? percorsoGrezzo : null;
   // Lingua attiva del sito: accettata solo se supportata dal motore di Pino.
-  const lingua: "it" | "en" | null = body.lingua === "it" || body.lingua === "en" ? body.lingua : null;
+  // Il motore di Pino ragiona in it/en: fr/de/es ricevono la risposta in it e
+  // la traduzione avviene lato client (lib/i18n/traduzione-ai).
+  const lingua: "it" | "en" | null =
+    body.lingua === "en" ? "en" : body.lingua === "it" || body.lingua === "fr" || body.lingua === "de" || body.lingua === "es" ? "it" : null;
   const ultimoUtente = [...messaggi].reverse().find((m) => m.role === "user");
   const sessionePrecedente: SessionePino | null =
     sessionId && ultimoUtente && sembraContinuazionePino(ultimoUtente.content)
