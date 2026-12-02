@@ -33,7 +33,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 // Percorso rapido: riconoscimento visivo + verifica sul registro ufficiale.
-// Il timeout interno dell'handler è 24 s, lasciando margine alla ricerca
+// Il timeout interno dell'handler è 21 s, lasciando margine alla ricerca
 // eAmbrosia e alla lettura PDF entro il maxDuration di 30 s.
 export const maxDuration = 30;
 
