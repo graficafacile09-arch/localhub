@@ -214,8 +214,8 @@ export async function analizzaProdotto(
   // La verifica eAmbrosia va tentata anche quando il registro locale
   // riconosce il prodotto come PAT, Presidio o altra categoria: il match
   // locale non dimostra che non esista anche una denominazione europea.
-  // Il budget resta quello già configurato dalla route (2,5 s ricerca e
-  // 1,5 s lettura): non viene aumentato.
+  // La route concede fino a 9 s alla ricerca e 4 s alla lettura degli
+  // allegati; questi budget si consumano solo quando eAmbrosia viene chiamata.
   const ricercaPromise: Promise<EsitoRicercaDocumentale> =
     dipendenze.ricerca
       ? dipendenze.ricerca.cerca({ riconoscimento, signal }).catch(() => ricercaNonDisponibile())
