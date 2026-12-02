@@ -211,31 +211,15 @@ export async function analizzaProdotto(
   // eAmbrosia: la ricerca documentale è dichiarata non necessaria. Le
   // denominazioni eAmbrosia restano da confermare, sempre in parallelo.
   const documentiAvvio = Date.now();
-  const denominazionePropostaLocale = riconoscimento.denominazioneProposta
-    ? cercaNelRegistroCalabria({
-        denominazioneProposta: riconoscimento.denominazioneProposta,
-      })
-    : null;
-  const schemaRichiedeEAmbrosia =
-    riconoscimento.schemaProposto === "DOP" ||
-    riconoscimento.schemaProposto === "IGP" ||
-    riconoscimento.schemaProposto === "STG" ||
-    denominazionePropostaLocale?.registro === "eAmbrosia";
-  const saltaRicercaEAmbrosia =
-    registroCalabriaIniziale !== null &&
-    registroCalabriaIniziale.registro !== "eAmbrosia" &&
-    !schemaRichiedeEAmbrosia;
-
+  // La verifica eAmbrosia va tentata anche quando il registro locale
+  // riconosce il prodotto come PAT, Presidio o altra categoria: il match
+  // locale non dimostra che non esista anche una denominazione europea.
+  // Il budget resta quello già configurato dalla route (2,5 s ricerca e
+  // 1,5 s lettura): non viene aumentato.
   const ricercaPromise: Promise<EsitoRicercaDocumentale> =
-    saltaRicercaEAmbrosia
-      ? Promise.resolve(
-          ricercaNonEseguita(
-            `Denominazione «${registroCalabriaIniziale!.nome}» già confermata nel registro locale (${registroCalabriaIniziale!.registro}): la ricerca eAmbrosia non è necessaria.`
-          )
-        )
-      : dipendenze.ricerca
-        ? dipendenze.ricerca.cerca({ riconoscimento, signal }).catch(() => ricercaNonDisponibile())
-        : Promise.resolve(ricercaNonEseguita());
+    dipendenze.ricerca
+      ? dipendenze.ricerca.cerca({ riconoscimento, signal }).catch(() => ricercaNonDisponibile())
+      : Promise.resolve(ricercaNonEseguita());
 
   // Con una denominazione già confermata localmente la ricerca web non
   // aggiunge nulla alla verifica: si salta e si risparmiano secondi di rete.
