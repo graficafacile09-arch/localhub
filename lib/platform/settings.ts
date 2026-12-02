@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 
 /**
@@ -70,19 +71,34 @@ export async function getImpostazione(chiave: string): Promise<string | null> {
  * generateMetadata e pagina chiamano questa funzione e senza dedupe ogni
  * chiamata era una query separata verso Supabase.
  */
+/**
+ * Tag di invalidazione della configurazione pubblica. Le route che salvano le
+ * impostazioni lo passano a `revalidateTag` per non attendere la scadenza.
+ */
+export const TAG_IMPOSTAZIONI_PUBBLICHE = "impostazioni-pubbliche";
+
+/**
+ * Configurazione pubblica, lette dal RootLayout a OGNI richiesta: `cache()`
+ * deduplica nella singola richiesta, `unstable_cache` evita di tornare su
+ * Supabase a ogni pagina servita (prima era un round-trip DB per ogni clic).
+ */
 export const getImpostazioniPubbliche = cache(
-  async (): Promise<Record<string, string | null>> => {
-    const db = getDb();
-    if (!db) return {};
+  unstable_cache(
+    async (): Promise<Record<string, string | null>> => {
+      const db = getDb();
+      if (!db) return {};
 
-    const { data, error } = await db
-      .from("piattaforma_settings")
-      .select("chiave, valore")
-      .eq("pubblico", true);
+      const { data, error } = await db
+        .from("piattaforma_settings")
+        .select("chiave, valore")
+        .eq("pubblico", true);
 
-    if (error) return {};
-    return toMappa(data as ImpostazionePiattaforma[]);
-  }
+      if (error) return {};
+      return toMappa(data as ImpostazionePiattaforma[]);
+    },
+    ["impostazioni-pubbliche"],
+    { revalidate: 300, tags: [TAG_IMPOSTAZIONI_PUBBLICHE] }
+  )
 );
 
 /** Tutte le impostazioni per il pannello admin (con metadati). */

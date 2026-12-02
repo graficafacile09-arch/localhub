@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Header from "@/components/Header/Header";
 import Link from "next/link";
 import Image from "next/image";
@@ -86,19 +87,32 @@ function SezioneHeader({
   );
 }
 
-export default async function Home() {
-  const [negozi, prodottiCatalogo, prodottiTipici, statoPreferiti, prodottiTerritori] =
-    await Promise.all([
+/**
+ * Vetrina della homepage: identica per tutti i visitatori, quindi memorizzata
+ * fra le richieste (300 s) invece di interrogare Supabase a ogni clic. I
+ * preferiti restano fuori dalla cache perché dipendono dall'utente.
+ */
+const getDatiCatalogoHomepage = unstable_cache(
+  async () => {
+    const [negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori] = await Promise.all([
       getNegoziInEvidenza(8),
       // La vetrina mostra poche decine di prodotti per categoria: 1000 righe
       // (con descrizioni e immagini) erano lavoro e payload inutili.
       getProdottiCatalogoHomepage(120),
       getProdottiTipici(60),
-      getStatoPreferitiPerPagina(),
       // Prodotti di tutti i territori in una sola query: servono alle schede
       // aperte della fascia Territorio in homepage.
       getProdottiTerritorio(TERRITORI.flatMap((territorio) => territorio.prodotti)),
     ]);
+    return { negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori };
+  },
+  ["home-catalogo"],
+  { revalidate: 300 }
+);
+
+export default async function Home() {
+  const [{ negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori }, statoPreferiti] =
+    await Promise.all([getDatiCatalogoHomepage(), getStatoPreferitiPerPagina()]);
 
   // Prodotti di ogni filiera: catalogo dei negozi + prodotti tipici, senza
   // duplicati. Servono alla scheda della filiera aperta (e solo a quella).

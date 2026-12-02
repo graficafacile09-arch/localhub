@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import ProductCard from "@/components/home/ProductCard";
@@ -38,9 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Vetrina pubblica: identica per tutti, memorizzata fra le richieste (300 s).
+const getProdottiOffertaCache = unstable_cache(
+  async (limite: number) => getProdottiOfferta(limite),
+  ["offerte-prodotti"],
+  { revalidate: 300 }
+);
+
 export default async function OffertePage() {
   const [prodottiOfferta, statoPreferiti] = await Promise.all([
-    getProdottiOfferta(60),
+    getProdottiOffertaCache(60),
     getStatoPreferitiPerPagina(),
   ]);
 

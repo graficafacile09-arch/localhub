@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cache } from "react";
 import { permanentRedirect, notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import type { Metadata } from "next";
@@ -28,10 +29,17 @@ import PinoProductFloat from "@/components/prodotto/PinoProductFloat";
 
 type Params = { slug: string };
 
+/**
+ * `generateMetadata` e la pagina risolvono lo stesso prodotto nella stessa
+ * richiesta: senza questo `cache()` il database veniva interrogato due volte
+ * per ogni singola vista della scheda.
+ */
+const risolviProdottoPubblicoCache = cache(risolviProdottoPubblico);
+
 // ─── SEO ─────────────────────────────────────────────────────────────────────
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
-  const { prodotto } = await risolviProdottoPubblico(slug);
+  const { prodotto } = await risolviProdottoPubblicoCache(slug);
   if (!prodotto) return { title: "Prodotto non trovato" };
 
   const nome = (prodotto.nome as string) ?? "Prodotto";
@@ -79,7 +87,7 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
   const { slug } = await params;
 
   // Risoluzione: slug canonico oppure id numerico legacy (redirect 301/308).
-  const { prodotto, slugLegacy } = await risolviProdottoPubblico(slug);
+  const { prodotto, slugLegacy } = await risolviProdottoPubblicoCache(slug);
   if (slugLegacy) permanentRedirect(slugLegacy);
   if (!prodotto) {
     notFound();
@@ -101,7 +109,47 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
     return <ProductAgeGate prodottoId={id} slug={String(prodotto.slug ?? slug)} bloccato={ageBlocked} />;
   }
 
-  const negozio = await getNegozio(String(prodotto.negozio_id));
+  const haVarianti = Boolean((prodotto as Record<string, unknown>).ha_varianti);
+
+  // Queste letture non dipendono l'una dall'altra: partono tutte insieme
+  // invece che in fila (erano cinque andate-e-ritorni sequenziali al
+  // database prima di poter renderizzare la scheda).
+  const negozioPromise = getNegozio(String(prodotto.negozio_id));
+  const sessionePromise = getSessionArea();
+  const statoPreferitiPromise = getStatoPreferitiPerPagina();
+  const variantiPromise = haVarianti
+    ? getVariantiPubblicheProdotto(id)
+    : Promise.resolve([] as Awaited<ReturnType<typeof getVariantiPubblicheProdotto>>);
+  const mediaPromise = haVarianti
+    ? Promise.resolve([] as Awaited<ReturnType<typeof getProductMediaPubbliche>>)
+    : getProductMediaPubbliche(String(prodotto.id));
+
+  // REGOLA AUTO-ACQUISTO: se l'utente autenticato è un VENDITORE e il
+  // prodotto appartiene al SUO negozio (owner_user_id), la CTA "Acquista"
+  // viene sostituita dall'etichetta informativa "Il tuo prodotto" (il
+  // blocco è poi applicato anche server-side nelle API ordini).
+  // Il controllo richiede la sessione: parte appena la sessione è nota,
+  // senza bloccare le altre query.
+  const eIlMioProdottoPromise = (async () => {
+    const sessione = await sessionePromise;
+    if (!sessione || !prodotto.negozio_id) return false;
+    try {
+      return await utentePossiedeNegozio(
+        sessione.user.id,
+        String(prodotto.negozio_id)
+      );
+    } catch {
+      return false;
+    }
+  })();
+
+  const [negozio, statoPreferiti, varianti, media, eIlMioProdotto] = await Promise.all([
+    negozioPromise,
+    statoPreferitiPromise,
+    variantiPromise,
+    mediaPromise,
+    eIlMioProdottoPromise,
+  ]);
 
   const baseUrl = getSiteUrl();
   const pathProdotto = `/prodotto/${String(prodotto.slug ?? id)}`;
@@ -123,44 +171,17 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
     ],
   });
 
-  // REGOLA AUTO-ACQUISTO: se l'utente autenticato è un VENDITORE e il
-  // prodotto appartiene al SUO negozio (owner_user_id), la CTA "Acquista"
-  // viene sostituita dall'etichetta informativa "Il tuo prodotto" (il
-  // blocco è poi applicato anche server-side nelle API ordini).
-  const sessione = await getSessionArea();
-  let eIlMioProdotto = false;
-  if (sessione && prodotto.negozio_id) {
-    try {
-      eIlMioProdotto = await utentePossiedeNegozio(
-        sessione.user.id,
-        String(prodotto.negozio_id)
-      );
-    } catch {
-      eIlMioProdotto = false;
-    }
-  }
-
-  // Stato preferiti per il pulsante "Salva" del prodotto.
-  const statoPreferiti = await getStatoPreferitiPerPagina();
+  // Stato preferiti ed eventuale possesso del negozio arrivano dal batch
+  // parallelo qui sopra (nessuna attesa sequenziale).
 
   const imageUrl = getProdottoImmagine({
     immagine_principale: "immagine_principale" in prodotto ? (prodotto.immagine_principale as string | null) : null,
     categoria: "categoria" in prodotto ? (prodotto.categoria as string | null) : null,
   });
 
-  // FASE E4 — varianti prodotto: se ha_varianti=true la pagina mostra il
-  // selettore varianti al posto di immagine+prezzo+disponibilità+CTA legacy.
-  // Le varianti inattive sono escluse a monte dal data layer pubblico.
-  const haVarianti = Boolean((prodotto as Record<string, unknown>).ha_varianti);
-  const varianti = haVarianti ? await getVariantiPubblicheProdotto(id) : [];
-
-  // Galleria multi-immagine (product_media): SOLO per i prodotti legacy
-  // (per i prodotti con varianti l'immagine principale è gestita dal
-  // selettore varianti). product_media non ha una colonna alt_text: l'alt
-  // testuale è il fallback alt_text_immagine del prodotto.
-  const media = haVarianti
-    ? []
-    : await getProductMediaPubbliche(String(prodotto.id));
+  // FASE E4 — varianti/galleria: risolte dal batch parallelo qui sopra.
+  // Per i prodotti con varianti l'immagine principale è gestita dal selettore
+  // varianti e la galleria legacy (product_media) resta vuota.
   const immaginiGalleria: GalleryImage[] = media.map((m) => ({
     id: m.id,
     url: m.public_url,

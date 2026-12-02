@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import { getNegozi, getNegoziInEvidenza } from "@/lib/negozi";
@@ -32,6 +33,14 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+// Elenco negozi pubblico: identico per tutti i visitatori (300 s).
+const getNegoziPubbliciCache = unstable_cache(
+  async (soloEvidenziati: boolean) =>
+    soloEvidenziati ? getNegoziInEvidenza() : getNegozi(),
+  ["negozi-pubblici"],
+  { revalidate: 300 }
+);
+
 export default async function NegoziPage({
   searchParams,
 }: {
@@ -40,9 +49,9 @@ export default async function NegoziPage({
   const { featured } = await searchParams;
   const soloEvidenziati = featured === "1";
 
-  // Tre letture indipendenti: in parallelo costano un round-trip, in serie tre.
+  // Due letture indipendenti: in parallelo costano un round-trip, in serie due.
   const [negozi, statoPreferiti] = await Promise.all([
-    soloEvidenziati ? getNegoziInEvidenza() : getNegozi(),
+    getNegoziPubbliciCache(soloEvidenziati),
     getStatoPreferitiPerPagina(),
   ]);
 

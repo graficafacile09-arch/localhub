@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Award, MapPin } from "lucide-react";
@@ -17,6 +18,14 @@ import { getSiteUrl } from "@/lib/site";
 import { breadcrumbList, jsonLdSerializzato } from "@/lib/seo/jsonld";
 
 export const dynamic = "force-dynamic";
+
+// Prodotti del territorio: identici per tutti i visitatori, in cache 300 s.
+// La chiave contiene gli slug, quindi ogni territorio ha la sua voce.
+const getProdottiTerritorioCache = unstable_cache(
+  getProdottiTerritorio,
+  ["territorio-prodotti"],
+  { revalidate: 300 }
+);
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -50,10 +59,13 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
   const territorio = getTerritorio(slug);
   if (!territorio) notFound();
 
-  const [prodotti, statoPreferiti] = await Promise.all([
-    getProdottiTerritorio(territorio.prodotti),
+  const [prodottiCache, statoPreferiti] = await Promise.all([
+    getProdottiTerritorioCache(territorio.prodotti),
     getStatoPreferitiPerPagina(),
   ]);
+
+  // Copia prima di ordinare: l'array memorizzato in cache non va mutato.
+  const prodotti = [...prodottiCache];
 
   const ordine = new Map(territorio.prodotti.map((p, indice) => [p.slug, indice]));
   prodotti.sort(

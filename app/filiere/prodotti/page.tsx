@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
@@ -32,6 +33,14 @@ export async function generateMetadata({
   };
 }
 
+// Il catalogo completo è lo stesso per tutti i visitatori: 1000 righe lette a
+// ogni clic erano uno spreco, ora restano in cache 300 s.
+const getCatalogoFiliereCache = unstable_cache(
+  async (limite: number) => getProdottiCatalogoHomepage(limite),
+  ["filiere-prodotti"],
+  { revalidate: 300 }
+);
+
 /** Etichetta categoria coerente con la vetrina della homepage. */
 function testoCategoria(prodotto: Record<string, unknown>) {
   const valore = prodotto.categoria;
@@ -45,11 +54,12 @@ export default async function ProdottiPage({
 }: {
   searchParams: Promise<{ categoria?: string }>;
 }) {
+  // Il catalogo completo è lo stesso per tutti i visitatori (300 s).
   const { categoria } = await searchParams;
   const filtroCategoria = (categoria ?? "").trim();
 
   const [catalogo, statoPreferiti] = await Promise.all([
-    getProdottiCatalogoHomepage(1000),
+    getCatalogoFiliereCache(1000),
     getStatoPreferitiPerPagina(),
   ]);
 

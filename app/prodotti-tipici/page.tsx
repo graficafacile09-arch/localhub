@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { unstable_cache } from "next/cache";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import ProductCard from "@/components/home/ProductCard";
@@ -7,6 +8,14 @@ import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favor
 import { getSiteUrl } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, Wheat } from "lucide-react";
+
+// Vetrina pubblica: identica per tutti i visitatori, quindi memorizzata fra le
+// richieste (300 s) invece di interrogare Supabase a ogni clic.
+const getProdottiTipiciCache = unstable_cache(
+  async (limite: number) => getProdottiTipici(limite),
+  ["prodotti-tipici"],
+  { revalidate: 300 }
+);
 
 // Pagina pubblica che elenca TUTTI i prodotti tipici del territorio
 // (Castrovillari / Pollino). I prodotti sono normalissimi prodotti del
@@ -45,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ProdottiTipiciPage() {
   const [prodottiTipici, statoPreferiti] = await Promise.all([
-    getProdottiTipici(120),
+    getProdottiTipiciCache(120),
     getStatoPreferitiPerPagina(),
   ]);
 

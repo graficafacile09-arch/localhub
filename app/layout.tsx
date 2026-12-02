@@ -7,8 +7,7 @@ import { getSiteUrl } from "@/lib/site";
 import { jsonLdSerializzato, NOME_SITO } from "@/lib/seo/jsonld";
 import "./globals.css";
 import AreaTitleSync from "@/components/layout/AreaTitleSync";
-import PinoHomepageHelper from "@/components/assistant/PinoHomepageHelper";
-import AssistantPanel from "@/components/assistant/AssistantPanel";
+import PinoLazyMount from "@/components/assistant/PinoLazyMount";
 import CookieNotice from "@/components/privacy/CookieNotice";
 import LanguageProvider from "@/components/i18n/LanguageProvider";
 
@@ -161,11 +160,10 @@ export default async function RootLayout({
           </div>
         </footer>
 
+        {/* Pino AI fuori dal bundle iniziale: il pannello completo entra solo
+            al primo segnale di interazione o a browser inattivo. */}
         <Suspense fallback={null}>
-          <PinoHomepageHelper />
-        </Suspense>
-        <Suspense fallback={null}>
-          <AssistantPanel />
+          <PinoLazyMount />
         </Suspense>
         <CookieNotice />
         </LanguageProvider>

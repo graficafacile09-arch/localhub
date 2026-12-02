@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -11,6 +12,22 @@ import { getAccountApprovalStatus } from "@/lib/auth/account-approval";
 
 export async function getCurrentUser() {
   if (!isSupabaseConfigured()) {
+    return null;
+  }
+
+  // Nessun cookie di sessione Supabase → la richiesta è certamente anonima:
+  // non serve interrogare Supabase Auth. Prima questa funzione faceva un
+  // round-trip di rete a OGNI pagina pubblica (l'header la chiama sempre),
+  // anche per i visitatori non autenticati: era il costo dominante del TTFB.
+  // La sessione Supabase vive nei cookie `sb-<ref>-auth-token` (anche a
+  // pezzi, con suffisso `.0`, `.1`, …), quindi il prefisso/`-auth-token`
+  // basta a distinguere un anonimo da un utente loggato.
+  const cookieStore = await cookies();
+  const haCookieSessione = cookieStore
+    .getAll()
+    .some((cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("-auth-token"));
+
+  if (!haCookieSessione) {
     return null;
   }
 

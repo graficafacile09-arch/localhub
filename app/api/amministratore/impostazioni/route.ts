@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { TAG_IMPOSTAZIONI_PUBBLICHE } from "@/lib/platform/settings";
 import { apiError, apiOk } from "@/lib/api/response";
 import { requireApiArea } from "@/lib/auth/session-area";
 import {
@@ -146,6 +147,7 @@ export async function PATCH(request: Request) {
 
   // Le impostazioni pubbliche alimentano layout, header e footer: aggiorna
   // subito la cache delle pagine che le mostrano.
+  revalidateTag(TAG_IMPOSTAZIONI_PUBBLICHE, "max");
   revalidatePath("/");
   revalidatePath("/login");
   revalidatePath("/negozi");
