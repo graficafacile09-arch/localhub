@@ -102,6 +102,26 @@ export interface RisultatoAnalisi {
   improntaImmagine: string | null;
 }
 
+/**
+ * Decide se la ricerca eAmbrosia può essere saltata.
+ *
+ * Un riscontro locale PAT/Slow Food/De.Co. non deve sopprimere una verifica
+ * DOP/IGP/STG proposta dal riconoscimento: sono registri distinti e possono
+ * coesistere sullo stesso prodotto. Il controllo è sincrono e non aggiunge
+ * alcuna attesa allo scan.
+ */
+export function deveCercareEAmbrosia(
+  riconoscimento: RiconoscimentoAi,
+  registroLocale: ReturnType<typeof confermaRegistroLocale>
+): boolean {
+  if (!registroLocale || registroLocale.registro === "eAmbrosia") return true;
+  return (
+    riconoscimento.schemaProposto === "DOP" ||
+    riconoscimento.schemaProposto === "IGP" ||
+    riconoscimento.schemaProposto === "STG"
+  );
+}
+
 /** Oltre questo tetto l'OCR non viene atteso: la risposta prosegue senza. */
 const LIMITE_ATTESA_OCR_MS = 1_800;
 
@@ -211,11 +231,15 @@ export async function analizzaProdotto(
   // eAmbrosia: la ricerca documentale è dichiarata non necessaria. Le
   // denominazioni eAmbrosia restano da confermare, sempre in parallelo.
   const documentiAvvio = Date.now();
+  const ricercaNecessaria = deveCercareEAmbrosia(
+    riconoscimento,
+    registroCalabriaIniziale
+  );
   const ricercaPromise: Promise<EsitoRicercaDocumentale> =
-    registroCalabriaIniziale && registroCalabriaIniziale.registro !== "eAmbrosia"
+    !ricercaNecessaria
       ? Promise.resolve(
           ricercaNonEseguita(
-            `Denominazione «${registroCalabriaIniziale.nome}» già confermata nel registro locale (${registroCalabriaIniziale.registro}): la ricerca eAmbrosia non è necessaria.`
+            `Denominazione «${registroCalabriaIniziale?.nome}» già confermata nel registro locale (${registroCalabriaIniziale?.registro}): la ricerca eAmbrosia non è necessaria.`
           )
         )
       : dipendenze.ricerca
