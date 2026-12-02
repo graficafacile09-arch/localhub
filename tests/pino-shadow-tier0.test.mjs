@@ -760,10 +760,10 @@ test("F2: la route schedula l'osservazione con after() senza cambiare il JSON", 
   assert.ok(src.includes("after(() => {"));
   assert.ok(
     src.indexOf("const osservazione = prendiOsservazioneTier0(risultato);") <
-      src.indexOf("lingua: rilevaLinguaConversazionePino(messaggi)")
+      src.indexOf("linguaRichiesta ?? rilevaLinguaConversazionePino(messaggi)")
   );
   assert.equal(
-    /return NextResponse\.json\(\{\s*\.\.\.risultato,\s*lingua: rilevaLinguaConversazionePino\(messaggi\),\s*\}\);/m.test(
+    /return NextResponse\.json\(\{\s*\.\.\.risultato,\s*lingua: linguaRichiesta \?\? rilevaLinguaConversazionePino\(messaggi\),\s*\}\);/m.test(
       src
     ),
     true
@@ -771,7 +771,7 @@ test("F2: la route schedula l'osservazione con after() senza cambiare il JSON", 
 
   const blocco = src.slice(
     src.indexOf("if (osservazione) {"),
-    src.indexOf("// La lingua dell'ultimo messaggio")
+    src.indexOf("// La lingua della risposta è quella chiesta dall'utente")
   );
   assert.equal((blocco.match(/catch/g) ?? []).length, 2);
   assert.equal(/\bawait\b|Promise|setTimeout/.test(blocco), false);

@@ -256,7 +256,10 @@ function rispostaInStreaming(
         invia({ type: "stato", fase: "ricerca" });
         const esito = await rispostaPino(messaggi, currentPath, lingua);
         const risultato = await traduciEsito(esito.risultato, linguaRichiesta);
-        invia({ type: "risultato", ...risultato, lingua: codiceLingua });
+        // Anche in streaming la lingua della risposta è quella chiesta
+        // dall'utente: fr/de/es ricevono il testo tradotto e le etichette del
+        // client devono seguire la stessa lingua, non quella interna (it/en).
+        invia({ type: "risultato", ...risultato, lingua: linguaRichiesta ?? codiceLingua });
         // Il risultato è già partito: la scrittura può attendere senza
         // aggiungere latenza percepita, e garantisce la riga anche se la
         // funzione viene congelata subito dopo la chiusura dello stream.
@@ -276,7 +279,7 @@ function rispostaInStreaming(
         invia({
           type: "risultato",
           ...rispostaIndisponibilePino(messaggi),
-          lingua: codiceLingua,
+          lingua: linguaRichiesta ?? codiceLingua,
         });
       } finally {
         controller.close();
@@ -348,8 +351,8 @@ export async function POST(request: Request) {
   const percorsoGrezzo = typeof body.currentPath === "string" ? body.currentPath.trim() : "";
   const currentPath = /^\/[^\s<>]{0,199}$/.test(percorsoGrezzo) ? percorsoGrezzo : null;
   // Lingua attiva del sito: accettata solo se supportata dal motore di Pino.
-  // Il motore di Pino ragiona in it/en: fr/de/es ricevono la risposta in it e
-  // la traduzione avviene lato client (lib/i18n/traduzione-ai).
+  // Il motore di Pino ragiona in it/en: per fr/de/es la risposta viene
+  // comunque tradotta qui, in `traduciEsito`, prima di uscire dalla route.
   const linguaRichiesta = linguaSupportataPino(body.lingua);
   const lingua: "it" | "en" | null =
     linguaRichiesta === "en" ? "en" : linguaRichiesta ? "it" : null;
@@ -420,10 +423,11 @@ export async function POST(request: Request) {
     }
   }
 
-  // La lingua dell'ultimo messaggio viaggia con la risposta: le etichette dei
-  // risultati (conteggi delle card) devono usare la stessa lingua del testo.
+  // La lingua della risposta è quella chiesta dall'utente (fr/de/es inclusi):
+  // le etichette dei risultati (conteggi delle card) devono usare la stessa
+  // lingua del testo tradotto.
   return NextResponse.json({
       ...risultato,
-      lingua: rilevaLinguaConversazionePino(messaggi),
+      lingua: linguaRichiesta ?? rilevaLinguaConversazionePino(messaggi),
   });
 }

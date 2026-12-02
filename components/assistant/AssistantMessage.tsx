@@ -6,6 +6,7 @@ import { getProdottoImmagine } from "@/lib/prodotti-immagini";
 import {
   etichettaNegoziTrovatiPino,
   etichettaProdottiTrovatiPino,
+  type PinoLinguaEtichette,
 } from "@/lib/assistente/etichette-risultati";
 
 export type MessageRole = "user" | "assistant";
@@ -19,7 +20,7 @@ export interface ChatMessage {
   processingMs?: number;
   source?: "brain" | "fallback" | "assistente";
   /** Lingua della risposta di Pino: le etichette dei risultati la seguono. */
-  lingua?: "it" | "en";
+  lingua?: PinoLinguaEtichette;
   /** Stato d'animo di Pino deciso dal risultato reale della ricerca (non dal testo). */
   mood?: "happy" | "sad" | "neutral";
 }

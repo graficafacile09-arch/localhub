@@ -53,6 +53,11 @@ export default function AssistantChat() {
   // (sendMessage è useCallback con deps vuote: senza ref vedrebbe sempre []).
   const isLoadingRef = useRef(false);
   const messagesRef = useRef<ChatMessage[]>([]);
+  // `sendMessage` è un useCallback con deps vuote: senza questa ref la lingua
+  // resterebbe quella del primo render ("it") anche dopo il passaggio a
+  // fr/de/es, e il server riceverebbe sempre `lingua: "it"`.
+  const linguaRef = useRef(lingua);
+  linguaRef.current = lingua;
 
   // SessionId della conversazione (parte del contratto dell'endpoint;
   // il backend è stateless, ma la cronologia resta il veicolo del contesto),
@@ -136,7 +141,7 @@ export default function AssistantChat() {
       const data = await chiediAPino({
         messaggi: storico,
         sessionId,
-        lingua: lingua === "en" ? "en" : "it",
+        lingua: linguaRef.current,
       });
 
       let content = data.risposta?.trim() ?? "";
@@ -158,6 +163,7 @@ export default function AssistantChat() {
         prodotti: data.prodotti && data.prodotti.length > 0 ? data.prodotti : undefined,
         processingMs: data.processingMs,
         source: (data.source as ChatMessage["source"]) ?? "assistente",
+        lingua: data.lingua,
       };
 
       setMessages((prev) => [...prev, assistantMsg]);

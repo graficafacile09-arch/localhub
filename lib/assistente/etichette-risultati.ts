@@ -7,24 +7,38 @@
  * Modulo puro, senza dipendenze: lo usa il client e lo verificano i test.
  */
 
-export type PinoLinguaEtichette = "it" | "en";
+export type PinoLinguaEtichette = "it" | "en" | "fr" | "de" | "es";
 
-/** "1 prodotto trovato" / "1 product found". */
+const PRODOTTI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
+  it: ["prodotto trovato", "prodotti trovati"],
+  en: ["product found", "products found"],
+  fr: ["produit trouvé", "produits trouvés"],
+  de: ["Produkt gefunden", "Produkte gefunden"],
+  es: ["producto encontrado", "productos encontrados"],
+};
+
+const NEGOZI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
+  it: ["negozio trovato", "negozi trovati"],
+  en: ["store found", "stores found"],
+  fr: ["boutique trouvée", "boutiques trouvées"],
+  de: ["Geschäft gefunden", "Geschäfte gefunden"],
+  es: ["tienda encontrada", "tiendas encontradas"],
+};
+
+/** "1 prodotto trovato" / "1 product found" / "1 produit trouvé" / ... */
 export function etichettaProdottiTrovatiPino(
   n: number,
   lingua: PinoLinguaEtichette = "it"
 ): string {
-  return lingua === "en"
-    ? `${n} ${n === 1 ? "product found" : "products found"}`
-    : `${n} ${n === 1 ? "prodotto trovato" : "prodotti trovati"}`;
+  const [singolare, plurale] = PRODOTTI_TROVATI[lingua] ?? PRODOTTI_TROVATI.it;
+  return `${n} ${n === 1 ? singolare : plurale}`;
 }
 
-/** "1 negozio trovato" / "1 store found". */
+/** "1 negozio trovato" / "1 store found" / "1 boutique trouvée" / ... */
 export function etichettaNegoziTrovatiPino(
   n: number,
   lingua: PinoLinguaEtichette = "it"
 ): string {
-  return lingua === "en"
-    ? `${n} ${n === 1 ? "store found" : "stores found"}`
-    : `${n} ${n === 1 ? "negozio trovato" : "negozi trovati"}`;
+  const [singolare, plurale] = NEGOZI_TROVATI[lingua] ?? NEGOZI_TROVATI.it;
+  return `${n} ${n === 1 ? singolare : plurale}`;
 }

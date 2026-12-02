@@ -47,6 +47,11 @@ export default function AssistantPanel() {
   const [inputValue, setInputValue] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const isLoadingRef = useRef(false);
+  // `sendMessage` è un useCallback con deps vuote: senza questa ref la lingua
+  // resterebbe quella del primo render ("it") anche dopo il passaggio a
+  // fr/de/es, e il server riceverebbe sempre `lingua: "it"`.
+  const linguaRef = useRef(lingua);
+  linguaRef.current = lingua;
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const lastAssistantRef = useRef<HTMLDivElement>(null);
   const assistantCountRef = useRef(0);
@@ -190,7 +195,7 @@ export default function AssistantPanel() {
         messaggi: storico,
         sessionId,
         currentPath: pathname,
-        lingua,
+        lingua: linguaRef.current,
       });
 
       let content = data.risposta?.trim() ?? "";
