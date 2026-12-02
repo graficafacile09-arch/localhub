@@ -180,6 +180,33 @@ test("un errore Groq non blocca la domanda: torna il testo originale", async () 
 
 // ─── La chat usa la domanda italiana, la route traduce la risposta ──────────
 
+test("la domanda tradotta non viene scartata dal filtro di dominio", async () => {
+  const { chatConAssistente } = await import("../lib/assistente/index.ts");
+  // Riscaldo la cache della traduzione, così la chat non ha bisogno di rete.
+  const chiave = process.env.GROQ_API_KEY;
+  const finto = groqFinto(["Voglio visitare Castrovillari"]);
+  try {
+    process.env.GROQ_API_KEY = "chiave-di-test";
+    await traduciDomandaUtenteInItaliano("Je veux visiter Castrovillari", "fr");
+  } finally {
+    finto.ripristina();
+  }
+  delete process.env.GROQ_API_KEY;
+  try {
+    const r = await chatConAssistente(
+      [{ role: "user", content: "Je veux visiter Castrovillari" }],
+      { linguaRichiesta: "fr" },
+    );
+    assert.match(r.risposta, /Castrovillari/);
+    assert.doesNotMatch(
+      r.risposta,
+      /Dites-moi ce que vous cherchez|Dimmi (?:pure )?cosa cerchi|Let me know what you need/i,
+    );
+  } finally {
+    process.env.GROQ_API_KEY = chiave;
+  }
+});
+
 test("chatConAssistente normalizza la domanda all'ingresso", () => {
   const src = sorgente("lib/assistente/index.ts");
   assert.ok(src.includes("await traduciDomandaUtenteInItaliano(ultimoUtente.content, linguaDomanda)"));

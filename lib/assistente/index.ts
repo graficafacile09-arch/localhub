@@ -3799,19 +3799,26 @@ export async function chatConAssistente(
   const domandaUtente = ultimoUtente
     ? await traduciDomandaUtenteInItaliano(ultimoUtente.content, linguaDomanda)
     : "";
-  let storico = ultimoUtente
-    ? [
-        ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(domandaUtente)),
-      ]
-    : normalizzaMessaggi(messages);
-  if (domandaUtente && domandaUtente !== ultimoUtente?.content) {
-    for (let i = storico.length - 1; i >= 0; i--) {
-      if (storico[i].role === "user") {
-        storico[i] = { ...storico[i], content: domandaUtente };
-        break;
-      }
+  // La domanda tradotta sostituisce il testo originale PRIMA del filtro di
+  // dominio: il filtro confronta il dominio di ogni turno con quello corrente e
+  // con la domanda ancora in francese avrebbe scartato il turno stesso (per
+  // esempio «Je veux visiter Castrovillari» letto come gastronomia contro il
+  // «turismo» della traduzione), lasciando la pipeline con una domanda vuota.
+  const messaggiNormalizzati = normalizzaMessaggi(messages);
+  const indiceUltimoUtente = (() => {
+    for (let i = messaggiNormalizzati.length - 1; i >= 0; i--) {
+      if (messaggiNormalizzati[i].role === "user") return i;
     }
-  }
+    return -1;
+  })();
+  const messaggiTurno = messaggiNormalizzati.map((m, indice) =>
+    indice === indiceUltimoUtente && domandaUtente
+      ? { ...m, content: domandaUtente }
+      : m
+  );
+  let storico = ultimoUtente
+    ? filtraStoricoPerDominio(messaggiTurno, dominioPromptPino(domandaUtente))
+    : messaggiTurno;
 
   // La correzione dell'utente (se c'è) viene applicata al turno prima di
   // qualsiasi interpretazione: vedi `risolviCorrezioneTurnoPino`.
