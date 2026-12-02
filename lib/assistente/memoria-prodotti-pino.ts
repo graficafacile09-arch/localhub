@@ -104,9 +104,12 @@ export async function caricaSchedeVerificatePino(): Promise<Map<string, SchedaPr
 }
 
 /**
- * Scheda verificata del prodotto, cercata per nome esatto e poi per contenimento
- * (le schede arrivano dalle schede prodotto della UI, quindi il nome è quello
- * del catalogo).
+ * Scheda verificata del prodotto, cercata SOLO per nome esatto (normalizzato:
+ * minuscole, senza accenti, apostrofi e spazi compattati). Il contenimento
+ * bidirezionale di prima confondeva «melanzane» con «Melanzane sott'olio» e
+ * «fagioli» con un singolo fagiolo: quando il nome non è quello del catalogo si
+ * passa al fallback deterministico, che classifica il prodotto e sceglie la
+ * ricetta o il tagliere giusto.
  */
 export async function trovaSchedaVerificataPino(
   nome: string
@@ -114,12 +117,7 @@ export async function trovaSchedaVerificataPino(
   const schede = await caricaSchedeVerificatePino();
   const cercato = chiaveNome(nome);
   if (!cercato) return null;
-  const esatta = schede.get(cercato);
-  if (esatta) return esatta;
-  for (const [chiave, scheda] of schede) {
-    if (chiave.includes(cercato) || cercato.includes(chiave)) return scheda;
-  }
-  return null;
+  return schede.get(cercato) ?? null;
 }
 
 /** Solo per i test: azzera la cache in memoria. */
@@ -127,11 +125,16 @@ export function svuotaCacheMemoriaPino(): void {
   cache = null;
 }
 
-function conMaiuscola(testo: string): string {
-  const pulito = testo.trim();
-  if (!pulito) return "";
-  return pulito.charAt(0).toUpperCase() + pulito.slice(1);
-}
+/**
+ * Formaggi e latticini: oltre al tagliere, la tradizione calabrese li porta sui
+ * primi piatti (grattugiati o sbriciolati a fine cottura). Il consiglio resta
+ * sempre nella risposta, senza trasformare il formaggio in una ricetta.
+ */
+const RE_FORMAGGIO_MEMORIA_PINO =
+  /\b(?:formaggi\w*|latticin\w*|pecorin\w*|caciocavall\w*|caprin\w*|cacioricott\w*|butirr\w*|ricott\w*|felciat\w*)\b/;
+
+const CONSIGLIO_FORMAGGIO_PRIMI_PIATTI =
+  "**Anche sui primi piatti**\nGrattugiato o sbriciolato a fine cottura su una fileja, sui maccheroni al ferretto, sulle lagane e ceci o su un piatto di pasta al sugo: è così che la tradizione calabrese lo porta in tavola, senza coprire il sapore del formaggio.";
 
 /**
  * Risposta di scheda scritta dalla memoria verificata: nessun modello, nessuna
@@ -158,13 +161,14 @@ export function rispostaMemoriaProdottoPino(
     .map(link);
   const vino = scheda.abbinamentiConsigliati.vino;
 
-  const sezioni = [
-    `**«${scheda.nome}»**`,
-    `**Che cos'è**\n${conMaiuscola(scheda.naturaReale)}.`,
-    `**Come si gusta**\n${scheda.comeSiGusta}`,
-  ];
+  // Nessuna definizione didascalica in apertura: la risposta parte da come il
+  // prodotto si porta in tavola e si abbina, non da «Che cos'è».
+  const sezioni = [`**Come si gusta**\n${scheda.comeSiGusta}`];
   if (correlati.length > 0) {
     sezioni.push(`**Da tenere in tavola insieme**\n${correlati.map((n) => `- ${n}`).join("\n")}`);
+  }
+  if (RE_FORMAGGIO_MEMORIA_PINO.test(chiaveNome(`${scheda.nome} ${scheda.naturaReale}`))) {
+    sezioni.push(CONSIGLIO_FORMAGGIO_PRIMI_PIATTI);
   }
   if (vino) sezioni.push(`**Il vino abbinato**\n${link(vino)}`);
   return sezioni.join("\n\n");

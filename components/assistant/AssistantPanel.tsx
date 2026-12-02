@@ -105,6 +105,11 @@ export default function AssistantPanel() {
         } else {
           pendingInitialRef.current = query;
         }
+      } else if (!eraAperto) {
+        // Riapertura del pannello: è una sessione nuova (sessionId rigenerato,
+        // messaggi e input azzerati), così una chat chiusa non inquina mai la
+        // prima domanda della riapertura.
+        resetConversazione();
       }
     };
     window.addEventListener("assistant:open", handleOpen);

@@ -222,6 +222,7 @@ import {
   ricettaFallbackPerVino,
   rispostaDeterministicaSchedaProdottoPino,
   rispostaFallbackMielePino,
+  trovaProdottoSchedaPino,
 } from "./prodotti-pino";
 import {
   rispostaMemoriaProdottoPino,
@@ -3969,9 +3970,27 @@ export async function chatConAssistente(
   // PAT/DOP/IGP/De.Co.: entra sempre e comunque in Chef & Sommelier.
   const clickDaSchedaProdotto =
     entitaPagina?.tipo === "prodotto" && /«[^»]+»/.test(domanda);
+  // «Quale vino calabrese abbinare a un piatto?» non è un turno di ricetta: va
+  // al sommelier. Senza questa esclusione la corsia Chef lo assorbe sempre e il
+  // ramo `abbinamento_vino` (cercaEtichetteVinoPino) resta codice morto.
+  // La domanda precompilata di una scheda prodotto parla sempre di abbinamento,
+  // ma resta un turno di prodotto: va in corsia Chef, non al sommelier generico.
+  const soloAbbinamentoVino =
+    !clickDaSchedaProdotto &&
+    !nomeProdottoDaDomandaScheda(domanda) &&
+    richiestaAbbinamentoVinoPino(domanda);
+  // «Trova prodotti DOP o IGP e le loro filiere» è una ricerca esplicita nel
+  // catalogo/territorio: se la corsia Chef la prende, il percorso
+  // searchTerritorio/searchFiliere della pipeline resta codice morto.
+  const richiestaRicercaTerritorio =
+    /\b(?:trova|cerca|mostrami|elenca|fammi vedere|visualizza)\b/i.test(domanda) &&
+    strumentoTerritorioFilierePino(domanda) !== null;
   if (
     clickDaSchedaProdotto ||
-    (isRichiestaChefSommelierOTerritorio(domanda) && !richiestaGuidaAttrazioniPino(domanda))
+    (!soloAbbinamentoVino &&
+      !richiestaRicercaTerritorio &&
+      isRichiestaChefSommelierOTerritorio(domanda) &&
+      !richiestaGuidaAttrazioniPino(domanda))
   ) {
     const budgetChef = creaBudgetAIPino();
     const famigliaChef = famigliaProdottoPino(contestoEntita || soggettoPagina, domanda);
@@ -4040,9 +4059,19 @@ export async function chatConAssistente(
         (famigliaChef !== "vino" &&
           famigliaChef !== "dolce" &&
           isRichiestaChefSommelierOTerritorio(domanda)));
+    // Ricetta chiesta a parole («qual è una ricetta tipica calabrese?»): solo in
+    // questo caso una domanda generica senza prodotto riceve subito la ricetta
+    // iconica del ricettario. Un «parlami delle filiere» resta discorsivo.
+    const richiestaRicettaEsplicita =
+      /\b(?:ricett[ae]|cosa\s+(?:cucino|cucinare|preparo|preparare|mangio)|piatto\s+tipico|piatti\s+tipici|primo\s+piatto|secondo\s+piatto)\b/i.test(
+        domanda
+      );
+    // Senza un prodotto specifico la domanda generica («qual è una ricetta
+    // tipica calabrese?») non deve pescare una ricetta a caso per parole comuni:
+    // si parte dalla prima ricetta iconica non ancora proposta.
     const ricettaTradizionale = vuoleRicettaCalabrese
       ? cercaRicettaTradizionaleCalabrese(
-          domanda,
+          nomeProdottoChef ? domanda : "",
           nomeProdottoChef,
           idsRicetteGiaPropostePino(
             storico.map((messaggio) => messaggio.content).join("\n")
@@ -4076,16 +4105,50 @@ export async function chatConAssistente(
     // La scheda verificata della memoria prodotto-per-prodotto viene prima di
     // tutto: niente regole generiche, niente strafalcioni. Il fallback
     // deterministico resta solo per i prodotti nuovi, non ancora arricchiti.
+    // Un ingrediente da cucinare vuole la ricetta vera del ricettario, non la
+    // scheda di degustazione: la memoria resta per i prodotti finiti
+    // (tagliere, dispensa, vino, condimento), che si gustano così come sono.
+    const prodottoSchedaCatalogo = nomeSchedaProdotto
+      ? trovaProdottoSchedaPino(nomeSchedaProdotto, catalogoAttivo)
+      : null;
+    const categoriaSchedaProdotto = prodottoSchedaCatalogo?.categoria ?? "";
+    const descrizioneSchedaProdotto = prodottoSchedaCatalogo?.descrizione ?? "";
+    const gastronomiaSchedaProdotto = nomeSchedaProdotto
+      ? categoriaGastronomicaPino(
+          nomeSchedaProdotto,
+          categoriaSchedaProdotto,
+          descrizioneSchedaProdotto
+        )
+      : null;
+    const schedaDaRicetta = gastronomiaSchedaProdotto === "ingrediente_cucina";
     const schedaMemoriaProdotto =
-      nomeSchedaProdotto && !itinerarioNaturalistico
+      nomeSchedaProdotto && !itinerarioNaturalistico && !schedaDaRicetta
         ? await trovaSchedaVerificataPino(nomeSchedaProdotto)
+        : null;
+    // Richiesta generica di una ricetta (nessun prodotto specifico): la ricetta
+    // iconica del ricettario è già la risposta, senza modello.
+    const rispostaRicettaGenerica =
+      richiestaRicettaEsplicita && !nomeProdottoChef && ricettaTradizionale
+        ? componiRicettaTradizionalePino(ricettaTradizionale)
         : null;
     const rispostaSchedaDeterministica =
       nomeSchedaProdotto && !itinerarioNaturalistico
-        ? schedaMemoriaProdotto
-          ? rispostaMemoriaProdottoPino(schedaMemoriaProdotto, catalogoAttivo)
-          : rispostaDeterministicaSchedaProdottoPino(nomeSchedaProdotto, "", "", catalogoAttivo)
-        : null;
+        ? schedaDaRicetta
+          ? rispostaDeterministicaSchedaProdottoPino(
+              nomeSchedaProdotto,
+              categoriaSchedaProdotto,
+              descrizioneSchedaProdotto,
+              catalogoAttivo
+            )
+          : schedaMemoriaProdotto
+            ? rispostaMemoriaProdottoPino(schedaMemoriaProdotto, catalogoAttivo)
+            : rispostaDeterministicaSchedaProdottoPino(
+                nomeSchedaProdotto,
+                categoriaSchedaProdotto,
+                descrizioneSchedaProdotto,
+                catalogoAttivo
+              )
+        : rispostaRicettaGenerica;
     const testoChef = rispostaSchedaDeterministica
       ? rispostaSchedaDeterministica
       : await componiRispostaChefPino({
@@ -4374,7 +4437,7 @@ export async function chatConAssistente(
   // dedicata e deterministica. Senza questo ramo la domanda finiva nel percorso
   // conoscenza dei prodotti tipici, che cita la scheda ma non propone mai un
   // vino, oppure in un vuoto di catalogo.
-  if (richiestaAbbinamentoVinoPino(domanda) && !isRichiestaChefSommelierOTerritorio(domanda)) {
+  if (richiestaAbbinamentoVinoPino(domanda)) {
     const etichetteCatalogo = await cercaEtichetteVinoPino(
       terminiRicercaViniPino(domanda)
     );

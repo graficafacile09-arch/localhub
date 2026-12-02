@@ -91,10 +91,23 @@ const PREFISSI_CONVERSAZIONALI =
   /^\s*(?:dammi|dimmi|mi\s+(?:dai|dici|consigli|suggerisci)|consigliami|suggeriscimi|vorrei|cerco|come\s+(?:cucinare|preparare|fare)|una\s+ricetta|un[ae]?\s+ricetta|ricetta|abbinamento|abbinami|calabres[ei]|tradizional[ei]|con|di|per|da|il|lo|la|un|una)\b[\s:]*/i;
 
 /**
+ * Parole che descrivono la domanda, non un prodotto: se restano da sole la
+ * frase è generica («qual è una ricetta tipica calabrese?») e non va trattata
+ * come il nome di un ingrediente.
+ */
+const GENERICHE_RICETTA_PINO =
+  /\b(?:qual[ei]?|cos[ae]?|cosa|che|ch[ei]|è|e'|mi|ci|si|posso|potrei|dammi|dimmi|dai|consigliami|consigli|suggerisci|suggeriscimi|vorrei|cerco|trovami|trova|trovo|trovare|dove|una?|uno|il|lo|la|i|gli|le|ricett[ae]|tipic[oaie]|tradizional[ei]|calabres[ei]|piatt[oi]|cucin[ao]|cucinare|prepar[ao]|preparare|fare|faccio|mangiare|mangio|abbin\w*|vino|vini|prodotto|prodotti|local[ei]|regione|stagion\w*|tipicità|negozi[oi]?|comprare|acquistare|loro|filiere?|produttori|produttore|aziende?|eccellenze?|variet[àa]|esistono)\b/gi;
+
+const PREPOSIZIONI_AI_BORDI_PINO =
+  /^(?:con|per|da|di|del|dello|della|dei|degli|delle|in|su|a|ad)\b[\s:]*|\s*\b(?:con|per|da|di|del|dello|della|dei|degli|delle|in|su|a|ad)$/gi;
+
+/**
  * Nome pulito del prodotto dentro una domanda utente. Se c'è un nome tra «»
- * o tra virgolette lo usa; altrimenti toglie i prefissi conversazionali e i
- * pezzi dopo " e consigliami...", così il testo della domanda non finisce mai
- * tra gli ingredienti.
+ * o tra virgolette lo usa; altrimenti toglie i prefissi conversazionali, le
+ * parole della domanda e i pezzi dopo " e consigliami...", così il testo della
+ * domanda non finisce mai tra gli ingredienti. Quando non resta un prodotto
+ * vero restituisce "": il chiamante pescherà una ricetta reale dal ricettario
+ * invece di inventare un piatto «alla calabrese».
  */
 export function estraiNomeProdottoPulito(input: string): string {
   const testo = input.trim();
@@ -106,7 +119,20 @@ export function estraiNomeProdottoPulito(input: string): string {
     precedente = t;
     t = t.replace(PREFISSI_CONVERSAZIONALI, "");
   }
-  return t.trim() || "prodotto calabrese";
+  t = t
+    .replace(GENERICHE_RICETTA_PINO, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  let pulito = t;
+  let prima = "";
+  while (pulito !== prima) {
+    prima = pulito;
+    pulito = pulito.replace(PREPOSIZIONI_AI_BORDI_PINO, "").trim();
+  }
+  // Restano solo categorie o congiunzioni («DOP o IGP»): nessun prodotto.
+  const significativo = pulito.replace(/\b(?:dop|igp|deco|de\.co\.|pat|o|e)\b/gi, " ").trim();
+  if (!/[a-zà-ù]{3}/i.test(significativo)) return "";
+  return pulito;
 }
 
 export function mancaRicettaAlimento(testo: string): boolean {

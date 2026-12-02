@@ -7,6 +7,7 @@ import {
   richiestaSpedizionePino,
   richiestaOfferteCatalogoPino,
   decidiDominioPino,
+  strumentoTerritorioFilierePino,
 } from "../lib/assistente/routing-policy.ts";
 import {
   bloccoGastronomiaProdottoPino,
@@ -40,6 +41,13 @@ import {
   nomeProdottoDaDomandaScheda,
   REGOLA_DEGUSTAZIONE_PINO,
 } from "../lib/assistente/prompt.ts";
+import { estraiNomeProdottoPulito } from "../lib/assistente/suggerimenti-catalogo.ts";
+import { richiestaAbbinamentoVinoPino } from "../lib/assistente/abbinamenti-vino.ts";
+import {
+  analizzaComprensionePino,
+  pianoLocaleIntelligente,
+  usaFastPathSemantico,
+} from "../lib/assistente/semantica.ts";
 
 test("turismo: comuni calabresi con intento di visita vanno alla guida", () => {
   assert.equal(richiestaTurismoOTerritorioPino("voglio andare a castrovillari"), true);
@@ -753,11 +761,29 @@ test("scheda prodotto: il pulsante Ricette e abbinamenti non interroga il modell
     assert.match(conserva.risposta, /Il tagliere calabrese/);
     assert.match(conserva.risposta, /Come lo servo/);
     const vino = await chatConAssistente([
+      {
+        role: "user",
+        content: domandaProdottoPino(
+          'CIRÒ DOC Rosso Classico Superiore Riserva "0727" Magnum 1,5 Litri',
+          "Vini",
+          "Vino rosso."
+        ),
+      },
+    ]);
+    // Il Cirò del catalogo ha la scheda verificata in memoria (match esatto del
+    // nome): la risposta parte da lì, senza definizione didascalica.
+    assert.match(vino.risposta, /Come si gusta/);
+    assert.match(vino.risposta, /Da tenere in tavola insieme/);
+    assert.doesNotMatch(vino.risposta, /Che cos'è/);
+    // Nome abbreviato, che non è quello del catalogo: niente match per
+    // contenimento, resta la scheda deterministica del vino (servizio e piatto).
+    const vinoBreve = await chatConAssistente([
       { role: "user", content: domandaProdottoPino("CIRÒ DOC Rosso Classico Superiore", "Vini", "Vino rosso.") },
     ]);
-    // Il Cirò ha la scheda verificata in memoria, quindi la risposta parte da lì.
-    assert.match(vino.risposta, /Come si gusta/);
-    assert.match(vino.risposta, /Gaglioppo/);
+    assert.match(vinoBreve.risposta, /in tavola/);
+    assert.match(vinoBreve.risposta, /Servizio: 16-18 °C/);
+    assert.match(vinoBreve.risposta, /Il piatto calabrese/);
+    assert.doesNotMatch(vinoBreve.risposta, /Che cos'è/);
   } finally {
     globalThis.fetch = fetchOriginale;
   }
@@ -848,4 +874,140 @@ test("scheda Cacioricotta: la risposta arriva dalla memoria verificata, senza mo
   } finally {
     globalThis.fetch = fetchOriginale;
   }
+});
+
+// ── Chip in blu: percorso vivo, risposte vere dal ricettario/memoria ────────
+
+const CHIP_RICETTA = "Qual è una ricetta tipica calabrese?";
+const CHIP_VINO = "Quale vino calabrese abbinare a un piatto?";
+const CHIP_FILIERE = "Trova prodotti DOP o IGP e le loro filiere";
+const CHIP_NEGOZI = "Dove trovo negozi e prodotti locali?";
+
+async function senzaRete(fn) {
+  const fetchOriginale = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    throw new Error(`rete disattivata nei test Pino: ${String(url)}`);
+  };
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = fetchOriginale;
+  }
+}
+
+test("memoria prodotti: nessuna scheda inizia con la definizione «Che cos'è»", async () => {
+  const schede = await caricaSchedeVerificatePino();
+  assert.ok(schede.size > 0);
+  for (const scheda of schede.values()) {
+    const risposta = rispostaMemoriaProdottoPino(scheda, []);
+    assert.doesNotMatch(risposta, /Che cos'è/, scheda.nome);
+    assert.match(risposta, /^\*\*Come si gusta\*\*/, scheda.nome);
+  }
+});
+
+test("memoria prodotti: il match è esatto, non più per sottostringa", async () => {
+  assert.ok(await trovaSchedaVerificataPino("Cacioricotta del Pollino"));
+  assert.equal(await trovaSchedaVerificataPino("formaggio"), null);
+  assert.equal(await trovaSchedaVerificataPino("verdure"), null);
+  assert.equal(await trovaSchedaVerificataPino("Cacioricotta del Pollino con miele"), null);
+});
+
+test("ingredienti da cucinare: ricetta completa dal ricettario, non la scheda memoria", async () => {
+  const ingredienti = [
+    "Fileja",
+    "Lenticchia di Mormanno",
+    "Cipolla Rossa di Tropea",
+    "Liquirizia di Calabria DOP",
+    "Tartufo nero",
+  ];
+  await senzaRete(async () => {
+    for (const nome of ingredienti) {
+      assert.equal(categoriaGastronomicaPino(nome, "Alimentari", ""), "ingrediente_cucina", nome);
+      const attese = ricettePerProdotto(nome);
+      assert.ok(attese.length > 0, `${nome}: nessuna ricetta nel ricettario`);
+      const risposta = await chatConAssistente([
+        { role: "user", content: domandaProdottoPino(nome, "Alimentari", "") },
+      ]);
+      assert.ok(
+        risposta.risposta.includes(attese[0].titolo),
+        `${nome}: attesa la ricetta «${attese[0].titolo}»`
+      );
+      assert.match(risposta.risposta, /Ingredienti \(4 persone\)/, nome);
+      assert.match(risposta.risposta, /Preparazione:/, nome);
+      assert.match(risposta.risposta, /Da sommelier/, nome);
+      assert.match(risposta.risposta, /vino/i, nome);
+      assert.doesNotMatch(risposta.risposta, /Che cos'è|Come si gusta/, nome);
+    }
+  });
+});
+
+test("prodotti da tagliere: scheda memoria con abbinamenti e vino, senza barattoli", async () => {
+  const casi = [
+    "Cacioricotta del Pollino",
+    "Giardiniera di verdure del Pollino",
+    "Soppressata di Calabria DOP",
+  ];
+  await senzaRete(async () => {
+    for (const nome of casi) {
+      const risposta = await chatConAssistente([
+        { role: "user", content: domandaProdottoPino(nome, "Alimentari", "") },
+      ]);
+      const testo = risposta.risposta;
+      assert.match(testo, /Come si gusta/, nome);
+      assert.match(testo, /Da tenere in tavola insieme/, nome);
+      assert.doesNotMatch(testo, /Che cos'è|Ingredienti \(4 persone\)/, nome);
+      assert.doesNotMatch(testo, /barattol/i, nome);
+    }
+  });
+  const formaggio = await senzaRete(() =>
+    chatConAssistente([
+      { role: "user", content: domandaProdottoPino("Cacioricotta del Pollino", "Alimentari", "") },
+    ])
+  );
+  assert.match(formaggio.risposta, /Anche sui primi piatti/);
+});
+
+test("chip «Qual è una ricetta tipica calabrese»: non è un prodotto, esce la ricetta vera", async () => {
+  assert.equal(estraiNomeProdottoPulito(CHIP_RICETTA), "");
+  const iconica = cercaRicettaTradizionaleCalabrese("", "", []);
+  assert.ok(iconica);
+  const risposta = await senzaRete(() =>
+    chatConAssistente([{ role: "user", content: CHIP_RICETTA }])
+  );
+  const testo = risposta.risposta;
+  assert.ok(testo.includes(iconica.titolo), `attesa la ricetta «${iconica.titolo}»`);
+  assert.match(testo, /Ingredienti \(4 pers/);
+  assert.match(testo, /Preparazione:/);
+  assert.doesNotMatch(testo, /Che cos'è|Non trovo risultati|Non ci sono ricette/i);
+});
+
+test("chip sul vino: attiva il sommelier invece di cadere in dead code", async () => {
+  assert.equal(richiestaAbbinamentoVinoPino(CHIP_VINO), true);
+  const analisi = analizzaComprensionePino(CHIP_VINO);
+  assert.equal(pianoLocaleIntelligente(CHIP_VINO, analisi)?.intent, "drink");
+  const risposta = await senzaRete(() =>
+    chatConAssistente([{ role: "user", content: CHIP_VINO }])
+  );
+  const testo = risposta.risposta;
+  assert.match(testo, /Gaglioppo|Magliocco|Greco di Bianco|vitigni/i);
+  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Che cos'è|Non trovo risultati/i);
+});
+
+test("chip su DOP/IGP: ricerca le filiere, non una ricetta", async () => {
+  assert.equal(strumentoTerritorioFilierePino(CHIP_FILIERE), "searchFiliere");
+  const risposta = await senzaRete(() =>
+    chatConAssistente([{ role: "user", content: CHIP_FILIERE }])
+  );
+  const testo = risposta.risposta;
+  assert.match(testo, /filier/i);
+  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Non trovo risultati/i);
+});
+
+test("chip su negozi e prodotti locali: entra nella ricerca attività", () => {
+  const analisi = analizzaComprensionePino(CHIP_NEGOZI);
+  assert.equal(usaFastPathSemantico(CHIP_NEGOZI, analisi), true);
+  assert.equal(pianoLocaleIntelligente(CHIP_NEGOZI, analisi)?.surface, "stores");
+  // Il catalogo dei test è uno stub vuoto: qui si verifica il percorso, non
+  // l'elenco dei negozi (che in produzione arriva da Supabase).
+  assert.equal(estraiNomeProdottoPulito(CHIP_NEGOZI), "");
 });

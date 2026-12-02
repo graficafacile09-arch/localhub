@@ -962,5 +962,8 @@ export function rispostaDeterministicaSchedaProdottoPino(
         `**«${nomePulito}» in cucina**`,
         "Per questo la cucina calabrese non ha un piatto suo: scegli una preparazione della zona, con pochi ingredienti e niente aggiunte moderne.",
       ].join("\n");
-  return [bloccoRicetta, sezioneVino].join("\n\n");
+  // Nota del sommelier della ricetta: accompagna il piatto con un vino
+  // calabrese, poi la garanzia finale aggiunge la bottiglia reale del catalogo.
+  const notaSommelier = ricetta ? `**Da sommelier**\n${ricetta.notaSommelier}` : "";
+  return [bloccoRicetta, notaSommelier, sezioneVino].filter(Boolean).join("\n\n");
 }
