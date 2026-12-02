@@ -16,7 +16,8 @@ export const metadata: Metadata = {
   },
 };
 
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 export default async function ContenutiPage() {
   const contenuti = await getContenutiPubblici();

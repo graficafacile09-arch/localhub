@@ -4,7 +4,6 @@ import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import ProductCard from "@/components/home/ProductCard";
 import { getProdottiTipici } from "@/lib/negozi";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, Wheat } from "lucide-react";
@@ -21,7 +20,8 @@ const getProdottiTipiciCache = unstable_cache(
 // (Castrovillari / Pollino). I prodotti sono normalissimi prodotti del
 // catalogo dei negozi, con flag prodotto_tipico = true: il click apre la
 // stessa pagina /prodotto/[slug] già esistente.
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 // Metadata dedicati: la pagina non deve ereditare il default generico del
 // layout, ma veicolare la vetrina territoriale "Eccellenze Calabresi" sia
@@ -53,10 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProdottiTipiciPage() {
-  const [prodottiTipici, statoPreferiti] = await Promise.all([
-    getProdottiTipiciCache(120),
-    getStatoPreferitiPerPagina(),
-  ]);
+  const prodottiTipici = await getProdottiTipiciCache(120);
 
   return (
     <main className="rd-pagina min-h-screen">
@@ -116,8 +113,6 @@ export default async function ProdottiTipiciPage() {
                   haVarianti={Boolean(prodotto.ha_varianti)}
                   prodottoTipico
                   compatto
-                  preferitoAttivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", prodottoId))}
-                  autenticato={statoPreferiti.autenticato}
                 />
               );
             })}

@@ -4,16 +4,22 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
 import type { TipoPreferito } from "@/lib/cliente/types";
+import { chiavePreferito as chiave } from "@/lib/cliente/chiavi";
+import { usePreferiti } from "./PreferitiProvider";
 
 type Variante = "overlay" | "inline";
 
 type Props = {
   tipo: TipoPreferito;
   riferimentoId: string;
-  /** Stato iniziale calcolato dal server (un'unica query, nessun N+1). */
-  attivo: boolean;
-  /** True se l'utente è loggato (il server lo passa già). */
-  autenticato: boolean;
+  /**
+   * Stato iniziale dal server (facoltativo). Le pagine pubbliche NON lo
+   * passano più: lo stato arriva dal client (`PreferitiProvider`), così la
+   * pagina resta statica/ISR per tutti i visitatori.
+   */
+  attivo?: boolean;
+  /** True se l'utente è loggato (facoltativo, vedi sopra). */
+  autenticato?: boolean;
   variante?: Variante;
   /** Classi extra per il posizionamento (es. overlay sulla card). */
   className?: string;
@@ -27,21 +33,32 @@ type Props = {
  * - Utente anonimo → al click viene portato alla pagina di login.
  * - Utente loggato → salva/rimuove via /api/cliente/preferiti e aggiorna lo stato solo dopo conferma del server.
  *
- * Lo stato iniziale (`attivo`, `autenticato`) arriva sempre dal server
- * calcolato con un'unica query per pagina (getChiaviPreferiti): nessuna
- * richiesta extra al caricamento, nessun N+1.
+ * Lo stato iniziale arriva dal client `PreferitiProvider` (una sola richiesta
+ * leggera per pagina, solo per chi è loggato). Se il provider non c'è — o la
+ * chiamata non è ancora arrivata — restano validi i parametri `attivo` /
+ * `autenticato` passati esplicitamente (retrocompatibile, utile ai test).
  */
 export default function FavoritoButton({
   tipo,
   riferimentoId,
-  attivo,
-  autenticato,
+  attivo = false,
+  autenticato = false,
   variante = "overlay",
   className = "",
   label,
 }: Props) {
   const router = useRouter();
-  const [attivoLocal, setAttivoLocal] = useState(attivo);
+  const preferiti = usePreferiti();
+  const chiavePreferito = chiave(tipo, riferimentoId);
+
+  // Lo stato del cuore viene dal contesto client; `override` è la modifica
+  // ottimistica applicata solo dopo la conferma del server.
+  const [override, setOverride] = useState<boolean | null>(null);
+  const attivoDalContesto = preferiti
+    ? preferiti.chiavi.has(chiavePreferito)
+    : attivo;
+  const autenticatoEffettivo = preferiti ? preferiti.autenticato : autenticato;
+  const attivoLocal = override ?? attivoDalContesto;
   const [inviando, setInviando] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
 
@@ -56,7 +73,7 @@ export default function FavoritoButton({
     // Utente anonimo o con area non cliente: entra esplicitamente come Cliente,
     // altrimenti un login generico può riaprire la sessione Venditore e rendere
     // il pulsante apparentemente inattivo.
-    if (!autenticato) {
+    if (!autenticatoEffettivo) {
       router.push("/login?area=cliente");
       return;
     }
@@ -93,14 +110,23 @@ export default function FavoritoButton({
 
       // Il cuore cambia solo dopo la conferma del server. In questo modo
       // un 403/401 o un errore di rete non lascia la UI in uno stato falso.
-      setAttivoLocal(prossimoStato);
+      setOverride(prossimoStato);
+      preferiti?.segna(chiavePreferito, prossimoStato);
       router.refresh();
     } catch {
       // Nessuna modifica locale: il server non ha confermato l'operazione.
     } finally {
       setInviando(false);
     }
-  }, [autenticato, attivoLocal, tipo, riferimentoId, router]);
+  }, [
+    autenticatoEffettivo,
+    attivoLocal,
+    chiavePreferito,
+    preferiti,
+    tipo,
+    riferimentoId,
+    router,
+  ]);
 
   const base =
     "inline-flex items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:opacity-60";

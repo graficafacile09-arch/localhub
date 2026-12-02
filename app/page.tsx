@@ -25,13 +25,13 @@ import ScopriFilieraHeroButton from "@/components/home/ScopriFilieraHeroButton";
 import { TERRITORI } from "@/lib/territori";
 import { getProdottiTerritorio } from "@/lib/territori-prodotti";
 import { raggruppaProdottiPerFiliera } from "@/lib/filiere-prodotti";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
 
 // La homepage deve riflettere in tempo reale i negozi in evidenza flaggati
 // dal merchant (il toggle "In evidenza" della dashboard), quindi non viene
 // prerenderizzata staticamente a build.
-export const dynamic = "force-dynamic";
+// Homepage pubblica: ISR ogni 5 minuti (i dati arrivano da cache dati).
+export const revalidate = 300;
 
 // Title e canonical espliciti: senza, la home ereditava il title di default e
 // nessuna delle due pagine principali dichiarava la propria URL canonica.
@@ -111,8 +111,8 @@ const getDatiCatalogoHomepage = unstable_cache(
 );
 
 export default async function Home() {
-  const [{ negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori }, statoPreferiti] =
-    await Promise.all([getDatiCatalogoHomepage(), getStatoPreferitiPerPagina()]);
+  const { negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori } =
+    await getDatiCatalogoHomepage();
 
   // Prodotti di ogni filiera: catalogo dei negozi + prodotti tipici, senza
   // duplicati. Servono alla scheda della filiera aperta (e solo a quella).
@@ -260,7 +260,7 @@ export default async function Home() {
       {/* ═══════════════════════════════════════════════════════════════════
           TERRITORIO — le schede aperte dei territori, sopra le eccellenze.
           ═══════════════════════════════════════════════════════════════════ */}
-      <TerritorioScroll prodotti={prodottiTerritori} statoPreferiti={statoPreferiti} />
+      <TerritorioScroll prodotti={prodottiTerritori}/>
 
       {/* ═══════════════════════════════════════════════════════════════════
           ECCELLENZE CALABRESI — stessa scheda gialla, fuori dallo swipe.
@@ -272,7 +272,6 @@ export default async function Home() {
             titolo="Eccellenze calabresi"
             href="/prodotti-tipici"
             prodotti={prodottiTipici}
-            statoPreferiti={statoPreferiti}
             prodottoTipico
             evidenziato
             standalone
@@ -393,8 +392,6 @@ export default async function Home() {
                     <FavoritoButton
                       tipo="negozio"
                       riferimentoId={negozio.id}
-                      attivo={statoPreferiti.chiavi.has(chiavePreferito("negozio", negozio.id))}
-                      autenticato={statoPreferiti.autenticato}
                       className="absolute right-2.5 top-2.5 z-10"
                       label={negozio.nome}
                     />

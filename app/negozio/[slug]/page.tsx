@@ -12,7 +12,6 @@ import { getModuliAttiviNegozio } from "@/lib/profili-attivita";
 import { search } from "@/lib/search-service";
 import { prodottoEsaurito } from "@/lib/prodotti-disponibilita";
 import { getNegozioCardImmagine } from "@/lib/negozi-card-immagini";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import { normalizzaNumeroWhatsApp } from "@/lib/telefono";
 import { getOffertePubblicheNegozio, type Offerta } from "@/lib/offerte";
@@ -113,7 +112,7 @@ export default async function PaginaNegozio({
 
   // Catalogo, filtri, offerte, eventi e preferiti sono indipendenti: prima
   // erano 5 roundtrip in cascata, ora partono insieme.
-  const [catalogo, filtriDisponibili, offerte, eventi, statoPreferiti] = await Promise.all([
+  const [catalogo, filtriDisponibili, offerte, eventi] = await Promise.all([
     search(qCatalogo, {
       negozioId: id,
       sottocategoria: sottocategoria || undefined,
@@ -133,7 +132,6 @@ export default async function PaginaNegozio({
     moduliAttivi.includes("eventi")
       ? getEventiPubbliciNegozio(id)
       : Promise.resolve<Evento[]>([]),
-    getStatoPreferitiPerPagina(),
   ]);
   const prodotti = catalogo.prodotti as Record<string, unknown>[];
   const totalCatalogo = catalogo.total;
@@ -316,8 +314,6 @@ export default async function PaginaNegozio({
           <FavoritoButton
             tipo="negozio"
             riferimentoId={id}
-            attivo={statoPreferiti.chiavi.has(chiavePreferito("negozio", id))}
-            autenticato={statoPreferiti.autenticato}
             variante="inline"
             label={String(negozio.nome ?? "")}
           />
@@ -471,8 +467,6 @@ export default async function PaginaNegozio({
                       prodotto.quantita_riservata != null ? Number(prodotto.quantita_riservata) : null
                     )}
                     haVarianti={Boolean(prodotto.ha_varianti)}
-                    preferitoAttivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", prodottoId))}
-                    autenticato={statoPreferiti.autenticato}
                   />
                 );
               })}

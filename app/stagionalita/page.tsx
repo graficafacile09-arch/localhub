@@ -26,7 +26,8 @@ import { immagineVoce } from "@/lib/stagionalita/immagini";
  * Testo e tabelle, nessuna fotografia. Tutti i dati arrivano da
  * `lib/stagionalita/calendario.ts`: qui non si scrivono periodi.
  */
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Stagionalità",

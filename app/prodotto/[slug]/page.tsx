@@ -14,7 +14,6 @@ import { getProductMediaPubbliche } from "@/lib/prodotti-media";
 import { getVariantiPubblicheProdotto } from "@/lib/varianti-pubbliche";
 import ProductGallery, { type GalleryImage } from "@/components/prodotto/ProductGallery";
 import ProductVariantSelector from "@/components/prodotto/ProductVariantSelector";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import { breadcrumbList, jsonLdSerializzato } from "@/lib/seo/jsonld";
 import { normalizzaNumeroWhatsApp } from "@/lib/telefono";
@@ -116,7 +115,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
   // database prima di poter renderizzare la scheda).
   const negozioPromise = getNegozio(String(prodotto.negozio_id));
   const sessionePromise = getSessionArea();
-  const statoPreferitiPromise = getStatoPreferitiPerPagina();
   const variantiPromise = haVarianti
     ? getVariantiPubblicheProdotto(id)
     : Promise.resolve([] as Awaited<ReturnType<typeof getVariantiPubblicheProdotto>>);
@@ -143,12 +141,12 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
     }
   })();
 
-  const [negozio, statoPreferiti, varianti, media, eIlMioProdotto] = await Promise.all([
+  const [negozio, varianti, media, eIlMioProdotto, sessione] = await Promise.all([
     negozioPromise,
-    statoPreferitiPromise,
     variantiPromise,
     mediaPromise,
     eIlMioProdottoPromise,
+    sessionePromise,
   ]);
 
   const baseUrl = getSiteUrl();
@@ -265,8 +263,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
               <FavoritoButton
                 tipo="prodotto"
                 riferimentoId={id}
-                attivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", id))}
-                autenticato={statoPreferiti.autenticato}
                 variante="inline"
                 className="w-full"
                 label={String(prodotto.nome ?? "")}
@@ -276,7 +272,7 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
               <div className="mt-2">
                 <AvvisamiDisponibilitaButton
                   prodottoId={id}
-                  autenticato={statoPreferiti.autenticato}
+                  autenticato={Boolean(sessione)}
                 />
               </div>
             )}
@@ -396,14 +392,12 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
           {esaurito && (
             <AvvisamiDisponibilitaButton
               prodottoId={id}
-              autenticato={statoPreferiti.autenticato}
+              autenticato={Boolean(sessione)}
             />
           )}
           <FavoritoButton
             tipo="prodotto"
             riferimentoId={id}
-            attivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", id))}
-            autenticato={statoPreferiti.autenticato}
             variante="inline"
             className="w-full"
             label={String(prodotto.nome ?? "")}

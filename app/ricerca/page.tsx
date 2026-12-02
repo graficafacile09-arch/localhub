@@ -10,7 +10,6 @@ import { search } from "@/lib/search-service";
 import { prodottoEsaurito } from "@/lib/prodotti-disponibilita";
 import { getNegozioCardImmagine } from "@/lib/negozi-card-immagini";
 import ProductCard from "@/components/home/ProductCard";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
 import type { ProdottoRicerca, NegozioRicerca } from "@/lib/ricerca-ai";
 import type { CategoriaShowcase } from "@/lib/negozi";
@@ -125,8 +124,7 @@ export default async function RicercaPage({
     : "rilevanza";
   const pagina = Math.max(1, Number.parseInt(get("pagina"), 10) || 1);
 
-  const statoPreferiti = await getStatoPreferitiPerPagina();
-
+  
   // Vetrina categoria (backward compat): /ricerca?categoria=<slug> da sola,
   // senza testo né altri filtri → pagina vetrina come prima.
   const haFiltriExtra = Boolean(
@@ -217,8 +215,6 @@ export default async function RicercaPage({
           /* ═══ VETRINA CATEGORIA (comportamento storico) ═══ */
           <CategoriaShowcaseView
             showcase={categoriaShowcase}
-            chiaviPreferiti={statoPreferiti.chiavi}
-            autenticato={statoPreferiti.autenticato}
           />
         ) : (
           <>
@@ -294,8 +290,6 @@ export default async function RicercaPage({
                         immagine_principale={prodotto.immagine_principale}
                         esaurito={prodottoEsaurito(prodotto.quantita_disponibile, prodotto.quantita_riservata)}
                         haVarianti={Boolean(prodotto.ha_varianti)}
-                        preferitoAttivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", prodotto.id))}
-                        autenticato={statoPreferiti.autenticato}
                       />
                     ))}
                   </div>
@@ -366,8 +360,6 @@ export default async function RicercaPage({
                         <FavoritoButton
                           tipo="negozio"
                           riferimentoId={negozio.id}
-                          attivo={statoPreferiti.chiavi.has(chiavePreferito("negozio", negozio.id))}
-                          autenticato={statoPreferiti.autenticato}
                           className="absolute right-2 top-2 z-10"
                           label={negozio.nome}
                         />

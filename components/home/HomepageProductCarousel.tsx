@@ -22,7 +22,7 @@ export default function HomepageProductCarousel({
   mostraTutti = false,
 }: {
   prodotti: ProdottoRecord[];
-  statoPreferiti: StatoPreferiti;
+  statoPreferiti?: StatoPreferiti;
   prodottoTipico?: boolean;
   compatto?: boolean;
   mostraTutti?: boolean;
@@ -155,10 +155,10 @@ export default function HomepageProductCarousel({
                   haVarianti={Boolean(prodotto.ha_varianti)}
                   {...(prodottoTipico ? { prodottoTipico: true } : {})}
                   {...(compatto ? { compatto: true } : {})}
-                  preferitoAttivo={statoPreferiti.chiavi.has(
+                  preferitoAttivo={statoPreferiti?.chiavi.has(
                     chiavePreferito("prodotto", prodottoId)
                   )}
-                  autenticato={statoPreferiti.autenticato}
+                  autenticato={statoPreferiti?.autenticato}
                 />
               </div>
             );
@@ -188,10 +188,10 @@ export default function HomepageProductCarousel({
                     haVarianti={Boolean(prodotto.ha_varianti)}
                     {...(prodottoTipico ? { prodottoTipico: true } : {})}
                     {...(compatto ? { compatto: true } : {})}
-                    preferitoAttivo={statoPreferiti.chiavi.has(
+                    preferitoAttivo={statoPreferiti?.chiavi.has(
                       chiavePreferito("prodotto", prodottoId)
                     )}
-                    autenticato={statoPreferiti.autenticato}
+                    autenticato={statoPreferiti?.autenticato}
                   />
                 );
               })}

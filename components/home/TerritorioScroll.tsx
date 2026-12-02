@@ -9,7 +9,7 @@ import { chiavePreferito } from "@/lib/cliente/favorites";
 type Props = {
   /** Prodotti di tutti i territori, letti in un'unica query dal catalogo. */
   prodotti: ProdottoCardTerritorio[];
-  statoPreferiti: { autenticato: boolean; chiavi: Set<string> };
+  statoPreferiti?: { autenticato: boolean; chiavi: Set<string> };
 };
 
 /**
@@ -137,10 +137,10 @@ export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
                             categoria={(prodotto.categoria as string) ?? null}
                             immagine_principale={(prodotto.immagine_principale as string) ?? null}
                             haVarianti={Boolean(prodotto.ha_varianti)}
-                            preferitoAttivo={statoPreferiti.chiavi.has(
+                            preferitoAttivo={statoPreferiti?.chiavi.has(
                               chiavePreferito("prodotto", prodottoId)
                             )}
-                            autenticato={statoPreferiti.autenticato}
+                            autenticato={statoPreferiti?.autenticato}
                           />
                         );
                       })}

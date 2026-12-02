@@ -10,6 +10,7 @@ import AreaTitleSync from "@/components/layout/AreaTitleSync";
 import PinoLazyMount from "@/components/assistant/PinoLazyMount";
 import CookieNotice from "@/components/privacy/CookieNotice";
 import LanguageProvider from "@/components/i18n/LanguageProvider";
+import PreferitiProvider from "@/components/cliente/preferiti/PreferitiProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -139,9 +140,13 @@ export default async function RootLayout({
           Salta al contenuto
         </a>
         <CartProvider>
-          <div id="main" tabIndex={-1} className="flex w-full flex-1 flex-col outline-none">
-            {children}
-          </div>
+          {/* Stato dei preferiti lato client: le pagine pubbliche restano
+              statiche/ISR, i cuori si allineano da soli solo per chi è loggato. */}
+          <PreferitiProvider>
+            <div id="main" tabIndex={-1} className="flex w-full flex-1 flex-col outline-none">
+              {children}
+            </div>
+          </PreferitiProvider>
         </CartProvider>
 
         <footer data-pino-legal-footer="true" className="border-t border-slate-200 bg-white py-3 text-center text-xs text-slate-600">

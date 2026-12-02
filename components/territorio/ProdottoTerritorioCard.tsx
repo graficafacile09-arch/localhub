@@ -37,7 +37,8 @@ export default function ProdottoTerritorioCard({
   autenticato,
 }: ProdottoTerritorioCardProps) {
   const imageUrl = getProdottoImmagine({ immagine_principale, categoria });
-  const mostraPreferiti = preferitoAttivo !== undefined && autenticato !== undefined;
+  // Stato del cuore dal client PreferitiProvider: la scheda resta statica.
+  const mostraPreferiti = true;
   const prezzoFormattato = Number.isFinite(prezzo) ? prezzo.toFixed(2) : String(prezzo);
 
   return (

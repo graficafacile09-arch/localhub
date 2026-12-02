@@ -7,7 +7,8 @@ import { getSiteUrl } from "@/lib/site";
 
 // I recapiti arrivano dalle impostazioni pubbliche della piattaforma: la
 // pagina si legge a ogni richiesta, così l'admin può cambiarli senza deploy.
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contatti",

@@ -13,11 +13,11 @@ import {
   TERRITORI,
 } from "@/lib/territori";
 import { getProdottiTerritorio } from "@/lib/territori-prodotti";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import { breadcrumbList, jsonLdSerializzato } from "@/lib/seo/jsonld";
 
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 // Prodotti del territorio: identici per tutti i visitatori, in cache 300 s.
 // La chiave contiene gli slug, quindi ogni territorio ha la sua voce.
@@ -59,10 +59,7 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
   const territorio = getTerritorio(slug);
   if (!territorio) notFound();
 
-  const [prodottiCache, statoPreferiti] = await Promise.all([
-    getProdottiTerritorioCache(territorio.prodotti),
-    getStatoPreferitiPerPagina(),
-  ]);
+  const prodottiCache = await getProdottiTerritorioCache(territorio.prodotti);
 
   // Copia prima di ordinare: l'array memorizzato in cache non va mutato.
   const prodotti = [...prodottiCache];
@@ -172,10 +169,6 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
                       categoria={(prodotto.categoria as string) ?? null}
                       immagine_principale={(prodotto.immagine_principale as string) ?? null}
                       haVarianti={Boolean(prodotto.ha_varianti)}
-                      preferitoAttivo={statoPreferiti.chiavi.has(
-                        chiavePreferito("prodotto", prodottoId)
-                      )}
-                      autenticato={statoPreferiti.autenticato}
                     />
                   );
                 })}

@@ -39,8 +39,8 @@ export default function CategoryStoreCard({ negozio, preferitoAttivo, autenticat
   // questo è un ultimo riparo deterministico senza alcun fallback a ID.
   const slugPubblico = (negozio.slug ?? "").trim() || toSlug(negozio.nome) || negozio.id;
   const hrefNegozio = `/negozio/${slugPubblico}`;
-  const mostraPreferiti =
-    preferitoAttivo !== undefined && autenticato !== undefined;
+  // Stato del cuore dal client PreferitiProvider: la scheda resta statica.
+  const mostraPreferiti = true;
 
   return (
     <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/70 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">

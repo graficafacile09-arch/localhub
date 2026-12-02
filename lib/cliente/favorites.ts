@@ -50,10 +50,10 @@ function mapPreferito(row: PreferitoRow): ClientePreferito {
   };
 }
 
+import { chiavePreferito } from "./chiavi";
+
 /** Chiave stabile di un preferito per lo stato iniziale dei pulsanti cuore. */
-export function chiavePreferito(tipo: TipoPreferito, riferimentoId: string): string {
-  return `${tipo}:${riferimentoId}`;
-}
+export { chiavePreferito };
 
 /**
  * Stato preferiti per le PAGINE PUBBLICHE (home, ricerca, negozi, schede).

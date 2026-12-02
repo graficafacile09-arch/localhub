@@ -44,7 +44,8 @@ export default function StoreProductCard({
   haVarianti,
 }: Props) {
   const imageUrl = getProdottoImmagine({ immagine_principale, categoria });
-  const mostraPreferiti = id != null && preferitoAttivo !== undefined && autenticato !== undefined;
+  // Stato del cuore dal client PreferitiProvider: la scheda resta statica.
+  const mostraPreferiti = id != null;
   // Stesso riconoscimento della scheda del catalogo, ricavato dallo slug:
   // nessuna certificazione inventata per i prodotti che non ne hanno una.
   const marchio = riconoscimentoProdotto(slug);

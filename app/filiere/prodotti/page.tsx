@@ -5,7 +5,6 @@ import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import ProductCard from "@/components/home/ProductCard";
 import { getProdottiCatalogoHomepage } from "@/lib/negozi";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import { ArrowLeft, Package } from "lucide-react";
 
@@ -14,7 +13,8 @@ import { ArrowLeft, Package } from "lucide-react";
 // `ProductCard`), spostata sotto Filiere quando la vecchia /prodotti è stata
 // liberata per TerraQ. Immagini, prezzi, descrizioni, negozio, link a
 // /prodotto/[slug] e filtri per categoria restano quelli già in uso.
-export const dynamic = "force-dynamic";
+// Nessun `force-dynamic`: la pagina resta dinamica solo perché legge i filtri
+// da `searchParams` (cioè per query string), non per la sessione utente.
 
 export async function generateMetadata({
   searchParams,
@@ -58,10 +58,7 @@ export default async function ProdottiPage({
   const { categoria } = await searchParams;
   const filtroCategoria = (categoria ?? "").trim();
 
-  const [catalogo, statoPreferiti] = await Promise.all([
-    getCatalogoFiliereCache(1000),
-    getStatoPreferitiPerPagina(),
-  ]);
+  const catalogo = await getCatalogoFiliereCache(1000);
 
   // Conteggio per categoria: le stesse etichette mostrate sulle schede, così il
   // filtro non promette prodotti che poi non compaiono.
@@ -175,8 +172,6 @@ export default async function ProdottiPage({
                     negozio_id={String(prodotto.negozio_id ?? "")}
                     immagine_principale={(prodotto.immagine_principale as string) ?? null}
                     haVarianti={Boolean(prodotto.ha_varianti)}
-                    preferitoAttivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", prodottoId))}
-                    autenticato={statoPreferiti.autenticato}
                   />
                 );
               })}

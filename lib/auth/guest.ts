@@ -18,6 +18,15 @@ import type { NextResponse } from "next/server";
 
 export const GUEST_COOKIE = "lh_guest";
 export const GUEST_COOKIE_VALUE = "1";
+/**
+ * SPECCHIO LEGGIBILE DAL BROWSER della modalità ospite (cookie NON httpOnly).
+ *
+ * Serve solo alla UI: l'header pubblico è client e deve disegnare subito lo
+ * stato "senza account" senza una chiamata di rete, ma `lh_guest` è httpOnly e
+ * il browser non può leggerlo. Il server continua a fidarsi SOLO di `lh_guest`:
+ * questo specchio non concede nulla, è un'etichetta per l'interfaccia.
+ */
+export const GUEST_UI_COOKIE = "lh_guest_ui";
 export const GUEST_COOKIE_MAX_AGE = 60 * 60 * 24 * 30; // 30 giorni
 
 /** Intent esplicito della richiesta alla route /api/auth/guest. */
@@ -53,6 +62,11 @@ export async function getGuestMode(): Promise<boolean> {
 /** Imposta il cookie guest su una NextResponse (scrittura: solo route handler / server actions). */
 export async function setGuestMode(response: NextResponse): Promise<void> {
   response.cookies.set(GUEST_COOKIE, GUEST_COOKIE_VALUE, guestCookieOptions());
+  // Specchio leggibile dal browser (sola UI, non usato per autorizzare).
+  response.cookies.set(GUEST_UI_COOKIE, GUEST_COOKIE_VALUE, {
+    ...guestCookieOptions(),
+    httpOnly: false,
+  });
 }
 
 /** Rimuove il cookie guest (uscita dalla modalità ospite, login, logout). */
@@ -61,6 +75,11 @@ export async function clearGuestMode(response: NextResponse): Promise<void> {
   // il browser elimina il cookie in modo deterministico.
   response.cookies.set(GUEST_COOKIE, "", {
     ...guestCookieOptions(),
+    maxAge: 0,
+  });
+  response.cookies.set(GUEST_UI_COOKIE, "", {
+    ...guestCookieOptions(),
+    httpOnly: false,
     maxAge: 0,
   });
 }

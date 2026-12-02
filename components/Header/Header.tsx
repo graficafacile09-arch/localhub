@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import AccountMenu from "./AccountMenu";
+import AccountHeaderClient from "./AccountHeaderClient";
 import LanguageToggle from "./LanguageToggle";
 import StagionalitaWidget from "./StagionalitaWidget";
 import HeaderCartIcon from "./HeaderCartIcon";
@@ -8,8 +8,6 @@ import HeaderNav from "./HeaderNav";
 import HeaderCompatto from "./HeaderCompatto";
 import HeroSearchBar from "@/components/home/HeroSearchBar";
 import WeatherWidget from "./WeatherWidget";
-import { getDatiAccount } from "./get-account-data";
-import { getGuestMode } from "@/lib/auth/guest";
 
 /**
  * Header pubblico condiviso.
@@ -26,14 +24,17 @@ import { getGuestMode } from "@/lib/auth/guest";
  *   Indietro, ricerca, stagionalità, carrello, account e lingua. Il contenuto
  *   della pagina parte subito sotto la barra, senza l'ingombro della hero.
  * Link, ricerca e voci di navigazione restano gli stessi.
+ *
+ * L'header NON legge più la sessione lato server: la parte account è il
+ * componente client `AccountHeaderClient` (stato ospite al primo frame, poi
+ * `/api/account/stato` solo con un cookie di sessione). Prima `cookies()`
+ * rendeva dinamiche TUTTE le pagine pubbliche, quindi nessuna poteva essere
+ * statica o ISR.
  */
-export default async function Header({ homepage = false }: { homepage?: boolean } = {}) {
-  const account = await getDatiAccount();
-  const guestMode = !account ? await getGuestMode() : false;
-
+export default function Header({ homepage = false }: { homepage?: boolean } = {}) {
   // Pagine interne: barra compatta al posto dell'intestazione grande.
   if (!homepage) {
-    return <HeaderCompatto account={account} guestMode={guestMode} />;
+    return <HeaderCompatto />;
   }
 
   return (
@@ -86,7 +87,7 @@ export default async function Header({ homepage = false }: { homepage?: boolean 
               l'account, accanto al logo: niente fascia bianca sotto il marchio. */}
           <div className="ml-auto flex shrink-0 items-start gap-1 lg:hidden">
             <div className="flex flex-col items-center gap-1">
-              <AccountMenu account={account} guestMode={guestMode} />
+              <AccountHeaderClient />
               <LanguageToggle />
             </div>
             <HeaderCartIcon />
@@ -95,7 +96,7 @@ export default async function Header({ homepage = false }: { homepage?: boolean 
           {/* Desktop: carrello, account e lingua impilati a destra (invariato). */}
           <div className="ml-auto hidden shrink-0 items-center gap-1.5 lg:ml-0 lg:flex lg:flex-col">
             <HeaderCartIcon />
-            <AccountMenu account={account} guestMode={guestMode} />
+            <AccountHeaderClient />
             <LanguageToggle />
           </div>
         </div>

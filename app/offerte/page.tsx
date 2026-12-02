@@ -4,7 +4,6 @@ import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import ProductCard from "@/components/home/ProductCard";
 import { getProdottiOfferta } from "@/lib/negozi";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getSiteUrl } from "@/lib/site";
 import Link from "next/link";
 import { ArrowLeft, Tag } from "lucide-react";
@@ -13,7 +12,8 @@ import { ArrowLeft, Tag } from "lucide-react";
 // normalissimi prodotti del catalogo dei negozi, con flag prodotto_offerta =
 // true: il click apre la stessa pagina /prodotto/[slug] già esistente, con
 // le normali logiche di acquisto (varianti, stock, carrello, checkout).
-export const dynamic = "force-dynamic";
+// Pagina pubblica: ISR ogni 5 minuti.
+export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
   const canonical = `${getSiteUrl()}/offerte`;
@@ -47,10 +47,7 @@ const getProdottiOffertaCache = unstable_cache(
 );
 
 export default async function OffertePage() {
-  const [prodottiOfferta, statoPreferiti] = await Promise.all([
-    getProdottiOffertaCache(60),
-    getStatoPreferitiPerPagina(),
-  ]);
+  const prodottiOfferta = await getProdottiOffertaCache(60);
 
   return (
     <main className="rd-pagina min-h-screen">
@@ -110,8 +107,6 @@ export default async function OffertePage() {
                   haVarianti={Boolean(prodotto.ha_varianti)}
                   prodottoInOfferta
                   compatto
-                  preferitoAttivo={statoPreferiti.chiavi.has(chiavePreferito("prodotto", prodottoId))}
-                  autenticato={statoPreferiti.autenticato}
                 />
               );
             })}

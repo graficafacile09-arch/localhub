@@ -4,7 +4,6 @@ import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import { getNegozi, getNegoziInEvidenza } from "@/lib/negozi";
 import { getNegozioCardImmagine } from "@/lib/negozi-card-immagini";
-import { chiavePreferito, getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getImpostazioniPubbliche } from "@/lib/platform/settings";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
 import ShareActivityButton from "@/components/negozio/ShareActivityButton";
@@ -50,10 +49,7 @@ export default async function NegoziPage({
   const soloEvidenziati = featured === "1";
 
   // Due letture indipendenti: in parallelo costano un round-trip, in serie due.
-  const [negozi, statoPreferiti] = await Promise.all([
-    getNegoziPubbliciCache(soloEvidenziati),
-    getStatoPreferitiPerPagina(),
-  ]);
+  const negozi = await getNegoziPubbliciCache(soloEvidenziati);
 
   return (
     <main className="rd-pagina min-h-screen">
@@ -174,8 +170,6 @@ export default async function NegoziPage({
                   <FavoritoButton
                     tipo="negozio"
                     riferimentoId={negozio.id}
-                    attivo={statoPreferiti.chiavi.has(chiavePreferito("negozio", negozio.id))}
-                    autenticato={statoPreferiti.autenticato}
                     className="absolute right-2 top-2 z-10"
                     label={negozio.nome}
                   />

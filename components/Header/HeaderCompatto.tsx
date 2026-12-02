@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Search, Sprout } from "lucide-react";
-import AccountMenu, { type DatiAccount } from "./AccountMenu";
+import AccountHeaderClient from "./AccountHeaderClient";
 import HeaderCartIcon from "./HeaderCartIcon";
 import LanguageToggle from "./LanguageToggle";
 import MenuCompatto from "./MenuCompatto";
@@ -19,14 +19,11 @@ import PulsanteIndietro from "./PulsanteIndietro";
  *
  * L'altezza è fissa (68 px): essendo `sticky`, la barra resta in alto durante
  * lo scroll e occupa spazio nel flusso, quindi non copre mai il contenuto.
+ *
+ * L'account arriva dal componente client `AccountHeaderClient` (nessuna
+ * lettura di sessione lato server: la pagina resta statica/ISR).
  */
-export default function HeaderCompatto({
-  account,
-  guestMode,
-}: {
-  account: DatiAccount | null;
-  guestMode: boolean;
-}) {
+export default function HeaderCompatto() {
   return (
     <header
       data-header-compatto="true"
@@ -74,7 +71,7 @@ export default function HeaderCompatto({
           </Link>
 
           <HeaderCartIcon />
-          <AccountMenu account={account} guestMode={guestMode} />
+          <AccountHeaderClient />
 
           <span className="hidden lg:inline-flex">
             <LanguageToggle />

@@ -10,6 +10,10 @@ import {
 } from "@/lib/filiere-editoriali";
 import { getSiteUrl } from "@/lib/site";
 
+// Pagine editoriali delle filiere: contenuto statico, rigenerato ogni 5 minuti
+// così restano `○`/`●` nel build invece di `ƒ`.
+export const revalidate = 300;
+
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {

@@ -14,7 +14,7 @@ export default function EccellenzeCalabresiGrid({
   statoPreferiti,
 }: {
   prodotti: ProdottoRecord[];
-  statoPreferiti: StatoPreferiti;
+  statoPreferiti?: StatoPreferiti;
 }) {
   return (
     <HomepageProductCarousel

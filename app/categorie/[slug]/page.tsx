@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import Header from "@/components/Header/Header";
 import CategoriaShowcaseView from "@/components/categoria/CategoriaShowcaseView";
 import { getCategoriaShowcase, getCategoriaBySlug } from "@/lib/negozi";
-import { getStatoPreferitiPerPagina } from "@/lib/cliente/favorites";
 import { getImpostazioniPubbliche } from "@/lib/platform/settings";
 import { getSiteUrl } from "@/lib/site";
 import { ArrowLeft } from "lucide-react";
@@ -38,8 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function PaginaCategoria({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const showcase = await getCategoriaShowcase(slug);
-  const statoPreferiti = await getStatoPreferitiPerPagina();
-
+  
   return (
     <main className="min-h-screen bg-slate-50">
       <Header />
@@ -55,8 +53,6 @@ export default async function PaginaCategoria({ params }: { params: Promise<Para
 
         <CategoriaShowcaseView
           showcase={showcase}
-          chiaviPreferiti={statoPreferiti.chiavi}
-          autenticato={statoPreferiti.autenticato}
         />
       </div>
     </main>

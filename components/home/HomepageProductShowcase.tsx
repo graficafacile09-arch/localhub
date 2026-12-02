@@ -24,7 +24,7 @@ export function ProductSectionCard({
   titolo: string;
   href: string;
   prodotti: ProdottoRecord[];
-  statoPreferiti: StatoPreferiti;
+  statoPreferiti?: StatoPreferiti;
   prodottoTipico?: boolean;
   evidenziato?: boolean;
   standalone?: boolean;
@@ -78,7 +78,7 @@ export default function HomepageProductShowcase({
 }: {
   prodottiTipici: ProdottoRecord[];
   prodottiCatalogo: ProdottoRecord[];
-  statoPreferiti: StatoPreferiti;
+  statoPreferiti?: StatoPreferiti;
 }) {
   const idTipici = new Set(
     prodottiTipici.map((prodotto) => String(prodotto.id ?? "")).filter(Boolean)
