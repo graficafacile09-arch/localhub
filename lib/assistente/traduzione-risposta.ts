@@ -1,5 +1,6 @@
 import { callGroqText, type CallGroqTextParams } from "@/lib/ai/groq";
 import { hashTraduzione, type LinguaAI } from "@/lib/i18n/traduzione-ai";
+import { canonicalizzaChipPino, chipItalianaCanonicaPino } from "./routing-policy";
 
 /**
  * Traduzione server-side della risposta di Pino (en/fr/de/es).
@@ -40,6 +41,14 @@ const PAUSA_MIN_MS = 350;
 const BACKOFF_429_MS = [1_000, 2_500];
 
 const cache = new Map<string, string>();
+
+/**
+ * Cache delle domande utente già ricondotte all'italiano. Chiave: lingua +
+ * testo normalizzato. Limite esplicito: in un processo serverless la mappa vive
+ * quanto l'istanza, ma non deve crescere senza controllo sulle domande libere.
+ */
+const cacheDomande = new Map<string, string>();
+const MAX_CACHE_DOMANDE = 500;
 
 /** Coda seriale: ogni chiamata parte solo dopo la precedente. */
 let codaInCorso: Promise<unknown> = Promise.resolve();
@@ -110,6 +119,93 @@ function ripristinaUrl(testo: string, url: string[]): { testo: string; mancanti:
     if (!ripristinato.includes(`(${url[i]})`)) mancanti.push(i);
   }
   return { testo: ripristinato, mancanti };
+}
+
+/**
+ * Riporta in italiano una domanda libera scritta in en/fr/de/es, PRIMA di ogni
+ * decisione di routing: dominio, intento, catalogo, ricetta, stagionalità e
+ * RadiciScan lavorano come per un utente italiano, mentre la lingua richiesta
+ * resta quella del sito per la traduzione finale della risposta
+ * (`traduciEsito` nella route).
+ *
+ * - `it` (o lingua non supportata): la domanda torna invariata, costo zero.
+ * - chip blu tradotta: si usa la formulazione italiana canonica, senza Groq.
+ * - chip blu già italiana: torna invariata, senza Groq.
+ * - qualsiasi altra domanda: traduzione Groq in italiano naturale, in cache.
+ *
+ * Non lancia mai: se Groq non risponde (o restituisce l'originale) si prosegue
+ * con il testo dell'utente, come prima di questa normalizzazione.
+ */
+export async function traduciDomandaUtenteInItaliano(
+  domanda: string,
+  lingua: string | null | undefined,
+): Promise<string> {
+  const testo = String(domanda ?? "").trim();
+  if (!testo) return domanda;
+
+  // Le quattro chip blu hanno già una formulazione italiana canonica: nessuna
+  // chiamata al modello, esattamente come prima di questa normalizzazione.
+  // Vale anche con lingua `it`: una chip inglese digitata sul sito italiano
+  // resta la stessa domanda, come prima.
+  const chip = canonicalizzaChipPino(testo);
+  if (chip !== testo) return chip;
+  const chipItaliana = chipItalianaCanonicaPino(testo);
+  if (chipItaliana) return chipItaliana;
+
+  // Lingua italiana (o non supportata): nessuna traduzione, costo zero.
+  if (lingua !== "en" && lingua !== "fr" && lingua !== "de" && lingua !== "es") {
+    return testo;
+  }
+
+  const codice: LinguaAI = lingua;
+  const chiave = `${codice}:${testo.toLowerCase().replace(/\s+/g, " ")}`;
+  const gia = cacheDomande.get(chiave);
+  if (gia !== undefined) return gia;
+
+  if (!process.env.GROQ_API_KEY?.trim()) {
+    console.error("[traduciDomandaUtenteInItaliano] GROQ_API_KEY assente: domanda non normalizzata.");
+    return testo;
+  }
+
+  const t0 = Date.now();
+  try {
+    const risposta = await enqueueGroqTranslation({
+      systemPrompt:
+        `Translate the user's question from ${NOMI_LINGUA[codice]} into natural Italian. ` +
+        "It is a question for an assistant about Calabria (tourism, food, products, shops, events). " +
+        "Keep unchanged the proper names of places, products and brands " +
+        "(e.g. Castrovillari, Tropea, Sila, Pollino, 'nduja, pecorino, RadiciScan, DOP, IGP). " +
+        "Do not answer the question and do not add explanations: rewrite only the question in Italian. " +
+        "Reply only with the Italian question, without quotes or code blocks.",
+      userPrompt: testo,
+      temperature: 0,
+      maxTokens: 300,
+      timeoutMs: 4_000,
+      model: MODELLO_TRADUZIONE,
+      reasoningEffort: "low",
+    });
+    const italianizzata = risposta
+      .trim()
+      .replace(/^```[a-z]*\n?|\n?```$/g, "")
+      .replace(/^["“«']+|["”»']+$/g, "")
+      .trim();
+    if (!italianizzata || ecoDelTesto(italianizzata, testo)) {
+      console.error(
+        `[traduciDomandaUtenteInItaliano] ${codice}: domanda non tradotta, uso l'originale.`,
+      );
+      return testo;
+    }
+    if (cacheDomande.size >= MAX_CACHE_DOMANDE) cacheDomande.clear();
+    cacheDomande.set(chiave, italianizzata);
+    console.info(`[traduciDomandaUtenteInItaliano] ${codice} in ${Date.now() - t0} ms`);
+    return italianizzata;
+  } catch (errore) {
+    console.error(
+      `[traduciDomandaUtenteInItaliano] ${codice} non riuscita dopo ${Date.now() - t0} ms:`,
+      errore,
+    );
+    return testo;
+  }
 }
 
 /**

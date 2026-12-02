@@ -105,6 +105,17 @@ export function canonicalizzaChipPino(query: string): string {
   return voce ? voce.italiana : query;
 }
 
+/**
+ * Formulazione italiana canonica di una delle quattro chip blu, o `null` se
+ * la frase è un'altra domanda. Serve a non tradurre una chip già italiana
+ * quando la lingua del sito è en/fr/de/es: è già la domanda di lavoro.
+ */
+export function chipItalianaCanonicaPino(query: string): string | null {
+  const q = normalizza(String(query ?? ""));
+  if (!q) return null;
+  return CHIP_TRADOTTE_PINO.find(({ italiana }) => normalizza(italiana) === q)?.italiana ?? null;
+}
+
 /** Richiesta esplicita di un alimento come bene da cercare nel catalogo. */
 /**
  * Richiesta di ristorazione: "dove si mangia", "vorrei mangiare qualcosa",

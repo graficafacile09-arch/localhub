@@ -130,7 +130,8 @@ function vuoleStreaming(request: Request): boolean {
 async function rispostaPino(
   messaggi: MessaggioAssistente[],
   currentPath: string | null,
-  lingua: "it" | "en" | null = null
+  lingua: "it" | "en" | null = null,
+  linguaRichiesta: LinguaPino = null
 ): Promise<{
   risultato: RispostaAssistente;
   dalPercorsoAI: boolean;
@@ -153,6 +154,7 @@ async function rispostaPino(
           contestoDatabase: contesto?.blocco ?? null,
           currentPath,
           lingua,
+          linguaRichiesta,
           signal: controller.signal,
           deadlineMs: Date.now() + SCADENZA_PERCORSO_AI_MS,
         });
@@ -254,7 +256,7 @@ function rispostaInStreaming(
 
       try {
         invia({ type: "stato", fase: "ricerca" });
-        const esito = await rispostaPino(messaggi, currentPath, lingua);
+        const esito = await rispostaPino(messaggi, currentPath, lingua, linguaRichiesta);
         const risultato = await traduciEsito(esito.risultato, linguaRichiesta);
         // Anche in streaming la lingua della risposta è quella chiesta
         // dall'utente: fr/de/es ricevono il testo tradotto e le etichette del
@@ -378,7 +380,7 @@ export async function POST(request: Request) {
     return rispostaInStreaming(messaggiPerPino, origine, sessionId, currentPath, lingua, linguaRichiesta);
   }
 
-  const esito = await rispostaPino(messaggiPerPino, currentPath, lingua);
+  const esito = await rispostaPino(messaggiPerPino, currentPath, lingua, linguaRichiesta);
   const risultato = await traduciEsito(esito.risultato, linguaRichiesta);
 
   // Telemetria del turno: una riga per risposta, scritta DOPO la risposta

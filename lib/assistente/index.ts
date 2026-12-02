@@ -18,6 +18,7 @@ import {
   richiestaItinerarioGuidaPino,
 } from "./routing-policy";
 import { ATTIVITA_CATALOGO_PINO, soggettoAlimentarePino } from "./lexicon";
+import { traduciDomandaUtenteInItaliano } from "./traduzione-risposta";
 import {
   richiestaAbbinamentoVinoPino,
   rispostaAbbinamentoVinoPino,
@@ -3740,6 +3741,12 @@ export type OpzioniChatPino = {
   signal?: AbortSignal;
   /** Lingua attiva del sito dichiarata dal client; se assente si rileva dal testo. */
   lingua?: "it" | "en" | null;
+  /**
+   * Lingua scelta dall'utente sul sito (fr/de/es inclusi). Il motore ragiona in
+   * italiano: con questa lingua la domanda libera viene tradotta in italiano in
+   * ingresso, mentre la risposta finale viene tradotta dalla route.
+   */
+  linguaRichiesta?: "it" | "en" | "fr" | "de" | "es" | null;
 };
 
 /**
@@ -3780,11 +3787,18 @@ export async function chatConAssistente(
   // Il turno attuale resta sempre; i turni di un dominio incompatibile vengono
   // tolti dalla memoria del modello, così una ricetta non contamina una visita.
   const ultimoUtente = [...normalizzaMessaggi(messages)].reverse().find((m) => m.role === "user");
-  // Le quattro chip blu tradotte (en/fr/de/es) valgono come la formulazione
-  // italiana: il turno entra in memoria già in italiano, così il filtro di
-  // dominio, la correzione, la ricetta e l'itinerario seguono esattamente lo
-  // stesso percorso della chat in italiano.
-  const domandaUtente = ultimoUtente ? canonicalizzaChipPino(ultimoUtente.content) : "";
+  // Ogni domanda libera in en/fr/de/es viene ricondotta all'italiano PRIMA di
+  // qualsiasi decisione: il filtro di dominio, la correzione, la ricerca nel
+  // catalogo, la ricetta, la stagionalità, RadiciScan e l'itinerario seguono
+  // esattamente lo stesso percorso della chat in italiano. Le quattro chip blu
+  // hanno già una formulazione italiana canonica e non passano dal modello.
+  // La lingua richiesta resta quella del sito: la risposta finale viene
+  // tradotta dalla route (`traduciEsito`).
+  const linguaDomanda: "it" | "en" | "fr" | "de" | "es" =
+    opzioni?.linguaRichiesta ?? (opzioni?.lingua === "en" ? "en" : "it");
+  const domandaUtente = ultimoUtente
+    ? await traduciDomandaUtenteInItaliano(ultimoUtente.content, linguaDomanda)
+    : "";
   let storico = ultimoUtente
     ? [
         ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(domandaUtente)),
