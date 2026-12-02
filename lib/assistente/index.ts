@@ -5,6 +5,7 @@ import {
   normalizzaQueryCatalogo,
 } from "./understanding";
 import {
+  canonicalizzaChipPino,
   decidiDominioPino,
   strumentoTerritorioFilierePino,
   richiestaConoscenzaPino,
@@ -3779,11 +3780,24 @@ export async function chatConAssistente(
   // Il turno attuale resta sempre; i turni di un dominio incompatibile vengono
   // tolti dalla memoria del modello, così una ricetta non contamina una visita.
   const ultimoUtente = [...normalizzaMessaggi(messages)].reverse().find((m) => m.role === "user");
+  // Le quattro chip blu tradotte (en/fr/de/es) valgono come la formulazione
+  // italiana: il turno entra in memoria già in italiano, così il filtro di
+  // dominio, la correzione, la ricetta e l'itinerario seguono esattamente lo
+  // stesso percorso della chat in italiano.
+  const domandaUtente = ultimoUtente ? canonicalizzaChipPino(ultimoUtente.content) : "";
   let storico = ultimoUtente
     ? [
-        ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(ultimoUtente.content)),
+        ...filtraStoricoPerDominio(normalizzaMessaggi(messages), dominioPromptPino(domandaUtente)),
       ]
     : normalizzaMessaggi(messages);
+  if (domandaUtente && domandaUtente !== ultimoUtente?.content) {
+    for (let i = storico.length - 1; i >= 0; i--) {
+      if (storico[i].role === "user") {
+        storico[i] = { ...storico[i], content: domandaUtente };
+        break;
+      }
+    }
+  }
 
   // La correzione dell'utente (se c'è) viene applicata al turno prima di
   // qualsiasi interpretazione: vedi `risolviCorrezioneTurnoPino`.
@@ -3801,7 +3815,10 @@ export async function chatConAssistente(
   // (la storia è già troncata a 1200 caratteri per gli ultimi messaggi).
   // Se l'utente ha corretto Pino, la domanda di lavoro è quella corretta:
   // lo storico resta com'è.
-  const domandaGrezza = ultimo && ultimo.role === "user" ? ultimo.content : "";
+  // Le chip blu tradotte valgono come la chip italiana anche qui: la domanda
+  // di lavoro è già in italiano, così lingua, dominio e percorsi veloci sono
+  // gli stessi di chi ha cliccato la chip nella lingua italiana.
+  const domandaGrezza = ultimo && ultimo.role === "user" ? canonicalizzaChipPino(ultimo.content) : "";
   // Follow-up molto brevi ("sì", "ok", "dammi la ricetta") senza un soggetto: se la
   // pagina è una scheda prodotto, il soggetto è quel prodotto. Così la ricerca
   // non parte con una query vuota e la risposta resta sul prodotto corretto.

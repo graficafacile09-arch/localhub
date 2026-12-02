@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canonicalizzaChipPino,
+  isRichiestaChefSommelierOTerritorio,
   richiestaTurismoOTerritorioPino,
   richiestaDegustazionePino,
   richiestaLocaliRistorazionePino,
@@ -46,6 +48,10 @@ import {
 import { estraiNomeProdottoPulito } from "../lib/assistente/suggerimenti-catalogo.ts";
 import { cercaItinerarioNaturalisticoCalabrese } from "../lib/assistente/itinerari-calabresi.ts";
 import { NOMI_MESI, meseCorrente } from "../lib/stagionalita/calendario.ts";
+import { DIZIONARIO } from "../lib/i18n/dictionary.ts";
+import { DIZIONARIO_FR } from "../lib/i18n/dictionary-fr.ts";
+import { DIZIONARIO_DE } from "../lib/i18n/dictionary-de.ts";
+import { DIZIONARIO_ES } from "../lib/i18n/dictionary-es.ts";
 
 test("turismo: comuni calabresi con intento di visita vanno alla guida", () => {
   assert.equal(richiestaTurismoOTerritorioPino("voglio andare a castrovillari"), true);
@@ -1020,4 +1026,162 @@ test("chip sull'itinerario del Pollino: guida territoriale con tappe reali, non 
   assert.match(testo, /Mormanno/);
   assert.match(testo, /\/territorio\/pollino/);
   assert.doesNotMatch(testo, /Non trovo risultati|Ingredienti \(4 persone\)/i);
+});
+
+// ── Chip blu tradotte: stessa lingua dell'utente, stesso percorso veloce ──
+
+const CHIP_ITALIANE = [CHIP_RICETTA, CHIP_STAGIONE, CHIP_FILIERE, CHIP_ITINERARIO];
+
+/** Le quattro chip come le mostra la chat nelle lingue attive. */
+const CHIP_TRADOTTE = {
+  en: [
+    "What's a typical Calabrian recipe?",
+    "What's in season in Calabria this month?",
+    "Find DOP or IGP products and their supply chains",
+    "Recommend an itinerary through the villages and flavours of Pollino",
+  ],
+  fr: [
+    "Quelle est une recette typique de Calabre ?",
+    "Qu'est-ce qui est de saison en Calabre ce mois-ci ?",
+    "Trouve des produits DOP ou IGP et leurs filières",
+    "Conseille-moi un itinéraire entre villages et saveurs du Pollino",
+  ],
+  de: [
+    "Was ist ein typisches kalabrisches Rezept?",
+    "Was ist diesen Monat in Kalabrien in Saison?",
+    "Finde DOP- oder IGP-Produkte und ihre Lieferketten",
+    "Empfiehl mir eine Route durch Dörfer und Aromen des Pollino",
+  ],
+  es: [
+    "¿Cuál es una receta típica calabresa?",
+    "¿Qué está de temporada en Calabria este mes?",
+    "Encuentra productos DOP o IGP y sus cadenas de valor",
+    "Recomiéndame un itinerario entre pueblos y sabores del Pollino",
+  ],
+};
+
+test("chip tradotte: tutte e quattro sono nei dizionari di en, fr, de ed es", () => {
+  const dizionari = {
+    en: DIZIONARIO,
+    fr: DIZIONARIO_FR,
+    de: DIZIONARIO_DE,
+    es: DIZIONARIO_ES,
+  };
+  for (const [lingua, testi] of Object.entries(CHIP_TRADOTTE)) {
+    assert.equal(testi.length, CHIP_ITALIANE.length, lingua);
+    testi.forEach((testo, indice) => {
+      const italiano = CHIP_ITALIANE[indice];
+      assert.equal(dizionari[lingua][italiano], testo, `${lingua}: chip ${indice + 1}`);
+      assert.notEqual(testo, italiano, `${lingua}: chip ${indice + 1} non tradotta`);
+    });
+  }
+});
+
+test("chip tradotte: tornano alla formulazione italiana canonica", () => {
+  for (const [lingua, testi] of Object.entries(CHIP_TRADOTTE)) {
+    testi.forEach((testo, indice) => {
+      assert.equal(
+        canonicalizzaChipPino(testo),
+        CHIP_ITALIANE[indice],
+        `${lingua}: chip ${indice + 1}`
+      );
+    });
+  }
+  // Una domanda che non è una chip resta com'è: nessun testo viene riscritto.
+  assert.equal(canonicalizzaChipPino(CHIP_ITALIANE[1]), CHIP_ITALIANE[1]);
+  assert.equal(
+    canonicalizzaChipPino("Che tempo fa a Cosenza questo fine settimana?"),
+    "Che tempo fa a Cosenza questo fine settimana?"
+  );
+});
+
+test("chip tradotte: attivano gli stessi predicati deterministici dell'italiano", () => {
+  for (const [lingua, testi] of Object.entries(CHIP_TRADOTTE)) {
+    assert.equal(richiestaStagionalitaPino(testi[1]), true, `${lingua}: stagionalità`);
+    assert.equal(strumentoTerritorioFilierePino(testi[2]), "searchFiliere", `${lingua}: filiere`);
+    assert.equal(richiestaItinerarioGuidaPino(testi[3]), true, `${lingua}: itinerario`);
+    assert.equal(decidiDominioPino(testi[3])?.dominio, "attrazioni", `${lingua}: dominio`);
+    assert.equal(
+      cercaItinerarioNaturalisticoCalabrese(canonicalizzaChipPino(testi[3]))?.id,
+      "anello-borghi-pollino",
+      `${lingua}: itinerario reale`
+    );
+    assert.equal(
+      isRichiestaChefSommelierOTerritorio(testi[0]),
+      true,
+      `${lingua}: corsia Chef`
+    );
+  }
+});
+
+test("chip tradotte: risposta deterministica identica a quella italiana", async () => {
+  const iconica = cercaRicettaTradizionaleCalabrese("", "", []);
+  assert.ok(iconica);
+  const itinerarioAtteso = cercaItinerarioNaturalisticoCalabrese(CHIP_ITINERARIO);
+  assert.ok(itinerarioAtteso);
+  for (const [lingua, testi] of Object.entries(CHIP_TRADOTTE)) {
+    // Ricetta tipica: la ricetta iconica del ricettario, non una scheda prodotto.
+    const ricetta = await senzaRete(() =>
+      chatConAssistente([{ role: "user", content: testi[0] }])
+    );
+    assert.ok(ricetta.risposta.includes(iconica.titolo), `${lingua}: ricetta «${iconica.titolo}»`);
+    assert.match(ricetta.risposta, /Ingredienti \(4 pers/, `${lingua}: ingredienti`);
+    assert.doesNotMatch(
+      ricetta.risposta,
+      /Che cos'è|Non trovo risultati|Non ci sono ricette/i,
+      `${lingua}: ricetta deterministica`
+    );
+
+    // Stagionalità: calendario del mese corrente, mai «Non trovo risultati».
+    const stagione = await senzaRete(() =>
+      chatConAssistente([{ role: "user", content: testi[1] }])
+    );
+    assert.equal(stagione.motivoUscita, "stagionalita", `${lingua}: motivo stagionalità`);
+    assert.match(
+      stagione.risposta,
+      new RegExp(NOMI_MESI[meseCorrente() - 1], "i"),
+      `${lingua}: mese corrente`
+    );
+    assert.match(
+      stagione.risposta,
+      /si raccoglie, si lavora o si stagiona/i,
+      `${lingua}: calendario`
+    );
+    assert.doesNotMatch(
+      stagione.risposta,
+      /Non trovo risultati|Nessun prodotto/i,
+      `${lingua}: stagionalità deterministica`
+    );
+
+    // Filiere DOP/IGP: dati statici delle filiere, non una ricetta.
+    const filiere = await senzaRete(() =>
+      chatConAssistente([{ role: "user", content: testi[2] }])
+    );
+    assert.match(filiere.risposta, /filier/i, `${lingua}: filiere`);
+    assert.doesNotMatch(
+      filiere.risposta,
+      /Ingredienti \(4 persone\)|Non trovo risultati/i,
+      `${lingua}: niente ricetta sulle filiere`
+    );
+
+    // Itinerario del Pollino: guida reale con tappe, non prosa generica.
+    const itinerario = await senzaRete(() =>
+      chatConAssistente([{ role: "user", content: testi[3] }])
+    );
+    assert.equal(
+      itinerario.motivoUscita,
+      "chef_territorio_ai",
+      `${lingua}: motivo itinerario`
+    );
+    assert.ok(
+      itinerario.risposta.includes(itinerarioAtteso.titolo),
+      `${lingua}: itinerario «${itinerarioAtteso.titolo}»`
+    );
+    assert.match(itinerario.risposta, /Tappe dell'itinerario/, `${lingua}: tappe`);
+    assert.doesNotMatch(
+      itinerario.risposta,
+      /Non trovo risultati|Ingredienti \(4 persone\)/i,
+      `${lingua}: itinerario deterministico`
+    );
+  }
 });

@@ -41,6 +41,70 @@ function normalizza(testo: string): string {
     .trim();
 }
 
+/**
+ * Le quattro chip blu di Pino con la formulazione italiana canonica e le
+ * traduzioni dei dizionari en/fr/de/es. Sono le frasi esatte che la chat
+ * mostra all'utente e che questi clicca: la mappatura le riporta all'italiano,
+ * così ogni lingua attiva lo stesso percorso deterministico (ricetta,
+ * stagionalità, filiere DOP/IGP, itinerario del Pollino) senza passare dal
+ * modello e senza inventare prodotti o ricette «alla calabrese».
+ */
+const CHIP_TRADOTTE_PINO: ReadonlyArray<{
+  italiana: string;
+  tradotte: readonly string[];
+}> = [
+  {
+    italiana: "Qual è una ricetta tipica calabrese?",
+    tradotte: [
+      "What's a typical Calabrian recipe?",
+      "Quelle est une recette typique de Calabre ?",
+      "Was ist ein typisches kalabrisches Rezept?",
+      "¿Cuál es una receta típica calabresa?",
+    ],
+  },
+  {
+    italiana: "Cosa c'è di stagione in Calabria questo mese?",
+    tradotte: [
+      "What's in season in Calabria this month?",
+      "Qu'est-ce qui est de saison en Calabre ce mois-ci ?",
+      "Was ist diesen Monat in Kalabrien in Saison?",
+      "¿Qué está de temporada en Calabria este mes?",
+    ],
+  },
+  {
+    italiana: "Trova prodotti DOP o IGP e le loro filiere",
+    tradotte: [
+      "Find DOP or IGP products and their supply chains",
+      "Trouve des produits DOP ou IGP et leurs filières",
+      "Finde DOP- oder IGP-Produkte und ihre Lieferketten",
+      "Encuentra productos DOP o IGP y sus cadenas de valor",
+    ],
+  },
+  {
+    italiana: "Consigliami un itinerario tra borghi e sapori del Pollino",
+    tradotte: [
+      "Recommend an itinerary through the villages and flavours of Pollino",
+      "Conseille-moi un itinéraire entre villages et saveurs du Pollino",
+      "Empfiehl mir eine Route durch Dörfer und Aromen des Pollino",
+      "Recomiéndame un itinerario entre pueblos y sabores del Pollino",
+    ],
+  },
+];
+
+/**
+ * Riporta alla formulazione italiana una delle quattro chip blu tradotte in
+ * inglese, francese, tedesco o spagnolo. Una frase che non è una chip (o che
+ * è già in italiano) torna com'era: nessun'altra domanda viene riscritta.
+ */
+export function canonicalizzaChipPino(query: string): string {
+  const q = normalizza(String(query ?? ""));
+  if (!q) return query;
+  const voce = CHIP_TRADOTTE_PINO.find(({ tradotte }) =>
+    tradotte.some((tradotta) => normalizza(tradotta) === q)
+  );
+  return voce ? voce.italiana : query;
+}
+
 /** Richiesta esplicita di un alimento come bene da cercare nel catalogo. */
 /**
  * Richiesta di ristorazione: "dove si mangia", "vorrei mangiare qualcosa",
@@ -161,7 +225,7 @@ const RE_CIBO_O_ACQUISTO_PINO =
  * cibo, ricette o prodotti da acquistare, resta fuori: vince la gastronomia.
  */
 export function richiestaTurismoOTerritorioPino(messaggio: string): boolean {
-  const q = normalizza(String(messaggio ?? ""));
+  const q = normalizza(canonicalizzaChipPino(String(messaggio ?? "")));
   if (!q) return false;
   if (RE_CIBO_O_ACQUISTO_PINO.test(q)) return false;
   const nominaTerritorio = NOMI_TERRITORIO_CALABRESI.some((nome) =>
@@ -177,7 +241,7 @@ const RE_PRODOTTO_FINITO_PINO =
 
 /** Richiesta di ricetta o uso di un prodotto finito: va al tagliere/degustazione. */
 export function richiestaDegustazionePino(query: string): boolean {
-  const q = normalizza(String(query ?? ""));
+  const q = normalizza(canonicalizzaChipPino(String(query ?? "")));
   if (!q || !RE_PRODOTTO_FINITO_PINO.test(q)) return false;
   return /\b(?:ricett\w*|come usare|come abbinare|abbinare|abbinamento|cosa posso fare con|cosa si puo fare con|cosa fare con|cosa cucino con|usare)\b/.test(q);
 }
@@ -266,7 +330,8 @@ const RE_TERRITORIO_CHEF_PINO =
  * deterministici di «nessun risultato».
  */
 export function isRichiestaChefSommelierOTerritorio(testo: string): boolean {
-  const q = String(testo ?? "");
+  // Una chip blu tradotta vale come la chip italiana: stesso instradamento.
+  const q = canonicalizzaChipPino(String(testo ?? ""));
   if (isWeatherQuery(q) || isPharmacyQuery(q) || RE_ORARI_PARCHEGGI_CHEF.test(q)) return false;
   return (
     richiestaCucinaPino(q) ||
@@ -354,7 +419,7 @@ const RE_STAGIONALITA_NON_PERTINENTE =
   /\b(?:ricett\w*|cucin\w*|prepar\w*|abbinament\w*|vin[oi]|negozi[oi]|comprare|compro|acquist\w*|offerte?|sconti?|eventi|sagre?)\b/;
 
 export function richiestaStagionalitaPino(query: string): boolean {
-  const q = normalizza(String(query ?? ""));
+  const q = normalizza(canonicalizzaChipPino(String(query ?? "")));
   if (!q || !RE_STAGIONALITA_PINO.test(q)) return false;
   return !RE_STAGIONALITA_NON_PERTINENTE.test(q);
 }
@@ -366,7 +431,7 @@ export function richiestaStagionalitaPino(query: string): boolean {
  * proprio lì che vive l'itinerario reale con tappe, territori e sapori.
  */
 export function richiestaItinerarioGuidaPino(query: string): boolean {
-  const q = normalizza(String(query ?? ""));
+  const q = normalizza(canonicalizzaChipPino(String(query ?? "")));
   if (!q) return false;
   return /\b(?:itinerari\w*|escursion\w*)\b/.test(q);
 }
@@ -379,7 +444,7 @@ export function richiestaItinerarioGuidaPino(query: string): boolean {
 export function strumentoTerritorioFilierePino(
   query: string
 ): "searchFiliere" | "searchTerritorio" | null {
-  const testo = normalizza(String(query ?? ""));
+  const testo = normalizza(canonicalizzaChipPino(String(query ?? "")));
   if (RE_FILIERE_PINO.test(testo)) return "searchFiliere";
   if (RE_TERRITORIO_PINO.test(testo)) return "searchTerritorio";
   return null;

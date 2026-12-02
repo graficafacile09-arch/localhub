@@ -4278,6 +4278,12 @@ export const DIZIONARIO_DE: Record<string, string> = {
   "Ultime notizie sulle filiere": "Neueste Nachrichten aus den Lieferketten",
   "Produttori e eccellenze del territorio": "Erzeuger und Spitzenprodukte der Region",
   "Consigliami una ricetta tipica calabrese": "Schlag mir ein typisches kalabrisches Rezept vor",
+  // Chip blu di Pino (le quattro domande preimpostate della chat).
+  "Qual è una ricetta tipica calabrese?": "Was ist ein typisches kalabrisches Rezept?",
+  "Cosa c'è di stagione in Calabria questo mese?": "Was ist diesen Monat in Kalabrien in Saison?",
+  "Trova prodotti DOP o IGP e le loro filiere": "Finde DOP- oder IGP-Produkte und ihre Lieferketten",
+  "Consigliami un itinerario tra borghi e sapori del Pollino":
+    "Empfiehl mir eine Route durch Dörfer und Aromen des Pollino",
   "Abbina un vino calabrese a un piatto": "Kombiniere einen kalabrischen Wein mit einem Gericht",
   "Scopri prodotti DOP/IGP e filiere": "Entdecken Sie DOP/IGP-Produkte und Lieferketten",
   "Cerca negozi e prodotti vicino a me": "Geschäfte und Produkte in meiner Nähe finden",

@@ -21,6 +21,9 @@ import {
 import { useLingua } from "@/components/i18n/LanguageProvider";
 import { traduci } from "@/lib/i18n/dictionary";
 
+// Chip blu di Pino: la formulazione italiana è la chiave del dizionario e il
+// testo canonico che il server riconosce (le versioni en/fr/de/es vengono
+// ricondotte a queste quattro domande in `canonicalizzaChipPino`).
 const SUGGESTIONS = [
   "Qual è una ricetta tipica calabrese?",
   "Cosa c'è di stagione in Calabria questo mese?",
@@ -325,16 +328,22 @@ export default function AssistantPanel() {
                 </p>
               </div>
               <div className="flex w-full max-w-[260px] flex-col gap-1">
-                {SUGGESTIONS.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => handleSuggestion(s)}
-                    className="w-full rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-center text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100"
-                  >
-                    {s}
-                  </button>
-                ))}
+                {SUGGESTIONS.map((s) => {
+                  // La chip si mostra e si invia nella lingua attiva: il server
+                  // riporta poi la frase tradotta alla formulazione italiana
+                  // canonica, così il percorso deterministico è lo stesso.
+                  const etichetta = traduci(s, lingua) ?? s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => handleSuggestion(etichetta)}
+                      className="w-full rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-center text-[11px] font-semibold text-blue-700 transition hover:bg-blue-100"
+                    >
+                      {etichetta}
+                    </button>
+                  );
+                })}
               </div>
             </div></div>
           ) : (
