@@ -24,6 +24,10 @@ export type CallGroqTextParams = {
   timeoutMs?: number;
   /** Istante assoluto (Date.now()) oltre il quale la chiamata non può più partire. */
   deadlineMs?: number;
+  /** Modello per questa chiamata; senza valore vale GROQ_MODEL o il default. */
+  model?: string;
+  /** Sforzo di reasoning (es. low per le traduzioni); solo per modelli con reasoning. */
+  reasoningEffort?: "low" | "medium" | "high";
   /** Segnale esterno (es. scadenza della route): interrompe la fetch in corso. */
   signal?: AbortSignal;
 };
@@ -100,6 +104,8 @@ type OpzioniCompletamento = {
   deadlineMs?: number;
   signal?: AbortSignal;
   json?: boolean;
+  model?: string;
+  reasoningEffort?: "low" | "medium" | "high";
   tools?: Array<{
     type: "function";
     function: { name: string; description: string; parameters: unknown };
@@ -119,6 +125,9 @@ function costruisciCorpo(
     stream: false,
   };
   if (options.json) body.response_format = { type: "json_object" };
+  if (options.reasoningEffort && MODELLI_CON_REASONING.test(model)) {
+    body.reasoning_effort = options.reasoningEffort;
+  }
   // reasoning_format serve solo ai modelli con reasoning (GPT-OSS, Qwen, DeepSeek).
   if ((options.json || options.tools?.length) && MODELLI_CON_REASONING.test(model)) {
     body.reasoning_format = "hidden";
@@ -206,7 +215,7 @@ async function completaGroq(
     throw new Error("Chiave API Groq mancante. Configura GROQ_API_KEY nelle variabili d'ambiente.");
   }
 
-  const model = process.env.GROQ_MODEL?.trim() || MODELLO_FALLBACK;
+  const model = options.model?.trim() || process.env.GROQ_MODEL?.trim() || MODELLO_FALLBACK;
   const restanteMs = options.deadlineMs === undefined ? Infinity : options.deadlineMs - Date.now();
   if (restanteMs <= 0) {
     throw new Error("Timeout chiamata Groq (budget esaurito).");

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { callGroqText } from "@/lib/ai/groq";
+import { enqueueGroqTranslation } from "@/lib/assistente/traduzione-risposta";
 import { hashTraduzione, LINGUE_AI, type LinguaAI } from "@/lib/i18n/traduzione-ai";
 
 /**
@@ -58,7 +58,7 @@ export async function POST(request: Request) {
 
   if (daTradurre.length > 0 && process.env.GROQ_API_KEY?.trim()) {
     try {
-      const risposta = await callGroqText({
+      const risposta = await enqueueGroqTranslation({
         systemPrompt:
           `You translate Italian website text into ${NOMI_LINGUA[codice]}. ` +
           "Keep place names, product names, brands, numbers and prices unchanged. " +

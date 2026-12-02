@@ -1,14 +1,19 @@
-import { callGroqText } from "@/lib/ai/groq";
+import { callGroqText, type CallGroqTextParams } from "@/lib/ai/groq";
 import { hashTraduzione, type LinguaAI } from "@/lib/i18n/traduzione-ai";
 
 /**
  * Traduzione server-side della risposta di Pino (en/fr/de/es).
  *
  * Il motore ragiona in italiano: qui il testo finale viene tradotto prima di
- * tornare al browser. I link markdown (`[testo](/percorso)`) vengono sostituiti
- * da segnaposto e ripristinati dopo la traduzione, così URL e percorsi restano
- * intatti. Se la traduzione non è possibile (chiave assente, errore, risposta
- * malformata) viene restituito il testo originale: Pino non si rompe mai.
+ * tornare al browser. Gli URL dei link markdown (`](/percorso)`) vengono
+ * sostituiti da segnaposto `__URL0__`, `__URL1__`… e ripristinati dopo la
+ * traduzione. Se un segnaposto manca, si ripristinano quelli presenti e il
+ * testo tradotto viene comunque usato. Un errore vero di Groq fa tornare il
+ * testo italiano, sempre loggato.
+ *
+ * Tutte le traduzioni passano da `enqueueGroqTranslation`: una chiamata Groq
+ * alla volta, con una pausa minima tra due chiamate consecutive e retry con
+ * backoff su HTTP 429. Così richieste ravvicinate non superano il rate limit.
  */
 
 const NOMI_LINGUA: Record<LinguaAI, string> = {
@@ -18,42 +23,81 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   es: "Spanish",
 };
 
-/** Cache server per istanza, chiave hash(lingua + testo). */
+/** Modello veloce per la traduzione (~0,6 s con reasoning low). */
+const MODELLO_TRADUZIONE = "openai/gpt-oss-20b";
+const TIMEOUT_TRADUZIONE_MS = 8_000;
+
+/** Pausa minima tra due chiamate Groq consecutive della coda. */
+const PAUSA_MIN_MS = 350;
+/** Attese di backoff dopo un HTTP 429 (in ordine), poi si rinuncia. */
+const BACKOFF_429_MS = [1_000, 2_500];
+
 const cache = new Map<string, string>();
+
+/** Coda seriale: ogni chiamata parte solo dopo la precedente. */
+let codaInCorso: Promise<unknown> = Promise.resolve();
+let ultimaChiamataMs = 0;
+
+function attendi(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function èRateLimit(errore: unknown): boolean {
+  const messaggio = errore instanceof Error ? errore.message : String(errore);
+  return messaggio.includes("HTTP 429");
+}
+
+/**
+ * Accoda una chiamata Groq di traduzione. Le chiamate partono una alla volta,
+ * con almeno PAUSA_MIN_MS tra una e l'altra. Su HTTP 429 riprova con backoff.
+ */
+export function enqueueGroqTranslation(params: CallGroqTextParams): Promise<string> {
+  const esecuzione = codaInCorso.then(async () => {
+    const attesa = ultimaChiamataMs + PAUSA_MIN_MS - Date.now();
+    if (attesa > 0) await attendi(attesa);
+    for (let tentativo = 0; ; tentativo++) {
+      ultimaChiamataMs = Date.now();
+      try {
+        return await callGroqText(params);
+      } catch (errore) {
+        if (!èRateLimit(errore) || tentativo >= BACKOFF_429_MS.length) throw errore;
+        await attendi(BACKOFF_429_MS[tentativo]);
+      }
+    }
+  });
+  // La coda prosegue anche se una chiamata fallisce.
+  codaInCorso = esecuzione.catch(() => undefined);
+  return esecuzione;
+}
 
 const REGEX_LINK = /\[([^\]\n]*)\]\(([^)\s]*)\)/g;
 
-/**
- * Sostituisce i link markdown con segnaposto numerati. Il percorso (URL) resta
- * fuori dalla traduzione; l'etichetta del link viene tradotta insieme al testo.
- */
-function proteggiLink(testo: string): { testo: string; link: string[] } {
-  const link: string[] = [];
+/** Sostituisce solo gli URL dei link con segnaposto numerici semplici. */
+function proteggiUrl(testo: string): { testo: string; url: string[] } {
+  const url: string[] = [];
   const protetto = testo.replace(REGEX_LINK, (_match, etichetta: string, percorso: string) => {
-    link.push(percorso);
-    return `[${etichetta}⟦${link.length - 1}⟧]`;
+    url.push(percorso);
+    return `[${etichetta}](__URL${url.length - 1}__)`;
   });
-  return { testo: protetto, link };
+  return { testo: protetto, url };
 }
 
-function ripristinaLink(testo: string, link: string[]): string {
-  return testo.replace(/\[([^\]\n]*)⟦(\d+)⟧\]/g, (segnaposto, etichetta: string, indice: string) => {
-    const percorso = link[Number(indice)];
-    return percorso === undefined ? segnaposto : `[${etichetta.trim()}](${percorso})`;
+/** Ripristina gli URL presenti; i segnaposto sconosciuti restano così come sono. */
+function ripristinaUrl(testo: string, url: string[]): { testo: string; mancanti: number[] } {
+  const ripristinato = testo.replace(/\(__URL(\d+)__\)/g, (segnaposto, indice: string) => {
+    const percorso = url[Number(indice)];
+    return percorso === undefined ? segnaposto : `(${percorso})`;
   });
-}
-
-/** Verifica che tutti i segnaposto siano ancora presenti dopo la traduzione. */
-function segnapostoIntegri(testo: string, numero: number): boolean {
-  for (let i = 0; i < numero; i++) {
-    if (!testo.includes(`⟦${i}⟧`)) return false;
+  const mancanti: number[] = [];
+  for (let i = 0; i < url.length; i++) {
+    if (!ripristinato.includes(`(${url[i]})`)) mancanti.push(i);
   }
-  return true;
+  return { testo: ripristinato, mancanti };
 }
 
 /**
  * Traduce il testo della risposta nella lingua richiesta. Non lancia mai.
- * Con `lingua` null o `it` restituisce il testo invariato, senza chiamate.
+ * Con `lingua` diversa da en/fr/de/es restituisce il testo invariato.
  */
 export async function traduciRispostaPino(
   testo: string,
@@ -67,35 +111,51 @@ export async function traduciRispostaPino(
   const gia = cache.get(chiave);
   if (gia !== undefined) return gia;
 
-  if (!process.env.GROQ_API_KEY?.trim()) return testo;
+  if (!process.env.GROQ_API_KEY?.trim()) {
+    console.error("[traduciRispostaPino] GROQ_API_KEY assente: risposta non tradotta.");
+    return testo;
+  }
 
-  const { testo: protetto, link } = proteggiLink(testo);
+  const { testo: protetto, url } = proteggiUrl(testo);
+  const t0 = Date.now();
   try {
-    const risposta = await callGroqText({
+    const risposta = await enqueueGroqTranslation({
       systemPrompt:
-        `You translate an Italian assistant reply into ${NOMI_LINGUA[codice]}. ` +
-        "Keep unchanged: every token like ⟦0⟧, ⟦1⟧ (placeholders), URLs, paths, " +
-        "numbers, prices and brand names. " +
-        "Keep DOP/IGP names, product names and place names in Italian (e.g. 'nduja di Spilinga, " +
-        "Pecorino del Pollino, Fileja, Tropea). " +
-        "But translate every ordinary word and label, including the text inside " +
-        "square brackets next to a placeholder: 'stagionalità' becomes 'seasonality'/'Saisonalität'/'estacionalidad', " +
-        "'territori' becomes 'territories'/'Gebiete'/'territorios', 'ricette' becomes 'recipes'. Never leave a " +
-        "normal word in Italian just because it labels a link. " +
-        "Keep the markdown formatting (line breaks, bullets, bold). " +
-        "Reply only with the translated text, without quotes or comments.",
+        `Translate the Italian assistant reply into ${NOMI_LINGUA[codice]}. ` +
+        "Keep unchanged: URLs and placeholders like __URL0__, numbers, prices, " +
+        "markdown symbols (**, -, line breaks). " +
+        "Keep DOP/IGP names, product names and place names in Italian " +
+        "(e.g. 'nduja di Spilinga', 'Pecorino del Pollino', 'Fileja', 'Tropea'). " +
+        "Translate EVERY sentence fully: the output must contain no Italian words except " +
+        "DOP/IGP and place names. Translate the link labels inside square brackets too " +
+        "(e.g. 'stagionalità' -> 'seasonality'/'Saisonalität'/'estacionalidad'). " +
+        "Reply only with the translated text, without quotes, code blocks or comments.",
       userPrompt: protetto,
       temperature: 0,
       maxTokens: 2000,
-      timeoutMs: 20_000,
+      timeoutMs: TIMEOUT_TRADUZIONE_MS,
+      model: MODELLO_TRADUZIONE,
+      reasoningEffort: "low",
     });
-    const tradotto = risposta.trim();
-    if (!tradotto || !segnapostoIntegri(tradotto, link.length)) return testo;
-    const finale = ripristinaLink(tradotto, link);
+    const tradotto = risposta.trim().replace(/^```[a-z]*\n?|\n?```$/g, "").trim();
+    if (!tradotto) {
+      console.error(`[traduciRispostaPino] risposta vuota da Groq (${codice}), testo originale.`);
+      return testo;
+    }
+    const { testo: finale, mancanti } = ripristinaUrl(tradotto, url);
+    if (mancanti.length > 0) {
+      console.warn(
+        `[traduciRispostaPino] ${mancanti.length}/${url.length} URL non ripristinati (${codice}), testo comunque tradotto.`,
+      );
+    }
+    console.info(`[traduciRispostaPino] ${codice} in ${Date.now() - t0} ms`);
     cache.set(chiave, finale);
     return finale;
   } catch (errore) {
-    console.error("[traduciRispostaPino] traduzione non riuscita:", errore);
+    console.error(
+      `[traduciRispostaPino] traduzione ${codice} non riuscita dopo ${Date.now() - t0} ms:`,
+      errore,
+    );
     return testo;
   }
 }
