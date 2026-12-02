@@ -106,18 +106,20 @@ async function gestisciAnalisi(request: Request): Promise<Response> {
     // restano consultabili dal link ufficiale ma non rallentano la scansione.
     creaRicerca: () =>
       creaRicercaEAmbrosia({
-        // Budget stretto: la corsia del registro calabrese chiude la maggior
-        // parte delle scansioni senza rete; quando eAmbrosia serve, resta in
-        // parallelo al riconoscimento con un tetto di 2,5 s. I risultati sono
-        // in cache per un'ora, quindi le scansioni ripetute sono immediate.
-        timeoutMs: 2_500,
+        // Il registro reale impiega oltre 9 s a rispondere a `namelike`: un
+        // tetto di 2,5 s interrompeva ogni ricerca e la lasciava senza
+        // documenti. La ricerca resta in parallelo al riconoscimento con un
+        // margine sopra la latenza misurata; i risultati sono in cache per
+        // un'ora e, se il registro non risponde, la mappa calabrese verificata
+        // fornisce comunque scheda e documento ufficiali.
+        timeoutMs: 10_000,
         lettura: {
-          timeoutTotaleMs: 1_500,
-          timeoutDocumentoMs: 1_200,
-          maxDocumenti: 1,
-          maxPagine: 40,
+          timeoutTotaleMs: 5_000,
+          timeoutDocumentoMs: 4_500,
+          maxDocumenti: 2,
+          maxPagine: 60,
           maxBytes: 15_000_000,
-          maxCaratteriTotali: 180_000,
+          maxCaratteriTotali: 220_000,
           concorrenza: 2,
         },
       }),

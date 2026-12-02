@@ -490,8 +490,11 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
     // registrata e non introduce dati sensibili. Senza chiave HMAC non si
     // scrive nulla. Un errore della ricerca documentale non viene cachato:
     // altrimenti un timeout di eAmbrosia diventerebbe un'assenza di prove
-    // per trenta giorni.
-    const ricercaNonRiuscita = esito.verifica.ricerca?.stato === "non_disponibile";
+    // per trenta giorni. Anche il paracadute locale non è una consultazione
+    // in tempo reale e non deve essere riusato come tale.
+    const ricercaNonRiuscita =
+      esito.verifica.ricerca?.stato === "non_disponibile" ||
+      esito.verifica.ricerca?.paracadute === true;
     if (!cache && contesto.chiaveCache && !ricercaNonRiuscita) {
       try {
         await contesto.repository.scriviCache(

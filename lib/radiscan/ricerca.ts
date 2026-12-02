@@ -4,6 +4,7 @@ import {
   urlAllegatoEAmbrosia,
   type OpzioniLettura,
 } from "./documenti";
+import { provaParacaduteCalabria } from "./eambrosia-calabria";
 import { isUrlProvaUfficiale, type SchemaQualita } from "./fonti";
 import type {
   AllegatoEAmbrosia,
@@ -39,11 +40,12 @@ import {
 const BASE_URL =
   "https://webgate.ec.europa.eu/eambrosia-api/api/v1/geographical-indications";
 const HOST_API = "webgate.ec.europa.eu";
-// eAmbrosia può essere lento: 8 s sono il budget massimo della ricerca
+// eAmbrosia può essere lento: 10 s sono il budget massimo della ricerca
 // iniziale. Un timeout resta distinto da una risposta vuota e non viene
 // presentato come prova dell'assenza di una denominazione.
-// Misurato sul registro reale: ogni chiamata `namelike` impiega circa 7 s.
-const TIMEOUT_PREDEFINITO_MS = 9_000;
+// Misurato sul registro reale il 2026-12-02: ogni chiamata `namelike` impiega
+// 9,1 s, quindi 8-9 s interrompevano la quasi totalità delle ricerche.
+const TIMEOUT_PREDEFINITO_MS = 10_000;
 const MAX_RISPOSTA_BYTES = 1_500_000;
 const MAX_QUERY = 4;
 const MAX_PROVE = 6;
@@ -377,6 +379,41 @@ function messaggioErroreRete(): string {
   return "La ricerca nel registro eAmbrosia non è stata completata. L'esito non dimostra l'assenza di fonti.";
 }
 
+/**
+ * Esito con il paracadute calabrese: se il registro non risponde (o non
+ * restituisce alcuna scheda) e la denominazione è nella mappa verificata, si
+ * mostra la scheda ufficiale con il documento già controllato, dichiarandone
+ * l'origine locale. L'esito resta `ok` perché la prova è ufficiale, ma il
+ * campo `paracadute` impedisce di congelarlo nella cache trentennale.
+ */
+function esitoConParacadute(
+  riconoscimento: RiconoscimentoAi,
+  messaggio: string,
+  consultataIl: string,
+  query: string[]
+): EsitoRicercaDocumentale {
+  const prova = provaParacaduteCalabria(riconoscimento);
+  if (!prova) return ricercaNonDisponibile(messaggio, consultataIl, query);
+
+  return {
+    stato: "ok",
+    fonte: "eAmbrosia",
+    consultataIl: prova.consultataIl,
+    query,
+    prove: [prova],
+    paracadute: true,
+    messaggio:
+      `${messaggio} Mostro la scheda ufficiale e il documento eAmbrosia ` +
+      `verificati in locale il ${prova.consultataIl}: non è una consultazione ` +
+      "in tempo reale del registro.",
+    lettura: letturaNonTentata(
+      "Il registro eAmbrosia non ha risposto: nessun allegato è stato letto. " +
+        "Il documento ufficiale resta raggiungibile dalla scheda verificata.",
+      prova.consultataIl
+    ),
+  };
+}
+
 export function ricercaNonEseguita(
   messaggio = "Ricerca documentale non eseguita."
 ): EsitoRicercaDocumentale {
@@ -542,7 +579,8 @@ export function creaRicercaEAmbrosia(
         }
 
         if (errori === esiti.length) {
-          return ricercaNonDisponibile(
+          return esitoConParacadute(
+            riconoscimento,
             messaggioErroreRete(),
             consultataIl,
             query
@@ -563,10 +601,14 @@ export function creaRicercaEAmbrosia(
           prove.push(prova);
         }
 
-        // Le corrispondenze esatte e le denominazioni registrate vengono
-        // mostrate prima; il resto resta un riscontro parziale, mai un
+        // Prima la prova con il documento ufficiale (una domanda in corso
+        // non ne ha), poi le corrispondenze esatte e le denominazioni
+        // registrate; il resto resta un riscontro parziale, mai un
         // "verificato" automatico.
         prove.sort((a, b) => {
+          const documentoA = a.documentoUrl ? 1 : 0;
+          const documentoB = b.documentoUrl ? 1 : 0;
+          if (documentoA !== documentoB) return documentoB - documentoA;
           const esattaA = a.relazione.startsWith("Corrispondenza esatta") ? 1 : 0;
           const esattaB = b.relazione.startsWith("Corrispondenza esatta") ? 1 : 0;
           if (esattaA !== esattaB) return esattaB - esattaA;
@@ -576,11 +618,31 @@ export function creaRicercaEAmbrosia(
         });
 
         if (prove.length === 0 && errori > 0) {
-          return ricercaNonDisponibile(
+          return esitoConParacadute(
+            riconoscimento,
             messaggioErroreRete(),
             consultataIl,
             query
           );
+        }
+
+        // Il registro ha risposto ma non ha restituito la denominazione
+        // calabrese: la mappa verificata evita una scheda vuota quando il
+        // nome è comunque iscritto (varianti grafiche, coda geografica).
+        if (prove.length === 0) {
+          const paracadute = esitoConParacadute(
+            riconoscimento,
+            "Il registro eAmbrosia non ha restituito la denominazione cercata.",
+            consultataIl,
+            query
+          );
+          if (paracadute.paracadute) {
+            paracadute.lettura = letturaNonTentata(
+              "Nessun allegato è stato letto: la scheda ufficiale è quella verificata in locale.",
+              paracadute.consultataIl ?? consultataIl
+            );
+            return paracadute;
+          }
         }
 
         const proveFinali = prove.slice(0, MAX_PROVE);
@@ -633,7 +695,12 @@ export function creaRicercaEAmbrosia(
           lettura,
         };
       } catch {
-        return ricercaNonDisponibile(messaggioErroreRete(), consultataIl, query);
+        return esitoConParacadute(
+          riconoscimento,
+          messaggioErroreRete(),
+          consultataIl,
+          query
+        );
       } finally {
         clearTimeout(timer);
         signal?.removeEventListener("abort", annulla);

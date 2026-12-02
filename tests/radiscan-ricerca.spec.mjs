@@ -113,7 +113,15 @@ test("ricerca: una risposta vuota è un esito ok, non un errore", async () => {
       }),
   });
 
-  const esito = await provider.cerca({ riconoscimento: riconoscimento() });
+  // Denominazione fuori dalla mappa calabrese: il paracadute locale non
+  // interviene e una risposta vuota resta un esito `ok` senza prove.
+  const esito = await provider.cerca({
+    riconoscimento: riconoscimento({
+      prodotto: "Pecorino Romano",
+      denominazioneProposta: "Pecorino Romano DOP",
+      territorioProposto: "Lazio",
+    }),
+  });
   assert.equal(esito.stato, "ok");
   assert.deepEqual(esito.prove, []);
   assert.equal(esito.messaggio, null);
@@ -129,9 +137,15 @@ test("ricerca: errore HTTP, JSON non valido e timeout restano non_disponibile", 
       }),
   ];
 
+  const fuoriMappa = riconoscimento({
+    prodotto: "Pecorino Romano",
+    denominazioneProposta: "Pecorino Romano DOP",
+    territorioProposto: "Lazio",
+  });
+
   for (const fetchImpl of casi) {
     const esito = await creaRicercaEAmbrosia({ fetchImpl }).cerca({
-      riconoscimento: riconoscimento(),
+      riconoscimento: fuoriMappa,
     });
     assert.equal(esito.stato, "non_disponibile");
     assert.deepEqual(esito.prove, []);
@@ -150,7 +164,7 @@ test("ricerca: errore HTTP, JSON non valido e timeout restano non_disponibile", 
   const esitoTimeout = await creaRicercaEAmbrosia({
     fetchImpl: lento,
     timeoutMs: 10,
-  }).cerca({ riconoscimento: riconoscimento() });
+  }).cerca({ riconoscimento: fuoriMappa });
   assert.equal(esitoTimeout.stato, "non_disponibile");
 });
 
@@ -173,9 +187,17 @@ test("ricerca: scarta denominazioni non pertinenti e URL fuori allowlist", async
       ),
   });
 
+  // La scheda del Pecorino Romano non è pertinente: viene scartata e resta il
+  // riferimento ufficiale calabrese verificato, senza URL fuori allowlist.
   const esito = await provider.cerca({ riconoscimento: riconoscimento() });
   assert.equal(esito.stato, "ok");
-  assert.deepEqual(esito.prove, []);
+  assert.equal(esito.prove.length, 1);
+  assert.equal(esito.paracadute, true);
+  for (const prova of esito.prove) {
+    assert.doesNotMatch(prova.url, /evil\.example/);
+    assert.doesNotMatch(prova.documentoUrl ?? "", /evil\.example/);
+    assert.match(prova.url, /^https:\/\/ec\.europa\.eu\//);
+  }
 });
 
 test("ricerca: senza un nome utile non chiama la rete", async () => {

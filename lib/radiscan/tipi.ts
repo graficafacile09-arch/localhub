@@ -248,6 +248,12 @@ export interface EsitoRicercaDocumentale {
   messaggio: string | null;
   /** Lettura degli allegati della prova principale, con completezza dichiarata. */
   lettura: LetturaDocumentale | null;
+  /**
+   * Prova composta dalla mappa ufficiale verificata in locale perché il
+   * registro non ha risposto: non va riusata dalla cache come una
+   * consultazione in tempo reale.
+   */
+  paracadute?: boolean;
 }
 
 export interface RichiestaRicercaDocumentale {
