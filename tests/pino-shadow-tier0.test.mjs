@@ -678,11 +678,11 @@ test("F2: nei log non finisce il testo della conversazione", () => {
   assert.equal(/Mario|segreto|regalo|Cerco/.test(log.join(" ")), false);
 });
 
-test("F2: tutte le 32 uscite di index.ts passano dall'osservatore", () => {
+test("F2: tutte le 33 uscite di index.ts passano dall'osservatore", () => {
   const src = sorgente("lib/assistente/index.ts");
   const motivi = [...src.matchAll(/return esci\(\s*"([a-z_]+)"/g)].map((match) => match[1]);
 
-  assert.equal(motivi.length, 32, motivi.join(","));
+  assert.equal(motivi.length, 33, motivi.join(","));
   assert.deepEqual(
     new Set(motivi),
     new Set([
@@ -690,6 +690,7 @@ test("F2: tutte le 32 uscite di index.ts passano dall'osservatore", () => {
       "chef_territorio_ai",
       "sicurezza_alimentare",
       "istruzioni_interne",
+      "stagionalita",
       "azione_non_disponibile",
       "servizio_non_coperto",
       "refuso_attivita",

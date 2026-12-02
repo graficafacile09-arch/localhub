@@ -13,6 +13,8 @@ import {
   richiestaRistorazionePino,
   richiestaParchiPino,
   isRichiestaChefSommelierOTerritorio,
+  richiestaStagionalitaPino,
+  richiestaItinerarioGuidaPino,
 } from "./routing-policy";
 import { ATTIVITA_CATALOGO_PINO, soggettoAlimentarePino } from "./lexicon";
 import {
@@ -228,7 +230,11 @@ import {
   rispostaMemoriaProdottoPino,
   trovaSchedaVerificataPino,
 } from "./memoria-prodotti-pino";
-import { recuperaContestoTerritorioESito, formattaContestoTerritorioESito } from "./conoscenza-territorio-sito";
+import {
+  recuperaContestoTerritorioESito,
+  formattaContestoTerritorioESito,
+  rispostaStagionalitaPino,
+} from "./conoscenza-territorio-sito";
 import {
   rilevaDomandaAggregata,
   rilevaConteggioAttivitaPino,
@@ -3960,6 +3966,39 @@ export async function chatConAssistente(
     }, { limiti: null, origine: "assente" });
   }
 
+  // Stagionalità: «cosa c'è di stagione questo mese» ha una risposta
+  // deterministica dal calendario unico del sito, con prodotti, attività e zone
+  // del periodo e i prodotti del catalogo linkati. Va prima della corsia Chef,
+  // che per «calabria» risponderebbe in prosa senza il calendario reale.
+  if (richiestaStagionalitaPino(domanda)) {
+    const catalogoStagionale = await caricaProdottiAttiviCatalogo();
+    const { testoArricchito, prodottiCollegati } = applicaLinkCatalogoInRisposta(
+      rispostaStagionalitaPino(),
+      catalogoStagionale
+    );
+    return esci("stagionalita", {
+      risposta: testoArricchito,
+      negozi: [],
+      prodotti: prodottiCollegati.slice(0, 8).map((p) => ({
+        id: p.id,
+        slug: p.slug,
+        negozio_id: p.negozio_id,
+        nome: p.nome,
+        descrizione: p.descrizione,
+        categoria: null,
+        prezzo: p.prezzo ?? 0,
+        negozio_nome: "",
+        immagine_principale: p.immagine,
+        ha_varianti:
+          p.ha_varianti === true || (Array.isArray(p.varianti) && p.varianti.length > 0),
+        quantita_disponibile: p.quantita,
+        quantita_riservata: null,
+      })),
+      processingMs: Date.now() - inizio,
+      source: "assistente",
+    }, { limiti: null, origine: "assente" });
+  }
+
   // Chef, sommelier e territorio: corsia diretta verso la generazione AI.
   // Va prima del planner e della ricerca prodotti: altrimenti «qual è una
   // ricetta tipica calabrese» finisce su una scheda prodotto a caso.
@@ -3970,8 +4009,8 @@ export async function chatConAssistente(
   // PAT/DOP/IGP/De.Co.: entra sempre e comunque in Chef & Sommelier.
   const clickDaSchedaProdotto =
     entitaPagina?.tipo === "prodotto" && /«[^»]+»/.test(domanda);
-  // «Quale vino calabrese abbinare a un piatto?» non è un turno di ricetta: va
-  // al sommelier. Senza questa esclusione la corsia Chef lo assorbe sempre e il
+  // «Quale vino calabrese abbinare a…» non è un turno di ricetta: va al
+  // sommelier. Senza questa esclusione la corsia Chef lo assorbe sempre e il
   // ramo `abbinamento_vino` (cercaEtichetteVinoPino) resta codice morto.
   // La domanda precompilata di una scheda prodotto parla sempre di abbinamento,
   // ma resta un turno di prodotto: va in corsia Chef, non al sommelier generico.
@@ -3985,12 +4024,19 @@ export async function chatConAssistente(
   const richiestaRicercaTerritorio =
     /\b(?:trova|cerca|mostrami|elenca|fammi vedere|visualizza)\b/i.test(domanda) &&
     strumentoTerritorioFilierePino(domanda) !== null;
+  // Un itinerario chiesto a parole («tra borghi e sapori del Pollino») è già
+  // Guida Turistica e Territoriale: entra in corsia Chef proprio per ricevere
+  // l'itinerario reale con tappe, territori e sapori, invece della conoscenza
+  // discorsiva del sito. Tutte le altre richieste di attrazioni restano fuori.
+  const itinerarioGuidaTerritoriale =
+    richiestaItinerarioGuidaPino(domanda) &&
+    richiedeItinerarioNaturalisticoPino(domanda, { prodottoAperto: prodottoApertoNelTurno });
   if (
     clickDaSchedaProdotto ||
     (!soloAbbinamentoVino &&
       !richiestaRicercaTerritorio &&
       isRichiestaChefSommelierOTerritorio(domanda) &&
-      !richiestaGuidaAttrazioniPino(domanda))
+      (!richiestaGuidaAttrazioniPino(domanda) || itinerarioGuidaTerritoriale))
   ) {
     const budgetChef = creaBudgetAIPino();
     const famigliaChef = famigliaProdottoPino(contestoEntita || soggettoPagina, domanda);

@@ -21,9 +21,9 @@ import {
 
 const SUGGESTIONS = [
   "Qual è una ricetta tipica calabrese?",
-  "Quale vino calabrese abbinare a un piatto?",
+  "Cosa c'è di stagione in Calabria questo mese?",
   "Trova prodotti DOP o IGP e le loro filiere",
-  "Dove trovo negozi e prodotti locali?",
+  "Consigliami un itinerario tra borghi e sapori del Pollino",
 ];
 
 let _idCounter = 0;

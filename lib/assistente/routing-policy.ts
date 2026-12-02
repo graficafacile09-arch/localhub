@@ -341,6 +341,37 @@ const RE_TERRITORIO_PINO =
   /\b(?:parch[io]|parco|parks?|dop|igp|pat|produttori|eccellenz[ae]|territorio)\b/;
 
 /**
+ * Domanda sul calendario del mese: «Cosa c'è di stagione in Calabria questo
+ * mese?». Ha una risposta deterministica (`rispostaStagionalitaPino`) e non
+ * deve finire nella corsia Chef né nella ricerca prodotti.
+ *
+ * Ricette, acquisti, vini, eventi e sagre restano fuori: «una ricetta con i
+ * prodotti di stagione» è un turno di cucina, non una lettura del calendario.
+ */
+const RE_STAGIONALITA_PINO =
+  /\b(?:di stagione|in stagione|stagional\w*|raccolt\w*|calendario (?:del mese|di stagionalita|della stagionalita))\b/;
+const RE_STAGIONALITA_NON_PERTINENTE =
+  /\b(?:ricett\w*|cucin\w*|prepar\w*|abbinament\w*|vin[oi]|negozi[oi]|comprare|compro|acquist\w*|offerte?|sconti?|eventi|sagre?)\b/;
+
+export function richiestaStagionalitaPino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  if (!q || !RE_STAGIONALITA_PINO.test(q)) return false;
+  return !RE_STAGIONALITA_NON_PERTINENTE.test(q);
+}
+
+/**
+ * Itinerario chiesto a parole («Consigliami un itinerario tra borghi e sapori
+ * del Pollino»): appartiene alla Guida Turistica e Territoriale, quindi non va
+ * fermato dall'esclusione delle richieste di attrazioni dalla corsia Chef — è
+ * proprio lì che vive l'itinerario reale con tappe, territori e sapori.
+ */
+export function richiestaItinerarioGuidaPino(query: string): boolean {
+  const q = normalizza(String(query ?? ""));
+  if (!q) return false;
+  return /\b(?:itinerari\w*|escursion\w*)\b/.test(q);
+}
+
+/**
  * Chip e domande su filiere e territorio: restano sui dati statici di
  * `searchFiliere` / `searchTerritorio` e non passano dal piano prodotti.
  * Le notizie sulle filiere hanno già la precedenza in `index.ts` (`searchNews`).

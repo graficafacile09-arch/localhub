@@ -18,7 +18,13 @@
 
 import { createAdminSupabaseClient } from "@/lib/supabase/admin";
 import { getContenutiPubblici } from "@/lib/contenuti-pubblici";
-import { NOMI_MESI, VOCI, meseCorrente, periodoDiMese } from "@/lib/stagionalita/calendario";
+import {
+  NOMI_MESI,
+  VOCI,
+  gruppiDelPeriodo,
+  meseCorrente,
+  periodoDiMese,
+} from "@/lib/stagionalita/calendario";
 
 const DURATA_CACHE_MS = 5 * 60 * 1000;
 /** Tetto degli approfondimenti passati al prompt: bastano i più recenti. */
@@ -212,4 +218,34 @@ export function formattaContestoTerritorioESito(contesto: ContestoTerritorioSito
     .map((p) => `- ${p.url}: ${p.descrizione}`)
     .join("\n");
   return `<contesto_sito_territorio>\nTERRITORI DEL PORTALE (parchi, aree, comuni):\n${righeTerritori}\n\nDENOMINAZIONI DOP/IGP/PAT:\n${righeDenominazioni}\n\nCONTENUTI EDITORIALI PUBBLICATI:\n${righeContenuti}\n\nSTAGIONALITÀ — ${contesto.stagionalita.mese} (periodo ${contesto.stagionalita.periodo}), ciò che si raccoglie, si lavora o si stagiona adesso:\n${righeStagionalita}\n\nPAGINE DEL SITO:\n${righePagine}\n</contesto_sito_territorio>`;
+}
+
+/**
+ * Risposta deterministica alla domanda sul calendario del mese corrente:
+ * prodotti raccolti, lavorati o in stagionatura adesso, raggruppati per
+ * categoria, con le zone tipiche e il link al calendario del sito. Nessun
+ * modello e nessuna ricerca prodotti: il calendario è già una fonte del sito,
+ * quindi la risposta non può mai diventare «Non trovo risultati».
+ */
+export function rispostaStagionalitaPino(adesso: Date = new Date()): string {
+  const mese = meseCorrente(adesso);
+  const periodo = periodoDiMese(mese);
+  const gruppi = gruppiDelPeriodo(periodo);
+  const righe = gruppi.map(({ categoria, voci }) =>
+    [
+      `**${categoria.titolo}**`,
+      ...voci.map((voce) =>
+        `- ${voce.nome} — ${voce.sintesi}${voce.zone ? ` (${voce.zone})` : ""}`
+      ),
+    ].join("\n")
+  );
+  return [
+    `## Cosa c'è di stagione in Calabria a ${NOMI_MESI[mese - 1]}`,
+    `**Periodo del calendario:** ${periodo.titolo}`,
+    "",
+    "Ecco cosa si raccoglie, si lavora o si stagiona adesso:",
+    "",
+    ...righe.flatMap((riga) => [riga, ""]),
+    "Il calendario completo, mese per mese, è qui: [stagionalità](/stagionalita)",
+  ].join("\n");
 }

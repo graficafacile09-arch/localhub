@@ -7,6 +7,8 @@ import {
   richiestaSpedizionePino,
   richiestaOfferteCatalogoPino,
   decidiDominioPino,
+  richiestaItinerarioGuidaPino,
+  richiestaStagionalitaPino,
   strumentoTerritorioFilierePino,
 } from "../lib/assistente/routing-policy.ts";
 import {
@@ -42,12 +44,8 @@ import {
   REGOLA_DEGUSTAZIONE_PINO,
 } from "../lib/assistente/prompt.ts";
 import { estraiNomeProdottoPulito } from "../lib/assistente/suggerimenti-catalogo.ts";
-import { richiestaAbbinamentoVinoPino } from "../lib/assistente/abbinamenti-vino.ts";
-import {
-  analizzaComprensionePino,
-  pianoLocaleIntelligente,
-  usaFastPathSemantico,
-} from "../lib/assistente/semantica.ts";
+import { cercaItinerarioNaturalisticoCalabrese } from "../lib/assistente/itinerari-calabresi.ts";
+import { NOMI_MESI, meseCorrente } from "../lib/stagionalita/calendario.ts";
 
 test("turismo: comuni calabresi con intento di visita vanno alla guida", () => {
   assert.equal(richiestaTurismoOTerritorioPino("voglio andare a castrovillari"), true);
@@ -879,9 +877,9 @@ test("scheda Cacioricotta: la risposta arriva dalla memoria verificata, senza mo
 // ── Chip in blu: percorso vivo, risposte vere dal ricettario/memoria ────────
 
 const CHIP_RICETTA = "Qual è una ricetta tipica calabrese?";
-const CHIP_VINO = "Quale vino calabrese abbinare a un piatto?";
+const CHIP_STAGIONE = "Cosa c'è di stagione in Calabria questo mese?";
 const CHIP_FILIERE = "Trova prodotti DOP o IGP e le loro filiere";
-const CHIP_NEGOZI = "Dove trovo negozi e prodotti locali?";
+const CHIP_ITINERARIO = "Consigliami un itinerario tra borghi e sapori del Pollino";
 
 async function senzaRete(fn) {
   const fetchOriginale = globalThis.fetch;
@@ -981,16 +979,19 @@ test("chip «Qual è una ricetta tipica calabrese»: non è un prodotto, esce la
   assert.doesNotMatch(testo, /Che cos'è|Non trovo risultati|Non ci sono ricette/i);
 });
 
-test("chip sul vino: attiva il sommelier invece di cadere in dead code", async () => {
-  assert.equal(richiestaAbbinamentoVinoPino(CHIP_VINO), true);
-  const analisi = analizzaComprensionePino(CHIP_VINO);
-  assert.equal(pianoLocaleIntelligente(CHIP_VINO, analisi)?.intent, "drink");
+test("chip sulla stagionalità: calendario del mese corrente, mai «Non trovo risultati»", async () => {
+  assert.equal(richiestaStagionalitaPino(CHIP_STAGIONE), true);
   const risposta = await senzaRete(() =>
-    chatConAssistente([{ role: "user", content: CHIP_VINO }])
+    chatConAssistente([{ role: "user", content: CHIP_STAGIONE }])
   );
   const testo = risposta.risposta;
-  assert.match(testo, /Gaglioppo|Magliocco|Greco di Bianco|vitigni/i);
-  assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Che cos'è|Non trovo risultati/i);
+  assert.equal(risposta.motivoUscita, "stagionalita");
+  // Il calendario è quello del mese in cui gira il test, non un mese fisso.
+  assert.match(testo, new RegExp(NOMI_MESI[meseCorrente() - 1], "i"));
+  assert.match(testo, /\[stagionalità\]\(\/stagionalita\)/i);
+  assert.match(testo, /si raccoglie, si lavora o si stagiona/i);
+  assert.match(testo, /\*\*[^*]+\*\*/);
+  assert.doesNotMatch(testo, /Non trovo risultati|Nessun prodotto/i);
 });
 
 test("chip su DOP/IGP: ricerca le filiere, non una ricetta", async () => {
@@ -1003,11 +1004,20 @@ test("chip su DOP/IGP: ricerca le filiere, non una ricetta", async () => {
   assert.doesNotMatch(testo, /Ingredienti \(4 persone\)|Non trovo risultati/i);
 });
 
-test("chip su negozi e prodotti locali: entra nella ricerca attività", () => {
-  const analisi = analizzaComprensionePino(CHIP_NEGOZI);
-  assert.equal(usaFastPathSemantico(CHIP_NEGOZI, analisi), true);
-  assert.equal(pianoLocaleIntelligente(CHIP_NEGOZI, analisi)?.surface, "stores");
-  // Il catalogo dei test è uno stub vuoto: qui si verifica il percorso, non
-  // l'elenco dei negozi (che in produzione arriva da Supabase).
-  assert.equal(estraiNomeProdottoPulito(CHIP_NEGOZI), "");
+test("chip sull'itinerario del Pollino: guida territoriale con tappe reali, non prosa generica", async () => {
+  assert.equal(richiestaItinerarioGuidaPino(CHIP_ITINERARIO), true);
+  assert.equal(decidiDominioPino(CHIP_ITINERARIO)?.dominio, "attrazioni");
+  const atteso = cercaItinerarioNaturalisticoCalabrese(CHIP_ITINERARIO);
+  assert.equal(atteso?.id, "anello-borghi-pollino");
+  const risposta = await senzaRete(() =>
+    chatConAssistente([{ role: "user", content: CHIP_ITINERARIO }])
+  );
+  const testo = risposta.risposta;
+  assert.equal(risposta.motivoUscita, "chef_territorio_ai");
+  assert.ok(testo.includes(atteso.titolo), `atteso l'itinerario «${atteso.titolo}»`);
+  assert.match(testo, /Tappe dell'itinerario/);
+  assert.match(testo, /Castrovillari/);
+  assert.match(testo, /Mormanno/);
+  assert.match(testo, /\/territorio\/pollino/);
+  assert.doesNotMatch(testo, /Non trovo risultati|Ingredienti \(4 persone\)/i);
 });
