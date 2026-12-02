@@ -26,7 +26,7 @@ import {
 import type { ProviderRicercaWeb } from "./web";
 import { sintetizzaFontiWeb } from "./web";
 import { confermaRegistroLocale, verificaDenominazione } from "./verifica";
-import { cercaDicituraCertificazione } from "./registro-calabria";
+import { cercaDicituraCertificazione, cercaNelRegistroCalabria } from "./registro-calabria";
 
 /**
  * RadiciScan — pipeline multi-metodo.
@@ -211,11 +211,26 @@ export async function analizzaProdotto(
   // eAmbrosia: la ricerca documentale è dichiarata non necessaria. Le
   // denominazioni eAmbrosia restano da confermare, sempre in parallelo.
   const documentiAvvio = Date.now();
+  const denominazionePropostaLocale = riconoscimento.denominazioneProposta
+    ? cercaNelRegistroCalabria({
+        denominazioneProposta: riconoscimento.denominazioneProposta,
+      })
+    : null;
+  const schemaRichiedeEAmbrosia =
+    riconoscimento.schemaProposto === "DOP" ||
+    riconoscimento.schemaProposto === "IGP" ||
+    riconoscimento.schemaProposto === "STG" ||
+    denominazionePropostaLocale?.registro === "eAmbrosia";
+  const saltaRicercaEAmbrosia =
+    registroCalabriaIniziale !== null &&
+    registroCalabriaIniziale.registro !== "eAmbrosia" &&
+    !schemaRichiedeEAmbrosia;
+
   const ricercaPromise: Promise<EsitoRicercaDocumentale> =
-    registroCalabriaIniziale && registroCalabriaIniziale.registro !== "eAmbrosia"
+    saltaRicercaEAmbrosia
       ? Promise.resolve(
           ricercaNonEseguita(
-            `Denominazione «${registroCalabriaIniziale.nome}» già confermata nel registro locale (${registroCalabriaIniziale.registro}): la ricerca eAmbrosia non è necessaria.`
+            `Denominazione «${registroCalabriaIniziale!.nome}» già confermata nel registro locale (${registroCalabriaIniziale!.registro}): la ricerca eAmbrosia non è necessaria.`
           )
         )
       : dipendenze.ricerca
