@@ -26,7 +26,7 @@ import {
 import type { ProviderRicercaWeb } from "./web";
 import { sintetizzaFontiWeb } from "./web";
 import { confermaRegistroLocale, verificaDenominazione } from "./verifica";
-import { cercaDicituraCertificazione, cercaNelRegistroCalabria } from "./registro-calabria";
+import { cercaDicituraCertificazione } from "./registro-calabria";
 
 /**
  * RadiciScan — pipeline multi-metodo.
