@@ -57,8 +57,8 @@ import type { ProviderRicercaWeb } from "./web";
 
 /** Deve restare sotto il `maxDuration` della route (30 s): un timeout interno
  * più lungo verrebbe ucciso dalla piattaforma senza risposta JSON. */
-const TIMEOUT_ANALISI_MS = 18_000;
-/** Budget circoscritto alla sola registrazione: 18 s + 4 s resta sotto il
+const TIMEOUT_ANALISI_MS = 24_000;
+/** Budget circoscritto alla sola registrazione: 24 s + 4 s resta sotto il
  * `maxDuration` di 30 s, così un database lento non porta via l'esito. */
 const TIMEOUT_REGISTRAZIONE_MS = 4_000;
 const SALE_MINIMO = 16;
@@ -386,7 +386,8 @@ export function creaHandlerAnalisi(dipendenze: DipendenzeHandler) {
         };
       }
 
-      // Il timeout resta quello della Production (18 s). Il segnale esterno
+      // Il timeout complessivo è 24 s per consentire alla ricerca eAmbrosia
+      // (9 s) e alla lettura del documento (4 s) di completarsi. Il segnale esterno
       // (chiusura della connessione o annullamento dello stream) interrompe
       // provider, eAmbrosia e ricerca web in corso.
       const controller = new AbortController();
