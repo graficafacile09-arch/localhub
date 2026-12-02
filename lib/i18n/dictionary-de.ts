@@ -4286,4 +4286,6 @@ export const DIZIONARIO_DE: Record<string, string> = {
   "Chiedi a Pino: abbinamento e vino": "Pino fragen: Kombination und Wein",
   "Ricette e abbinamenti": "Rezepte und Kombinationen",
   "Abbinamento e vino": "Kombination und Wein",
+
+
 };

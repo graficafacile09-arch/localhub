@@ -718,6 +718,20 @@ const ENTITA: Record<string, string> = {
   "&#232;": "è",
   "&#8217;": "’",
   "&#8212;": "—",
+  "Chiudi assistente": "Close assistant",
+  "Chiudi": "Close",
+  "Assistente AI": "AI assistant",
+  "Apri l'Assistente AI": "Open the AI assistant",
+  "Messaggio per l'assistente": "Message for the assistant",
+  "Pino sta cercando...": "Pino is searching...",
+  "Ricerca in corso": "Search in progress",
+  "Apri Pino": "Open Pino",
+  "Clicca per aprire Pino": "Click to open Pino",
+  "Pino, assistente di Radici Calabria": "Pino, Radici Calabria assistant",
+  "Assistente di ricerca Pino": "Pino search assistant",
+  "Pino assistente virtuale di Radici Calabria": "Pino virtual assistant of Radici Calabria",
+  "Periodo in corso:": "Current period:",
+  "Farmacia di turno": "Pharmacy on duty",
 };
 
 function decodificaEntita(testo: string): string {

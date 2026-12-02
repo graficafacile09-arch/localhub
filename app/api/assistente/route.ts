@@ -37,6 +37,7 @@ import {
 import { costruisciContestoDinamicoPino } from "@/lib/assistente/contesto-dinamico";
 import { prendiOsservazioneTier0 } from "@/lib/assistente/shadow/integrazione";
 import { rilevaLinguaConversazionePino } from "@/lib/assistente/understanding";
+import { traduciRispostaPino } from "@/lib/assistente/traduzione-risposta";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import {
   calcolaEsitoTurnoPino,
@@ -75,6 +76,31 @@ const SCADENZA_PERCORSO_AI_MS = 25_000;
 
 /** Content-Type dello stream opt-in (una riga JSON per evento). */
 const TIPO_STREAMING = "application/x-ndjson";
+
+/** Lingue del sito accettate da Pino (la lingua scelta dall'utente). */
+type LinguaPino = "it" | "en" | "fr" | "de" | "es" | null;
+
+function linguaSupportataPino(valore: unknown): LinguaPino {
+  return valore === "it" || valore === "en" || valore === "fr" || valore === "de" || valore === "es"
+    ? valore
+    : null;
+}
+
+/**
+ * Traduce la risposta testuale nella lingua richiesta (en/fr/de/es). Sul
+ * percorso deterministico la risposta è già in italiano, quindi la traduzione
+ * vale per qualunque sorgente: LLM, scheda prodotto, stagionalità, chip.
+ */
+async function traduciEsito(
+  risultato: RispostaAssistente,
+  linguaRichiesta: LinguaPino,
+): Promise<RispostaAssistente> {
+  if (linguaRichiesta !== "en" && linguaRichiesta !== "fr" && linguaRichiesta !== "de" && linguaRichiesta !== "es") {
+    return risultato;
+  }
+  const risposta = await traduciRispostaPino(risultato.risposta, linguaRichiesta);
+  return { ...risultato, risposta };
+}
 
 function ipRichiedente(request: Request): string {
   return request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "anon";
@@ -214,7 +240,8 @@ function rispostaInStreaming(
   origine: string,
   sessionId: string | null,
   currentPath: string | null,
-  lingua: "it" | "en" | null = null
+  lingua: "it" | "en" | null = null,
+  linguaRichiesta: LinguaPino = null
 ): Response {
   const encoder = new TextEncoder();
   const codiceLingua = lingua ?? rilevaLinguaConversazionePino(messaggi);
@@ -228,7 +255,8 @@ function rispostaInStreaming(
       try {
         invia({ type: "stato", fase: "ricerca" });
         const esito = await rispostaPino(messaggi, currentPath, lingua);
-        invia({ type: "risultato", ...esito.risultato, lingua: codiceLingua });
+        const risultato = await traduciEsito(esito.risultato, linguaRichiesta);
+        invia({ type: "risultato", ...risultato, lingua: codiceLingua });
         // Il risultato è già partito: la scrittura può attendere senza
         // aggiungere latenza percepita, e garantisce la riga anche se la
         // funzione viene congelata subito dopo la chiusura dello stream.
@@ -322,8 +350,9 @@ export async function POST(request: Request) {
   // Lingua attiva del sito: accettata solo se supportata dal motore di Pino.
   // Il motore di Pino ragiona in it/en: fr/de/es ricevono la risposta in it e
   // la traduzione avviene lato client (lib/i18n/traduzione-ai).
+  const linguaRichiesta = linguaSupportataPino(body.lingua);
   const lingua: "it" | "en" | null =
-    body.lingua === "en" ? "en" : body.lingua === "it" || body.lingua === "fr" || body.lingua === "de" || body.lingua === "es" ? "it" : null;
+    linguaRichiesta === "en" ? "en" : linguaRichiesta ? "it" : null;
   const ultimoUtente = [...messaggi].reverse().find((m) => m.role === "user");
   const sessionePrecedente: SessionePino | null =
     sessionId && ultimoUtente && sembraContinuazionePino(ultimoUtente.content)
@@ -343,11 +372,11 @@ export async function POST(request: Request) {
   // Streaming opt-in: i client della chat lo richiedono, gli altri ricevono
   // il JSON storico. In entrambi i casi lo status è 200.
   if (vuoleStreaming(request)) {
-    return rispostaInStreaming(messaggiPerPino, origine, sessionId, currentPath, lingua);
+    return rispostaInStreaming(messaggiPerPino, origine, sessionId, currentPath, lingua, linguaRichiesta);
   }
 
   const esito = await rispostaPino(messaggiPerPino, currentPath, lingua);
-  const risultato = esito.risultato;
+  const risultato = await traduciEsito(esito.risultato, linguaRichiesta);
 
   // Telemetria del turno: una riga per risposta, scritta DOPO la risposta
   // (`after`) così non aggiunge latenza e non può farla fallire. È il dataset

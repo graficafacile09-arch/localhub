@@ -19,6 +19,7 @@ import {
   nuovaSessionePino,
 } from "./pino-fetch";
 import { useLingua } from "@/components/i18n/LanguageProvider";
+import { traduci } from "@/lib/i18n/dictionary";
 
 const SUGGESTIONS = [
   "Qual è una ricetta tipica calabrese?",
@@ -186,7 +187,7 @@ export default function AssistantPanel() {
         messaggi: storico,
         sessionId,
         currentPath: pathname,
-        lingua: lingua === "en" ? "en" : "it",
+        lingua,
       });
 
       let content = data.risposta?.trim() ?? "";
@@ -295,7 +296,7 @@ export default function AssistantPanel() {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
               </svg>
             </div>
-            <span className="text-sm font-bold text-slate-900">Pino assistente virtuale di Radici Calabria</span>
+            <span className="text-sm font-bold text-slate-900">{traduci("Pino assistente virtuale di Radici Calabria", lingua) ?? "Pino assistente virtuale di Radici Calabria"}</span>
           </div>
           <button
             type="button"
@@ -375,7 +376,7 @@ export default function AssistantPanel() {
             onChange={setInputValue}
             onSend={handleSend}
             isLoading={isLoading}
-            placeholder="Chiedi qualcosa..."
+            placeholder={traduci("Chiedi qualcosa...", lingua) ?? "Chiedi qualcosa..."}
           />
           <p className="mt-1 text-center text-[10px] leading-3 text-slate-500">
             Pino è un sistema di IA generativa: le risposte non sostituiscono consulenza professionale e non provengono da un operatore umano.{" "}
