@@ -190,6 +190,43 @@ function ricercaCon(override = {}) {
   };
 }
 
+test("analisi: un match PAT locale non salta la ricerca DOP/IGP eAmbrosia", () => {
+  const patLocale = {
+    nome: "Pecorino della Locride",
+    sigla: "PAT",
+    registro: "PAT MASAF",
+  };
+
+  assert.equal(
+    radiscan.deveCercareEAmbrosia(
+      riconoscimento({ schemaProposto: "DOP" }),
+      patLocale
+    ),
+    true
+  );
+  assert.equal(
+    radiscan.deveCercareEAmbrosia(
+      riconoscimento({ schemaProposto: "IGP" }),
+      patLocale
+    ),
+    true
+  );
+  assert.equal(
+    radiscan.deveCercareEAmbrosia(
+      riconoscimento({ schemaProposto: null }),
+      patLocale
+    ),
+    false
+  );
+  assert.equal(
+    radiscan.deveCercareEAmbrosia(
+      riconoscimento({ schemaProposto: null }),
+      null
+    ),
+    true
+  );
+});
+
 // ─── Estrazione PDF ────────────────────────────────────────────────────────
 
 test("pdf: legge tutte le pagine di un PDF non compresso", () => {
