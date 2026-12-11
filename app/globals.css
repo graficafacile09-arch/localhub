@@ -112,7 +112,8 @@ body {
   background: var(--surface-page);
   color: var(--foreground);
   /* Tipografia unica: Geist (già caricata da next/font) con fallback di sistema. */
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+  font-family: var(--font-geist-sans), var(--font-noto-kr), var(--font-noto-sc),
+    var(--font-noto-thai), ui-sans-serif, system-ui, -apple-system,
     "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

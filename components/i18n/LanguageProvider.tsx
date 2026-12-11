@@ -33,8 +33,22 @@ async function caricaDizionario(lingua: LinguaTradotta): Promise<void> {
     registraDizionario("de", modulo.DIZIONARIO_DE);
     return;
   }
-  const modulo = await import("@/lib/i18n/dictionary-es");
-  registraDizionario("es", modulo.DIZIONARIO_ES);
+  if (lingua === "es") {
+    const modulo = await import("@/lib/i18n/dictionary-es");
+    registraDizionario("es", modulo.DIZIONARIO_ES);
+    return;
+  }
+  // Nuove lingue: ogni dizionario si scarica solo alla scelta della lingua.
+  const nuove = {
+    pl: () => import("@/lib/i18n/dictionary-pl").then((m) => m.DIZIONARIO_PL),
+    cs: () => import("@/lib/i18n/dictionary-cs").then((m) => m.DIZIONARIO_CS),
+    vi: () => import("@/lib/i18n/dictionary-vi").then((m) => m.DIZIONARIO_VI),
+    ko: () => import("@/lib/i18n/dictionary-ko").then((m) => m.DIZIONARIO_KO),
+    pt: () => import("@/lib/i18n/dictionary-pt").then((m) => m.DIZIONARIO_PT),
+    zh: () => import("@/lib/i18n/dictionary-zh").then((m) => m.DIZIONARIO_ZH),
+    th: () => import("@/lib/i18n/dictionary-th").then((m) => m.DIZIONARIO_TH),
+  } as const;
+  registraDizionario(lingua, await nuove[lingua]());
 }
 
 type ValoreLingua = {
