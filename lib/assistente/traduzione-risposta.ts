@@ -17,7 +17,7 @@ import { canonicalizzaChipPino, chipItalianaCanonicaPino } from "./routing-polic
  * backoff su HTTP 429. Così richieste ravvicinate non superano il rate limit.
  */
 
-const LINGUE_PINO_TRADOTTE: readonly string[] = LINGUE_AI;
+export const LINGUE_PINO_TRADOTTE: readonly string[] = LINGUE_AI;
 
 const NOMI_LINGUA: Record<LinguaAI, string> = {
   en: "English",
@@ -26,6 +26,11 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   es: "Spanish",
   pl: "Polish",
   cs: "Czech",
+  vi: "Vietnamese",
+  ko: "Korean",
+  pt: "Portuguese (Brazil)",
+  zh: "Simplified Chinese",
+  th: "Thai",
 };
 
 /**

@@ -37,7 +37,7 @@ import {
 import { costruisciContestoDinamicoPino } from "@/lib/assistente/contesto-dinamico";
 import { prendiOsservazioneTier0 } from "@/lib/assistente/shadow/integrazione";
 import { rilevaLinguaConversazionePino } from "@/lib/assistente/understanding";
-import { traduciRispostaPino } from "@/lib/assistente/traduzione-risposta";
+import { LINGUE_PINO_TRADOTTE, traduciRispostaPino } from "@/lib/assistente/traduzione-risposta";
 import { checkRateLimit } from "@/lib/rate-limiter";
 import {
   calcolaEsitoTurnoPino,
@@ -78,12 +78,10 @@ const SCADENZA_PERCORSO_AI_MS = 25_000;
 const TIPO_STREAMING = "application/x-ndjson";
 
 /** Lingue del sito accettate da Pino (la lingua scelta dall'utente). */
-type LinguaPino = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | null;
+type LinguaPino = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "vi" | "ko" | "pt" | "zh" | "th" | null;
 
 function linguaSupportataPino(valore: unknown): LinguaPino {
-  return valore === "it" || valore === "en" || valore === "fr" || valore === "de" || valore === "es" || valore === "pl" || valore === "cs"
-    ? valore
-    : null;
+  return typeof valore === "string" && LINGUE_PINO_TRADOTTE.includes(valore) ? (valore as LinguaPino) : null;
 }
 
 /**

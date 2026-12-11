@@ -17,6 +17,11 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   es: "Spanish",
   pl: "Polish",
   cs: "Czech",
+  vi: "Vietnamese",
+  ko: "Korean",
+  pt: "Portuguese (Brazil)",
+  zh: "Simplified Chinese",
+  th: "Thai",
 };
 
 const MAX_TESTI = 40;

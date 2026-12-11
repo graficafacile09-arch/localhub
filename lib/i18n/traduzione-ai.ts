@@ -6,7 +6,7 @@
  * lingua "it" non parte mai alcuna chiamata: il testo è già in italiano.
  */
 
-export const LINGUE_AI = ["en", "fr", "de", "es", "pl", "cs"] as const;
+export const LINGUE_AI = ["en", "fr", "de", "es", "pl", "cs", "vi", "ko", "pt", "zh", "th"] as const;
 export type LinguaAI = (typeof LINGUE_AI)[number];
 
 /** Hash FNV-1a a 64 bit (due accumulatori): stabile tra client e server. */

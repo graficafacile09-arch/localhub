@@ -48,7 +48,14 @@ async function caricaDizionario(lingua: LinguaTradotta): Promise<void> {
     zh: () => import("@/lib/i18n/dictionary-zh").then((m) => m.DIZIONARIO_ZH),
     th: () => import("@/lib/i18n/dictionary-th").then((m) => m.DIZIONARIO_TH),
   } as const;
-  registraDizionario(lingua, await nuove[lingua]());
+  const dizionario = await nuove[lingua]();
+  if (lingua === "vi") {
+    // Territori (Parchi e Comuni) tradotti a parte: uniti al dizionario, con precedenza.
+    const territori = await import("@/lib/i18n/dictionary-territori-vi");
+    registraDizionario(lingua, { ...dizionario, ...territori.DIZIONARIO_TERRITORI_VI });
+    return;
+  }
+  registraDizionario(lingua, dizionario);
 }
 
 type ValoreLingua = {
