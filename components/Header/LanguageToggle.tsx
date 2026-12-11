@@ -257,7 +257,7 @@ export default function LanguageToggle() {
         <div
           role="menu"
           aria-label="Lingua"
-          className="absolute right-0 top-full z-[70] mt-1.5 grid w-[21rem] max-w-[calc(100vw-1.5rem)] grid-cols-2 gap-0.5 overflow-hidden rounded-xl border border-[#e5ded0] bg-white p-1 shadow-[0_16px_40px_-16px_rgb(27_54_36_/_0.45)]"
+          className="absolute right-0 top-full z-[70] mt-1.5 w-44 overflow-hidden rounded-xl border border-[#e5ded0] bg-white p-1 shadow-[0_16px_40px_-16px_rgb(27_54_36_/_0.45)]"
         >
           {LINGUE.map((voce) => {
             const selezionata = voce.codice === lingua;
