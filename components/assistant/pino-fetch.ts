@@ -81,6 +81,13 @@ export function paginaCorrentePino(): string | null {
   return window.location.pathname || null;
 }
 
+/** Lingua scelta dal selettore (cookie `lh_lang`); l'italiano è il default. */
+function linguaSelezionata(): string | null {
+  if (typeof document === "undefined") return null;
+  const valore = document.cookie.match(/(?:^|;\s*)lh_lang=([^;]+)/)?.[1];
+  return valore ? decodeURIComponent(valore) : null;
+}
+
 export async function chiediAPino(input: {
   messaggi: MessaggioStoricoPino[];
   sessionId: string;
@@ -97,6 +104,7 @@ export async function chiediAPino(input: {
       messages: input.messaggi,
       sessionId: input.sessionId,
       currentPath: input.currentPath ?? null,
+      lingua: linguaSelezionata(),
     }),
   });
 

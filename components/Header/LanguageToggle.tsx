@@ -6,7 +6,8 @@ import type { Lingua } from "@/lib/i18n/dictionary";
 
 /**
  * Selettore di lingua: la bandierina mostra la lingua attiva e apre una
- * tendina con italiano, inglese, francese, spagnolo e tedesco. Resta in miniatura
+ * tendina con italiano, inglese, francese, spagnolo, tedesco, polacco, ceco,
+ * vietnamita, coreano, portoghese, cinese e thailandese. Resta in miniatura
  * (24 px con bandiera 20 px) per non spostare account e carrello.
  */
 
@@ -18,7 +19,89 @@ const LINGUE: Voce[] = [
   { codice: "fr", nome: "Français", descrizione: "Bandiera francese" },
   { codice: "es", nome: "Español", descrizione: "Bandiera spagnola" },
   { codice: "de", nome: "Deutsch", descrizione: "Bandiera tedesca" },
+  { codice: "pl", nome: "Polski", descrizione: "Bandiera polacca" },
+  { codice: "cs", nome: "Čeština", descrizione: "Bandiera ceca" },
+  // TODO: riattivare vi, ko, pt, zh, th quando i dizionari saranno completi.
 ];
+
+/** Bandiera polacca (bianco e rosso orizzontale). */
+function BandieraPolonia() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="20" fill="#ffffff" />
+      <rect y="20" width="60" height="20" fill="#dc143c" />
+    </svg>
+  );
+}
+
+/** Bandiera ceca (bianco e rosso con triangolo blu a sinistra). */
+function BandieraRepubblicaCeca() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="20" fill="#ffffff" />
+      <rect y="20" width="60" height="20" fill="#d7141a" />
+      <path d="M0 0 L30 20 L0 40 Z" fill="#11457e" />
+    </svg>
+  );
+}
+
+/** Bandiera vietnamita (rosso con stella gialla a cinque punte). */
+function BandieraVietnam() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#da251d" />
+      <polygon points="30,9 33.5,18.5 43.5,18.5 35.5,24.5 38.5,34 30,28.5 21.5,34 24.5,24.5 16.5,18.5 26.5,18.5" fill="#ffff00" />
+    </svg>
+  );
+}
+
+/** Bandiera sudcoreana (bianco con disco taegeuk rosso e blu stilizzato). */
+function BandieraCorea() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#ffffff" />
+      <circle cx="30" cy="20" r="9" fill="#cd2e3a" />
+      <path d="M30 11 A4.5 4.5 0 0 1 30 20 A4.5 4.5 0 0 0 30 29 A9 9 0 0 1 30 11 Z" fill="#0047a0" />
+      <path d="M12 9 L20 12 M12 12 L20 15 M12 15 L20 18 M40 22 L48 25 M40 25 L48 28 M40 28 L48 31" stroke="#000000" strokeWidth="1.5" />
+    </svg>
+  );
+}
+
+/** Bandiera brasiliana (rombo verde e giallo con sfera blu). */
+function BandieraBrasile() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#009c3b" />
+      <polygon points="30,3 57,20 30,37 3,20" fill="#ffdf00" />
+      <circle cx="30" cy="20" r="8" fill="#002776" />
+    </svg>
+  );
+}
+
+/** Bandiera cinese (rosso con stelle gialle). */
+function BandieraCina() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#de2910" />
+      <polygon points="11,6 12.5,10.5 17,10.5 13.3,13.2 14.7,17.7 11,15 7.3,17.7 8.7,13.2 5,10.5 9.5,10.5" fill="#ffde00" />
+      <polygon points="24,4 25,7 28,7 25.6,8.8 26.5,11.8 24,10 21.5,11.8 22.4,8.8 20,7 23,7" fill="#ffde00" />
+      <polygon points="28,9 29,12 32,12 29.6,13.8 30.5,16.8 28,15 25.5,16.8 26.4,13.8 24,12 27,12" fill="#ffde00" />
+      <polygon points="28,15 29,18 32,18 29.6,19.8 30.5,22.8 28,21 25.5,22.8 26.4,19.8 24,18 27,18" fill="#ffde00" />
+      <polygon points="24,21 25,24 28,24 25.6,25.8 26.5,28.8 24,27 21.5,28.8 22.4,25.8 20,24 23,24" fill="#ffde00" />
+    </svg>
+  );
+}
+
+/** Bandiera thailandese (strisce rosse, bianche e blu, con banda blu centrale). */
+function BandieraThailandia() {
+  return (
+    <svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" className="h-full w-full" aria-hidden="true" focusable="false">
+      <rect width="60" height="40" fill="#a51931" />
+      <rect y="6.67" width="60" height="26.66" fill="#ffffff" />
+      <rect y="13.33" width="60" height="13.34" fill="#2d2a4a" />
+    </svg>
+  );
+}
 
 /** Bandiera del Regno Unito (Union Jack semplificato, tagliato a quadrato). */
 function BandieraRegnoUnito() {
@@ -112,6 +195,13 @@ function Bandiera({ codice }: { codice: Lingua }) {
   if (codice === "fr") return <BandieraFrancia />;
   if (codice === "es") return <BandieraSpagna />;
   if (codice === "de") return <BandieraGermania />;
+  if (codice === "pl") return <BandieraPolonia />;
+  if (codice === "cs") return <BandieraRepubblicaCeca />;
+  if (codice === "vi") return <BandieraVietnam />;
+  if (codice === "ko") return <BandieraCorea />;
+  if (codice === "pt") return <BandieraBrasile />;
+  if (codice === "zh") return <BandieraCina />;
+  if (codice === "th") return <BandieraThailandia />;
   return <BandieraRegnoUnito />;
 }
 
@@ -167,7 +257,7 @@ export default function LanguageToggle() {
         <div
           role="menu"
           aria-label="Lingua"
-          className="absolute right-0 top-full z-[70] mt-1.5 w-44 overflow-hidden rounded-xl border border-[#e5ded0] bg-white p-1 shadow-[0_16px_40px_-16px_rgb(27_54_36_/_0.45)]"
+          className="absolute right-0 top-full z-[70] mt-1.5 grid w-[21rem] max-w-[calc(100vw-1.5rem)] grid-cols-2 gap-0.5 overflow-hidden rounded-xl border border-[#e5ded0] bg-white p-1 shadow-[0_16px_40px_-16px_rgb(27_54_36_/_0.45)]"
         >
           {LINGUE.map((voce) => {
             const selezionata = voce.codice === lingua;

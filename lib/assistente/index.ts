@@ -3628,6 +3628,8 @@ export type OpzioniChatPino = {
   contestoDatabase?: string | null;
   /** Pagina su cui si trova l'utente (es. `/prodotto/slug`), dal client. */
   currentPath?: string | null;
+  /** Lingua scelta nel selettore (codice, es. `pl`, `zh`); assente = italiano. */
+  lingua?: string | null;
   /** Segnale della route: se scade, le chiamate Groq in corso vengono interrotte. */
   signal?: AbortSignal;
 };
@@ -3648,10 +3650,16 @@ export async function chatConAssistente(
   const paginaCorrente = opzioni?.currentPath?.trim()
     ? `<pagina_corrente>${opzioni.currentPath.trim().slice(0, 200)}</pagina_corrente>`
     : "";
+  // Lingua scelta dal selettore del sito: la risposta resta in quella lingua,
+  // con nomi italiani invariati. Italiano/inglese restano gestiti dal parser.
+  const istruzioneLingua = opzioni?.lingua && opzioni.lingua !== "it"
+    ? `<lingua_risposta>Rispondi sempre in lingua "${opzioni.lingua.replace(/[^a-z-]/gi, "").slice(0, 8)}" (codice ISO). Mantieni invariati i nomi propri italiani di Comuni, frazioni, parchi, prodotti tipici e sigle DOP, IGP, PAT, DOC, DOCG, De.Co.</lingua_risposta>`
+    : "";
   const systemPromptPino = [
     SYSTEM_PROMPT,
     opzioni?.contestoDatabase?.trim() ?? "",
     paginaCorrente,
+    istruzioneLingua,
   ]
     .filter(Boolean)
     .join("\n\n");

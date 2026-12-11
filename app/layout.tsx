@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display, Noto_Sans_KR, Noto_Sans_SC, Noto_Sans_Thai } from "next/font/google";
 import { CartProvider } from "@/lib/carrello/CartContext";
 import { getImpostazioniPubbliche } from "@/lib/platform/settings";
 import { getSiteUrl } from "@/lib/site";
+import { jsonLdSerializzato, NOME_SITO } from "@/lib/seo/jsonld";
 import "./globals.css";
 import AreaTitleSync from "@/components/layout/AreaTitleSync";
 import PinoHomepageHelper from "@/components/assistant/PinoHomepageHelper";
@@ -13,12 +14,37 @@ import LanguageProvider from "@/components/i18n/LanguageProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext", "vietnamese"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+});
+
+// Font per le lingue non latine: caricati dal browser solo se usati.
+const notoKr = Noto_Sans_KR({
+  variable: "--font-noto-kr",
   subsets: ["latin"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const notoSc = Noto_Sans_SC({
+  variable: "--font-noto-sc",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
+});
+
+const notoThai = Noto_Sans_Thai({
+  variable: "--font-noto-thai",
+  subsets: ["latin", "thai"],
+  weight: ["400", "700"],
+  display: "swap",
+  preload: false,
 });
 
 // Corsivo editoriale del titolo hero ("che produce"): serif ad alto contrasto.
@@ -93,9 +119,43 @@ export default async function RootLayout({
   return (
     <html
       lang="it"
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${notoKr.variable} ${notoSc.variable} ${notoThai.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLdSerializzato({
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  url: SITE_URL,
+                  name: NOME_SITO,
+                  inLanguage: "it-IT",
+                  description:
+                    "Filiere agroalimentari, prodotti tipici e territori della Calabria.",
+                  potentialAction: {
+                    "@type": "SearchAction",
+                    target: {
+                      "@type": "EntryPoint",
+                      urlTemplate: `${SITE_URL}/ricerca?q={search_term_string}`,
+                    },
+                    "query-input": "required name=search_term_string",
+                  },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: NOME_SITO,
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/hero-coppia-castrovillari.webp`,
+                  areaServed: "Calabria",
+                },
+              ],
+            }),
+          }}
+        />
         <LanguageProvider>
         <AreaTitleSync />
         <a
@@ -114,17 +174,11 @@ export default async function RootLayout({
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4">
             <span>{footerText}</span>
             <span aria-hidden="true">·</span>
-            <a href="/privacy" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Privacy</a>
+            <a href="/privacy" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Privacy Policy</a>
             <span aria-hidden="true">·</span>
-            <a href="/termini" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Termini e condizioni</a>
+            <a href="/termini" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Termini d&apos;Uso</a>
             <span aria-hidden="true">·</span>
-            <a href="/acquirenti" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Termini per gli Acquirenti</a>
-            <span aria-hidden="true">·</span>
-            <a href="/condizioni-vendita" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Condizioni di vendita</a>
-            <span aria-hidden="true">·</span>
-            <a href="/venditori" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Termini per i Venditori</a>
-            <span aria-hidden="true">·</span>
-            <a href="/regolamento-consegne" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Regolamento Consegne</a>
+            <a href="/venditori" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Produttori e Filiere</a>
             <span aria-hidden="true">·</span>
             <a href="/cookie" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Cookie Policy</a>
             <span aria-hidden="true">·</span>
