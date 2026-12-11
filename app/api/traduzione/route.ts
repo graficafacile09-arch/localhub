@@ -15,6 +15,8 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   fr: "French",
   de: "German",
   es: "Spanish",
+  pl: "Polish",
+  cs: "Czech",
 };
 
 const MAX_TESTI = 40;

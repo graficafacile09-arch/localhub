@@ -78,10 +78,10 @@ const SCADENZA_PERCORSO_AI_MS = 25_000;
 const TIPO_STREAMING = "application/x-ndjson";
 
 /** Lingue del sito accettate da Pino (la lingua scelta dall'utente). */
-type LinguaPino = "it" | "en" | "fr" | "de" | "es" | null;
+type LinguaPino = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | null;
 
 function linguaSupportataPino(valore: unknown): LinguaPino {
-  return valore === "it" || valore === "en" || valore === "fr" || valore === "de" || valore === "es"
+  return valore === "it" || valore === "en" || valore === "fr" || valore === "de" || valore === "es" || valore === "pl" || valore === "cs"
     ? valore
     : null;
 }
@@ -95,7 +95,7 @@ async function traduciEsito(
   risultato: RispostaAssistente,
   linguaRichiesta: LinguaPino,
 ): Promise<RispostaAssistente> {
-  if (linguaRichiesta !== "en" && linguaRichiesta !== "fr" && linguaRichiesta !== "de" && linguaRichiesta !== "es") {
+  if (linguaRichiesta !== "en" && linguaRichiesta !== "fr" && linguaRichiesta !== "de" && linguaRichiesta !== "es" && linguaRichiesta !== "pl" && linguaRichiesta !== "cs") {
     return risultato;
   }
   const risposta = await traduciRispostaPino(risultato.risposta, linguaRichiesta);

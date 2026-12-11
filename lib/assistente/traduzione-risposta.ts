@@ -1,5 +1,5 @@
 import { callGroqText, type CallGroqTextParams } from "@/lib/ai/groq";
-import { hashTraduzione, type LinguaAI } from "@/lib/i18n/traduzione-ai";
+import { hashTraduzione, LINGUE_AI, type LinguaAI } from "@/lib/i18n/traduzione-ai";
 import { canonicalizzaChipPino, chipItalianaCanonicaPino } from "./routing-policy";
 
 /**
@@ -17,11 +17,15 @@ import { canonicalizzaChipPino, chipItalianaCanonicaPino } from "./routing-polic
  * backoff su HTTP 429. Così richieste ravvicinate non superano il rate limit.
  */
 
+const LINGUE_PINO_TRADOTTE: readonly string[] = LINGUE_AI;
+
 const NOMI_LINGUA: Record<LinguaAI, string> = {
   en: "English",
   fr: "French",
   de: "German",
   es: "Spanish",
+  pl: "Polish",
+  cs: "Czech",
 };
 
 /**
@@ -153,11 +157,11 @@ export async function traduciDomandaUtenteInItaliano(
   if (chipItaliana) return chipItaliana;
 
   // Lingua italiana (o non supportata): nessuna traduzione, costo zero.
-  if (lingua !== "en" && lingua !== "fr" && lingua !== "de" && lingua !== "es") {
+  if (!LINGUE_PINO_TRADOTTE.includes(lingua as LinguaAI)) {
     return testo;
   }
 
-  const codice: LinguaAI = lingua;
+  const codice: LinguaAI = lingua as LinguaAI;
   const chiave = `${codice}:${testo.toLowerCase().replace(/\s+/g, " ")}`;
   const gia = cacheDomande.get(chiave);
   if (gia !== undefined) return gia;
@@ -216,10 +220,10 @@ export async function traduciRispostaPino(
   testo: string,
   lingua: string | null | undefined,
 ): Promise<string> {
-  if (lingua !== "en" && lingua !== "fr" && lingua !== "de" && lingua !== "es") {
+  if (!LINGUE_PINO_TRADOTTE.includes(lingua as LinguaAI)) {
     return testo;
   }
-  const codice: LinguaAI = lingua;
+  const codice: LinguaAI = lingua as LinguaAI;
   const chiave = hashTraduzione(codice, testo);
   const gia = cache.get(chiave);
   if (gia !== undefined) return gia;

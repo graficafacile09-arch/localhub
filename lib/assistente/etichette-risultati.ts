@@ -7,7 +7,7 @@
  * Modulo puro, senza dipendenze: lo usa il client e lo verificano i test.
  */
 
-export type PinoLinguaEtichette = "it" | "en" | "fr" | "de" | "es";
+export type PinoLinguaEtichette = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs";
 
 const PRODOTTI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
   it: ["prodotto trovato", "prodotti trovati"],
@@ -15,6 +15,8 @@ const PRODOTTI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
   fr: ["produit trouvé", "produits trouvés"],
   de: ["Produkt gefunden", "Produkte gefunden"],
   es: ["producto encontrado", "productos encontrados"],
+  pl: ["znaleziony produkt", "znalezione produkty"],
+  cs: ["nalezený produkt", "nalezené produkty"],
 };
 
 const NEGOZI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
@@ -23,6 +25,8 @@ const NEGOZI_TROVATI: Record<PinoLinguaEtichette, [string, string]> = {
   fr: ["boutique trouvée", "boutiques trouvées"],
   de: ["Geschäft gefunden", "Geschäfte gefunden"],
   es: ["tienda encontrada", "tiendas encontradas"],
+  pl: ["znaleziony sklep", "znalezione sklepy"],
+  cs: ["nalezený obchod", "nalezené obchody"],
 };
 
 /** "1 prodotto trovato" / "1 product found" / "1 produit trouvé" / ... */
