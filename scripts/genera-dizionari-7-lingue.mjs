@@ -9,6 +9,10 @@
  *
  * - Pausa di 4,5 secondi tra una chiamata API e l'altra.
  * - Su errore 429 (limite di quota) attende 60 secondi e riprova senza interrompersi.
+ * - Se Google risponde "Too Many Requests" si passa automaticamente a MyMemory
+ *   (translated.net, nessuna chiave API). Il testo viene tradotto un segmento
+ *   alla volta, così i segnaposto __Tn__ restano intatti. La variabile
+ *   d'ambiente opzionale MYMEMORY_EMAIL alza la quota giornaliera gratuita.
  * - Appena una lingua è completa in cache, scrive subito il suo file
  *   `dictionary-<lingua>.ts`. Le lingue incomplete hanno un file segnaposto vuoto,
  *   così il build compila anche prima che la traduzione sia terminata.
@@ -30,8 +34,9 @@ const { translate } = require("google-translate-api-x");
 
 const CARTELLA = "lib/i18n";
 const CACHE = ".traduzioni-7lingue.cache.json";
-const PAUSA_API_MS = 2500;
+const PAUSA_API_MS = 1200;
 const PAUSA_429_MS = 20000;
+const PAUSA_FALLBACK_MS = 1200;
 const VOCI_PER_BATCH = 25;
 const GOOGLE_LINGUE = { pl: "pl", cs: "cs", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
 const LINGUE = {
@@ -119,6 +124,86 @@ function salvaCache() {
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/* ── Fallback MyMemory (translated.net) ──────────────────────────────────── */
+const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
+const MYMEMORY_LINGUE = { pl: "pl", cs: "cs", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
+const MYMEMORY_EMAIL = (process.env.MYMEMORY_EMAIL ?? "").trim();
+const MYMEMORY_MAX_BYTE = 450;
+const ENTITA = { "&quot;": '"', "&#39;": "'", "&apos;": "'", "&amp;": "&", "&lt;": "<", "&gt;": ">" };
+
+function decodifica(testo) {
+  return testo.replace(/&(quot|#39|apos|amp|lt|gt);/g, (m) => ENTITA[m] ?? m);
+}
+
+/** Spezza un testo più lungo del limite di MyMemory (~500 byte) senza rompere le parole. */
+function spezza(testo, max = MYMEMORY_MAX_BYTE) {
+  if (Buffer.byteLength(testo) <= max) return [testo];
+  const pezzi = [];
+  let corrente = "";
+  const aggiungi = (parte) => {
+    const unito = corrente ? `${corrente} ${parte}` : parte;
+    if (Buffer.byteLength(unito) <= max) {
+      corrente = unito;
+      return;
+    }
+    if (corrente) pezzi.push(corrente);
+    corrente = "";
+    if (Buffer.byteLength(parte) <= max) {
+      corrente = parte;
+      return;
+    }
+    for (const parola of parte.split(/\s+/)) {
+      const conParola = corrente ? `${corrente} ${parola}` : parola;
+      if (Buffer.byteLength(conParola) <= max) corrente = conParola;
+      else {
+        if (corrente) pezzi.push(corrente);
+        corrente = parola;
+      }
+    }
+  };
+  for (const frase of testo.split(/(?<=[.!?…;:])\s+/)) aggiungi(frase);
+  if (corrente) pezzi.push(corrente);
+  return pezzi;
+}
+
+async function mymemoryChiamata(testo, lingua) {
+  const parametri = new URLSearchParams({
+    q: testo,
+    langpair: `it|${MYMEMORY_LINGUE[lingua] ?? lingua}`,
+  });
+  if (MYMEMORY_EMAIL) parametri.set("de", MYMEMORY_EMAIL);
+  const risposta = await fetch(`${MYMEMORY_URL}?${parametri}`, {
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!risposta.ok) throw new Error(`HTTP ${risposta.status}`);
+  const dati = await risposta.json();
+  const tradotto = decodifica(String(dati?.responseData?.translatedText ?? "")).trim();
+  const stato = String(dati?.responseStatus ?? "200");
+  if (!tradotto || stato !== "200" || tradotto.includes("MYMEMORY WARNING")) {
+    throw new Error(`risposta non valida (${stato}) ${dati?.responseDetails ?? ""}`.trim());
+  }
+  return tradotto;
+}
+
+/** Traduce con MyMemory un testo che contiene segnaposto __Tn__: i segnaposto non vengono inviati. */
+async function traduciMyMemory(testo, lingua) {
+  let out = "";
+  for (const segmento of testo.split(/(__T\d+__)/)) {
+    if (!segmento) continue;
+    if (/^__T\d+__$/.test(segmento) || !/[A-Za-zÀ-ÿ]/.test(segmento)) {
+      out += segmento;
+      continue;
+    }
+    const tradotti = [];
+    for (const pezzo of spezza(segmento)) {
+      tradotti.push(await mymemoryChiamata(pezzo, lingua));
+      await pausa(PAUSA_FALLBACK_MS);
+    }
+    out += tradotti.join(" ");
+  }
+  return out;
+}
+
 /**
  * Termini protetti e variabili vengono sostituiti con segnaposto numerici prima
  * dell'invio a Google Translate e ripristinati subito dopo.
@@ -143,6 +228,9 @@ function ripristina(testo, protetti) {
 
 const TIMEOUT_GT_MS = 15000;
 const SEP = "\n###SEP###\n";
+/** L'endpoint diretto traduce la parola "SEP": qui serve un separatore simbolico. */
+const SEP_DIRETTO = "\n|@|\n";
+const DIVISORE_DIRETTO = /\s*\|\s*@\s*\|\s*/;
 
 /** Chiamata a Google Translate con timeout: se scade, errore (e nuovo tentativo). */
 function traduciTesto(testo, gt) {
@@ -152,50 +240,243 @@ function traduciTesto(testo, gt) {
   ]);
 }
 
+/* ── Endpoint diretto di Google ────────────────────────────────────────────
+ * La libreria google-translate-api-x viene bloccata ("Too Many Requests")
+ * dopo molte chiamate, mentre l'endpoint pubblico con client=gtx risponde
+ * ancora: stesso motore, quindi stessa resa e segnaposto rispettati.
+ */
+const GOOGLE_DIRETTO_URL = "https://translate.googleapis.com/translate_a/single";
+const DIRETTO_MAX_BYTE = 4000;
+
+async function traduciDiretto(testo, lingua) {
+  const parametri = new URLSearchParams({
+    client: "gtx",
+    sl: "it",
+    tl: GOOGLE_LINGUE[lingua],
+    dt: "t",
+    q: testo,
+  });
+  const risposta = await fetch(`${GOOGLE_DIRETTO_URL}?${parametri}`, {
+    signal: AbortSignal.timeout(25000),
+  });
+  if (!risposta.ok) throw new Error(`HTTP ${risposta.status}`);
+  const dati = await risposta.json();
+  const parti = Array.isArray(dati?.[0]) ? dati[0] : [];
+  const tradotto = parti.map((p) => (Array.isArray(p) ? (p[0] ?? "") : "")).join("");
+  if (!tradotto.trim()) throw new Error("risposta vuota");
+  return tradotto;
+}
+
+/** Raggruppa le voci in blocchi che restano sotto il limite di byte richiesto. */
+function blocchiPerByte(voci, max, separatore = SEP) {
+  const blocchi = [];
+  let corrente = [];
+  let lunghezza = 0;
+  for (const voce of voci) {
+    const taglia = Buffer.byteLength(voce.out) + Buffer.byteLength(separatore);
+    if (corrente.length && lunghezza + taglia > max) {
+      blocchi.push(corrente);
+      corrente = [];
+      lunghezza = 0;
+    }
+    corrente.push(voce);
+    lunghezza += taglia;
+  }
+  if (corrente.length) blocchi.push(corrente);
+  return blocchi;
+}
+
+/**
+ * Traduce un blocco diretto; se i pezzi non combaciano dimezza il blocco e
+ * riprova, fino alla singola voce.
+ */
+async function traduciBloccoDiretto(voci, lingua, risultato) {
+  if (voci.length === 1) {
+    try {
+      risultato[voci[0].chiave] = ripristina(await traduciDiretto(voci[0].out, lingua), voci[0].protetti);
+      await pausa(PAUSA_FALLBACK_MS);
+      return true;
+    } catch (errore) {
+      console.warn(`   diretto voce fallita: ${errore.message}`);
+      return false;
+    }
+  }
+
+  let pezzi;
+  try {
+    const testo = await traduciDiretto(voci.map((v) => v.out).join(SEP_DIRETTO), lingua);
+    pezzi = testo.split(DIVISORE_DIRETTO);
+  } catch (errore) {
+    console.warn(`   diretto blocco fallito: ${errore.message}`);
+    return false;
+  }
+  await pausa(PAUSA_API_MS);
+
+  if (pezzi.length === voci.length) {
+    voci.forEach((voce, i) => {
+      risultato[voce.chiave] = ripristina(pezzi[i], voce.protetti);
+    });
+    return true;
+  }
+
+  console.warn(`   diretto: pezzi ${pezzi.length}/${voci.length}, divido il blocco`);
+  const meta = Math.ceil(voci.length / 2);
+  const primo = await traduciBloccoDiretto(voci.slice(0, meta), lingua, risultato);
+  const secondo = await traduciBloccoDiretto(voci.slice(meta), lingua, risultato);
+  return primo && secondo;
+}
+
+/** Batch sull'endpoint diretto: stesso separatore, un blocco per richiesta. */
+async function traduciBatchDiretto(chiavi, protetti, lingua) {
+  const voci = chiavi.map((chiave, i) => ({ chiave, ...protetti[i] }));
+  const risultato = {};
+  for (const blocco of blocchiPerByte(voci, DIRETTO_MAX_BYTE, SEP_DIRETTO)) {
+    if (!(await traduciBloccoDiretto(blocco, lingua, risultato))) return null;
+  }
+  return risultato;
+}
+
 /**
  * Traduce un batch in una sola richiesta: le voci sono unite con un separatore
  * univoco. Se il numero di pezzi non combacia, si traduce voce per voce.
  */
+/** La libreria resta bloccata per un po' dopo un 429: non si ritenta a ogni batch. */
+let libreriaBloccata = false;
+let batchDopoBlocco = 0;
+
 async function traduciBatch(chiavi, lingua) {
   const gt = GOOGLE_LINGUE[lingua];
   const protetti = chiavi.map((k) => proteggi(k));
   const risultato = {};
 
-  for (let tentativo = 1; tentativo <= 3; tentativo += 1) {
-    try {
-      const unito = protetti.map((p) => p.out).join(SEP);
-      const testo = await traduciTesto(unito, gt);
-      const pezzi = testo.split(/\s*###SEP###\s*/);
-      if (pezzi.length === chiavi.length) {
-        chiavi.forEach((chiave, i) => {
-          risultato[chiave] = ripristina(pezzi[i], protetti[i].protetti);
-        });
-        return risultato;
-      }
-      console.warn(`   conteggio non combacia (${pezzi.length}/${chiavi.length}): traduzione singola`);
-      break;
-    } catch (errore) {
-      console.warn(`   google tentativo ${tentativo} fallito: ${errore.message}`);
-      await pausa(3000);
+  // Ogni 20 batch si riprova la libreria: nel frattempo la quota può essersi liberata.
+  if (libreriaBloccata) {
+    batchDopoBlocco += 1;
+    if (batchDopoBlocco >= 20) {
+      libreriaBloccata = false;
+      batchDopoBlocco = 0;
     }
   }
 
-  // Fallback voce per voce, ciascuna con timeout e un nuovo tentativo.
-  for (let i = 0; i < chiavi.length; i += 1) {
-    let ok = false;
-    for (let tentativo = 1; tentativo <= 3 && !ok; tentativo += 1) {
+  if (!libreriaBloccata) {
+    for (let tentativo = 1; tentativo <= 3; tentativo += 1) {
       try {
-        const t = await traduciTesto(protetti[i].out, gt);
-        risultato[chiavi[i]] = ripristina(t, protetti[i].protetti);
-        ok = true;
+        const unito = protetti.map((p) => p.out).join(SEP);
+        const testo = await traduciTesto(unito, gt);
+        const pezzi = testo.split(/\s*###SEP###\s*/);
+        if (pezzi.length === chiavi.length) {
+          chiavi.forEach((chiave, i) => {
+            risultato[chiave] = ripristina(pezzi[i], protetti[i].protetti);
+          });
+          return risultato;
+        }
+        console.warn(`   conteggio non combacia (${pezzi.length}/${chiavi.length}): traduzione singola`);
+        break;
       } catch (errore) {
-        console.warn(`   voce ${i + 1} tentativo ${tentativo} fallito: ${errore.message}`);
+        const msg = String(errore?.message ?? errore);
+        console.warn(`   libreria google tentativo ${tentativo} fallito: ${msg}`);
+        if (msg.includes("429") || msg.includes("Too Many Requests")) {
+          libreriaBloccata = true;
+          batchDopoBlocco = 0;
+          break;
+        }
         await pausa(3000);
       }
     }
-    if (!ok) return null;
+  }
+
+  // Fallback sull'endpoint diretto di Google, poi MyMemory, poi voce per voce.
+  const diretto = await traduciBatchDiretto(chiavi, protetti, lingua);
+  if (diretto) return diretto;
+
+  const daMyMemory = await traduciBatchMyMemory(chiavi, protetti, lingua);
+  if (daMyMemory) return daMyMemory;
+
+  for (let i = 0; i < chiavi.length; i += 1) {
+    const tradotto = await traduciSingola(protetti[i], lingua);
+    if (tradotto === null) return null;
+    risultato[chiavi[i]] = tradotto;
   }
   return risultato;
+}
+
+/**
+ * Fallback MyMemory a blocchi: più voci per richiesta, unite dallo stesso
+ * separatore usato per Google. MyMemory conserva sia `###SEP###` sia i
+ * segnaposto `__Tn__`. Se il numero di pezzi non combacia, si torna alla
+ * traduzione voce per voce (`null`).
+ */
+async function traduciBatchMyMemory(chiavi, protetti, lingua) {
+  const blocchi = [];
+  let corrente = [];
+  let lunghezza = 0;
+  for (let i = 0; i < chiavi.length; i += 1) {
+    const voce = { chiave: chiavi[i], out: protetti[i].out, protetti: protetti[i].protetti };
+    const taglia = Buffer.byteLength(voce.out) + Buffer.byteLength(SEP);
+    if (corrente.length && lunghezza + taglia > MYMEMORY_MAX_BYTE) {
+      blocchi.push(corrente);
+      corrente = [];
+      lunghezza = 0;
+    }
+    corrente.push(voce);
+    lunghezza += taglia;
+  }
+  if (corrente.length) blocchi.push(corrente);
+
+  const risultato = {};
+  for (const blocco of blocchi) {
+    let tradotto;
+    try {
+      tradotto = await mymemoryChiamata(blocco.map((v) => v.out).join(SEP), lingua);
+    } catch (errore) {
+      console.warn(`   mymemory blocco fallito: ${errore.message}`);
+      return null;
+    }
+    const pezzi = tradotto.split(/\s*###SEP###\s*/);
+    if (pezzi.length !== blocco.length) {
+      console.warn(`   mymemory: pezzi ${pezzi.length}/${blocco.length}, voci singole`);
+      return null;
+    }
+    blocco.forEach((voce, i) => {
+      risultato[voce.chiave] = ripristina(pezzi[i], voce.protetti);
+    });
+    await pausa(PAUSA_FALLBACK_MS);
+  }
+  return risultato;
+}
+
+/** Una voce alla volta: Google e, se la quota è esaurita, MyMemory. */
+async function traduciSingola({ out, protetti }, lingua) {
+  let googleBloccato = false;
+  for (let tentativo = 1; tentativo <= 3; tentativo += 1) {
+    if (!googleBloccato) {
+      try {
+        return ripristina(await traduciTesto(out, GOOGLE_LINGUE[lingua]), protetti);
+      } catch (errore) {
+        const msg = String(errore?.message ?? errore);
+        if (msg.includes("429") || msg.includes("Too Many Requests")) {
+          googleBloccato = true;
+          console.warn("   libreria google: troppe richieste, passo agli endpoint diretti");
+        } else {
+          console.warn(`   google tentativo ${tentativo} fallito: ${msg}`);
+          await pausa(3000);
+          continue;
+        }
+      }
+    }
+    try {
+      return ripristina(await traduciDiretto(out, lingua), protetti);
+    } catch (errore) {
+      console.warn(`   diretto tentativo ${tentativo} fallito: ${errore.message}`);
+    }
+    try {
+      return await traduciMyMemory(out, lingua);
+    } catch (errore) {
+      console.warn(`   mymemory tentativo ${tentativo} fallito: ${errore.message}`);
+      await pausa(3000);
+    }
+  }
+  return null;
 }
 
 /** Verifica che i nomi protetti presenti nell'originale siano ancora nella traduzione. */

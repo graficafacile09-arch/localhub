@@ -13,7 +13,6 @@ import type { Lingua } from "@/lib/i18n/dictionary";
 
 type Voce = { codice: Lingua; nome: string; descrizione: string };
 
-// Temporaneamente nascoste (traduzione in corso): ko, pt, zh, th.
 const LINGUE: Voce[] = [
   { codice: "it", nome: "Italiano", descrizione: "Bandiera italiana" },
   { codice: "en", nome: "English", descrizione: "Bandiera del Regno Unito" },
@@ -23,6 +22,10 @@ const LINGUE: Voce[] = [
   { codice: "pl", nome: "Polski", descrizione: "Bandiera polacca" },
   { codice: "cs", nome: "Čeština", descrizione: "Bandiera ceca" },
   { codice: "vi", nome: "Tiếng Việt", descrizione: "Bandiera vietnamita" },
+  { codice: "ko", nome: "한국어", descrizione: "Bandiera sudcoreana" },
+  { codice: "pt", nome: "Português", descrizione: "Bandiera brasiliana" },
+  { codice: "zh", nome: "简体中文", descrizione: "Bandiera cinese" },
+  { codice: "th", nome: "ไทย", descrizione: "Bandiera thailandese" },
 ];
 
 /** Bandiera polacca (bianco e rosso orizzontale). */

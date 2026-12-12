@@ -16,6 +16,15 @@ import {
   traduciAlbero,
 } from "@/lib/i18n/traduzione-dom";
 
+/** Territori (Parchi e Comuni) tradotti a parte: solo alcune lingue li hanno. */
+const TERRITORI: Partial<Record<LinguaTradotta, () => Promise<Record<string, string>>>> = {
+  vi: () => import("@/lib/i18n/dictionary-territori-vi").then((m) => m.DIZIONARIO_TERRITORI_VI),
+  ko: () => import("@/lib/i18n/dictionary-territori-ko").then((m) => m.DIZIONARIO_TERRITORI_KO),
+  pt: () => import("@/lib/i18n/dictionary-territori-pt").then((m) => m.DIZIONARIO_TERRITORI_PT),
+  zh: () => import("@/lib/i18n/dictionary-territori-zh").then((m) => m.DIZIONARIO_TERRITORI_ZH),
+  th: () => import("@/lib/i18n/dictionary-territori-th").then((m) => m.DIZIONARIO_TERRITORI_TH),
+};
+
 /**
  * Carica il dizionario della lingua scelta. L'inglese è già nel bundle; i
  * dizionari francese, spagnolo e tedesco arrivano solo quando servono, per non
@@ -49,13 +58,9 @@ async function caricaDizionario(lingua: LinguaTradotta): Promise<void> {
     th: () => import("@/lib/i18n/dictionary-th").then((m) => m.DIZIONARIO_TH),
   } as const;
   const dizionario = await nuove[lingua]();
-  if (lingua === "vi") {
-    // Territori (Parchi e Comuni) tradotti a parte: uniti al dizionario, con precedenza.
-    const territori = await import("@/lib/i18n/dictionary-territori-vi");
-    registraDizionario(lingua, { ...dizionario, ...territori.DIZIONARIO_TERRITORI_VI });
-    return;
-  }
-  registraDizionario(lingua, dizionario);
+  // Territori (Parchi e Comuni) tradotti a parte: uniti al dizionario, con precedenza.
+  const territori = await TERRITORI[lingua]?.();
+  registraDizionario(lingua, territori ? { ...dizionario, ...territori } : dizionario);
 }
 
 type ValoreLingua = {
