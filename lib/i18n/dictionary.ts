@@ -368,6 +368,27 @@ export const DIZIONARIO: Record<string, string> = {
   "Chiedi a Pino: abbinamento e vino": "Ask Pino: pairing and wine",
   "Ricette e abbinamenti": "Recipes and pairings",
   "Abbinamento e vino": "Pairing and wine",
+  // Residui rimasti fuori: testi spezzati da link inline e frasi hardcoded.
+  "4. Finalità e basi giuridiche": "4. Purposes and legal bases",
+  "Creare e gestire l'account, fornire le funzioni richieste e gestire ordini e pagamenti: esecuzione del contratto o di misure precontrattuali (art. 6.1.b GDPR).": "Creating and managing your account, providing the requested features and managing orders and payments: performance of a contract or pre-contractual measures (art. 6.1.b GDPR).",
+  "Inviare comunicazioni di servizio (conferme, aggiornamenti d'ordine, reimpostazione password): esecuzione del contratto.": "Sending service communications (confirmations, order updates, password reset): performance of a contract.",
+  "Sicurezza, prevenzione di abusi e accessi non autorizzati: legittimo interesse (art. 6.1.f GDPR).": "Security, prevention of abuse and unauthorised access: legitimate interest (art. 6.1.f GDPR).",
+  "Adempiere agli obblighi di legge, anche fiscali e in materia di segnalazioni: obbligo legale (art. 6.1.c GDPR).": "Complying with legal obligations, including tax and reporting obligations: legal obligation (art. 6.1.c GDPR).",
+  "Trattamenti non necessari al servizio, se previsti: consenso dell'interessato (art. 6.1.a GDPR), revocabile in ogni momento.": "Processing not necessary for the service, where provided: the data subject's consent (art. 6.1.a GDPR), revocable at any time.",
+  "5. Fornitori e destinatari dei dati": "5. Providers and recipients of data",
+  "6. Assistente Pino e intelligenza artificiale": "6. Pino assistant and artificial intelligence",
+  "7. Conservazione dei dati": "7. Data retention",
+  "8. Trasferimenti extra UE": "8. Transfers outside the EU",
+  "11. Modifiche alla informativa": "11. Changes to this notice",
+  "il prodotto rientra effettivamente nella denominazione o certificazione indicata;": "the product actually falls within the designation or certification indicated;",
+  "la certificazione è in corso di validità e l'operatore può documentarla su richiesta;": "the certification is valid and the operator can document it on request;",
+  "non sono utilizzati nomi, loghi o riferimenti che inducano in errore sull'origine.": "no names, logos or references are used that could mislead about the origin.",
+  "Cultivar e materie prime": "Cultivars and raw materials",
+  "Prodotti della filiera": "Products of the supply chain",
+  "Riconoscimenti DOP / IGP / PAT": "DOP / IGP / PAT recognitions",
+  "della Calabria": "of Calabria",
+  "oppure": "or",
+  "Password": "Password",
 };
 
 
