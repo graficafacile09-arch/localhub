@@ -1,5 +1,5 @@
 /**
- * Genera `lib/i18n/dictionary-{pl,cs,vi,ko,pt,zh,th}.ts` a partire dalle chiavi
+ * Genera `lib/i18n/dictionary-{pl,cs,ro,vi,ko,pt,zh,th}.ts` a partire dalle chiavi
  * italiane del dizionario (`DIZIONARIO` in `lib/i18n/dictionary.ts`).
  *
  * Traduzione via Google Translate (google-translate-api-x, nessuna chiave API).
@@ -38,10 +38,11 @@ const PAUSA_API_MS = 1200;
 const PAUSA_429_MS = 20000;
 const PAUSA_FALLBACK_MS = 1200;
 const VOCI_PER_BATCH = 25;
-const GOOGLE_LINGUE = { pl: "pl", cs: "cs", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
+const GOOGLE_LINGUE = { pl: "pl", cs: "cs", ro: "ro", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
 const LINGUE = {
   pl: { nome: "polacco", nomeFile: "DIZIONARIO_PL" },
   cs: { nome: "ceco", nomeFile: "DIZIONARIO_CS" },
+  ro: { nome: "rumeno", nomeFile: "DIZIONARIO_RO" },
   vi: { nome: "vietnamita", nomeFile: "DIZIONARIO_VI" },
   ko: { nome: "coreano", nomeFile: "DIZIONARIO_KO" },
   pt: { nome: "portoghese (Brasile)", nomeFile: "DIZIONARIO_PT" },
@@ -488,6 +489,28 @@ function nomiProtettiIntatti(originale, tradotto) {
   });
 }
 
+/**
+ * Google Translate usa a volte le vecchie forme con cedilla (ş, ţ) invece dei
+ * caratteri rumeni corretti (ș, ț). Sono equivalenti: si normalizzano in uscita.
+ */
+const CORREZIONI_RUMENE = [
+  [/\bconditii\b/g, "condiții"], [/\bConditii\b/g, "Condiții"], [/\bConditiilor\b/g, "Condițiilor"],
+  [/\bConditiile\b/g, "Condițiile"], [/\bvanzare\b/g, "vânzare"], [/\bVanzare\b/g, "Vânzare"],
+  [/\bvanzarile\b/g, "vânzările"], [/\bvanzator/g, "vânzător"], [/\bVanzator/g, "Vânzător"],
+  [/\bvanzatorul/g, "vânzătorul"], [/\bVanzatorul/g, "Vânzătorul"], [/\bVanzatorului\b/g, "Vânzătorului"],
+  [/\bvanzatorului\b/g, "vânzătorului"], [/\bVanzatorii\b/g, "Vânzătorii"], [/\bvanzatorii\b/g, "vânzătorii"],
+  [/\bfara\b/g, "fără"], [/\bFara\b/g, "Fără"], [/\binformatii\b/g, "informații"], [/\bInformatii\b/g, "Informații"],
+  [/\bpretul\b/g, "prețul"], [/\bPretul\b/g, "Prețul"], [/\bpreturi\b/g, "prețuri"], [/\bPreturi\b/g, "Prețuri"],
+  [/\bpret\b/g, "preț"], [/\bPret\b/g, "Preț"], [/\bsi\b/g, "și"], [/\bSi\b/g, "Și"],
+  [/\bOASITA\b/g, "OASPETE"], [/fără socoteala/g, "fără cont"], [/\bRegulamente\b/g, "Regulament"],
+];
+
+function normalizzaRumeno(testo) {
+  let out = testo.replace(/ş/g, "ș").replace(/Ş/g, "Ș").replace(/ţ/g, "ț").replace(/Ţ/g, "Ț");
+  for (const [da, a] of CORREZIONI_RUMENE) out = out.replace(da, a);
+  return out;
+}
+
 /** Una lingua è completa quando ogni voce ha una traduzione in cache. */
 function linguaCompleta(codice) {
   return chiavi.every((k) => cache[codice]?.[k]);
@@ -510,7 +533,7 @@ function scriviDizionario(codice) {
   }
 
   const righe = chiavi.map((chiave) => {
-    const valore = cache[codice][chiave];
+    const valore = codice === "ro" ? normalizzaRumeno(cache[codice][chiave]) : cache[codice][chiave];
     return `  ${JSON.stringify(chiave)}: ${JSON.stringify(valore)},`;
   });
   const contenuto = `/**\n * Traduzioni del sito (${LINGUE[codice].nome}).\n *\n * FILE GENERATO: non modificare a mano. Per rigenerarlo:\n *   node scripts/genera-dizionari-7-lingue.mjs ${codice}\n */\nexport const ${nomeFile}: Record<string, string> = {\n${righe.join("\n")}\n};\n`;

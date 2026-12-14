@@ -51,6 +51,7 @@ async function caricaDizionario(lingua: LinguaTradotta): Promise<void> {
   const nuove = {
     pl: () => import("@/lib/i18n/dictionary-pl").then((m) => m.DIZIONARIO_PL),
     cs: () => import("@/lib/i18n/dictionary-cs").then((m) => m.DIZIONARIO_CS),
+    ro: () => import("@/lib/i18n/dictionary-ro").then((m) => m.DIZIONARIO_RO),
     vi: () => import("@/lib/i18n/dictionary-vi").then((m) => m.DIZIONARIO_VI),
     ko: () => import("@/lib/i18n/dictionary-ko").then((m) => m.DIZIONARIO_KO),
     pt: () => import("@/lib/i18n/dictionary-pt").then((m) => m.DIZIONARIO_PT),

@@ -7,8 +7,8 @@ import type { Lingua } from "@/lib/i18n/dictionary";
 /**
  * Selettore di lingua: la bandierina mostra la lingua attiva e apre una
  * tendina con italiano, inglese, francese, spagnolo, tedesco, polacco, ceco,
- * vietnamita, coreano, portoghese, cinese e thailandese. Resta in miniatura
- * (24 px con bandiera 20 px) per non spostare account e carrello.
+ * rumeno, vietnamita, coreano, portoghese, cinese e thailandese. Resta in
+ * miniatura (24 px con bandiera 20 px) per non spostare account e carrello.
  */
 
 type Voce = { codice: Lingua; nome: string; descrizione: string };
@@ -21,6 +21,7 @@ const LINGUE: Voce[] = [
   { codice: "de", nome: "Deutsch", descrizione: "Bandiera tedesca" },
   { codice: "pl", nome: "Polski", descrizione: "Bandiera polacca" },
   { codice: "cs", nome: "Čeština", descrizione: "Bandiera ceca" },
+  { codice: "ro", nome: "Română", descrizione: "Bandiera rumena" },
   { codice: "vi", nome: "Tiếng Việt", descrizione: "Bandiera vietnamita" },
   { codice: "ko", nome: "한국어", descrizione: "Bandiera sudcoreana" },
   { codice: "pt", nome: "Português", descrizione: "Bandiera brasiliana" },
@@ -45,6 +46,23 @@ function BandieraRepubblicaCeca() {
       <rect width="60" height="20" fill="#ffffff" />
       <rect y="20" width="60" height="20" fill="#d7141a" />
       <path d="M0 0 L30 20 L0 40 Z" fill="#11457e" />
+    </svg>
+  );
+}
+
+/** Bandiera rumena (tricolore verticale blu, giallo e rosso). */
+function BandieraRomania() {
+  return (
+    <svg
+      viewBox="0 0 60 40"
+      preserveAspectRatio="xMidYMid slice"
+      className="h-full w-full"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect width="20" height="40" fill="#002b7f" />
+      <rect x="20" width="20" height="40" fill="#fcd116" />
+      <rect x="40" width="20" height="40" fill="#ce1126" />
     </svg>
   );
 }
@@ -201,6 +219,7 @@ function Bandiera({ codice }: { codice: Lingua }) {
   if (codice === "de") return <BandieraGermania />;
   if (codice === "pl") return <BandieraPolonia />;
   if (codice === "cs") return <BandieraRepubblicaCeca />;
+  if (codice === "ro") return <BandieraRomania />;
   if (codice === "vi") return <BandieraVietnam />;
   if (codice === "ko") return <BandieraCorea />;
   if (codice === "pt") return <BandieraBrasile />;
