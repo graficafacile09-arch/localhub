@@ -17,6 +17,7 @@ const NOMI_LINGUA: Record<LinguaAI, string> = {
   es: "Spanish",
   pl: "Polish",
   cs: "Czech",
+  ro: "Romanian",
   vi: "Vietnamese",
   ko: "Korean",
   pt: "Portuguese (Brazil)",
