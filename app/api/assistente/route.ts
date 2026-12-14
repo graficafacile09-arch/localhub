@@ -78,7 +78,7 @@ const SCADENZA_PERCORSO_AI_MS = 25_000;
 const TIPO_STREAMING = "application/x-ndjson";
 
 /** Lingue del sito accettate da Pino (la lingua scelta dall'utente). */
-type LinguaPino = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "vi" | "ko" | "pt" | "zh" | "th" | null;
+type LinguaPino = "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "ro" | "vi" | "ko" | "pt" | "zh" | "th" | null;
 
 function linguaSupportataPino(valore: unknown): LinguaPino {
   return typeof valore === "string" && LINGUE_PINO_TRADOTTE.includes(valore) ? (valore as LinguaPino) : null;

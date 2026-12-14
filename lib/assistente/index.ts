@@ -3746,7 +3746,7 @@ export type OpzioniChatPino = {
    * italiano: con questa lingua la domanda libera viene tradotta in italiano in
    * ingresso, mentre la risposta finale viene tradotta dalla route.
    */
-  linguaRichiesta?: "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "vi" | "ko" | "pt" | "zh" | "th" | null;
+  linguaRichiesta?: "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "ro" | "vi" | "ko" | "pt" | "zh" | "th" | null;
 };
 
 /**
@@ -3794,7 +3794,7 @@ export async function chatConAssistente(
   // hanno già una formulazione italiana canonica e non passano dal modello.
   // La lingua richiesta resta quella del sito: la risposta finale viene
   // tradotta dalla route (`traduciEsito`).
-  const linguaDomanda: "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "vi" | "ko" | "pt" | "zh" | "th" =
+  const linguaDomanda: "it" | "en" | "fr" | "de" | "es" | "pl" | "cs" | "ro" | "vi" | "ko" | "pt" | "zh" | "th" =
     opzioni?.linguaRichiesta ?? (opzioni?.lingua === "en" ? "en" : "it");
   const domandaUtente = ultimoUtente
     ? await traduciDomandaUtenteInItaliano(ultimoUtente.content, linguaDomanda)

@@ -210,7 +210,7 @@ test("la domanda tradotta non viene scartata dal filtro di dominio", async () =>
 test("chatConAssistente normalizza la domanda all'ingresso", () => {
   const src = sorgente("lib/assistente/index.ts");
   assert.ok(src.includes("await traduciDomandaUtenteInItaliano(ultimoUtente.content, linguaDomanda)"));
-  assert.ok(src.includes("linguaRichiesta?: \"it\" | \"en\" | \"fr\" | \"de\" | \"es\" | null"));
+  assert.ok(src.includes("linguaRichiesta?: \"it\" | \"en\" | \"fr\" | \"de\" | \"es\" | \"pl\" | \"cs\" | \"ro\" | \"vi\" | \"ko\" | \"pt\" | \"zh\" | \"th\" | null"));
 });
 
 test("la route passa la lingua richiesta alla chat e traduce l'esito", () => {
