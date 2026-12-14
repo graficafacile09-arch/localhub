@@ -15,10 +15,36 @@ import { DIZIONARIO_INTERFACCIA } from "./dictionary-interfaccia";
 import { DIZIONARIO_TERRITORI } from "./dictionary-territori";
 import { DIZIONARIO_PRODOTTI } from "./dictionary-prodotti";
 
-export type Lingua = "it" | "en" | "fr" | "es" | "de" | "pl" | "cs" | "vi" | "ko" | "pt" | "zh" | "th";
+export type Lingua =
+  | "it"
+  | "en"
+  | "fr"
+  | "es"
+  | "de"
+  | "pl"
+  | "cs"
+  | "ro"
+  | "vi"
+  | "ko"
+  | "pt"
+  | "zh"
+  | "th";
 
 /** Lingue in cui il sito può essere tradotto (l'italiano è l'originale). */
-export const LINGUE_TRADOTTE = ["en", "fr", "es", "de", "pl", "cs", "vi", "ko", "pt", "zh", "th"] as const;
+export const LINGUE_TRADOTTE = [
+  "en",
+  "fr",
+  "es",
+  "de",
+  "pl",
+  "cs",
+  "ro",
+  "vi",
+  "ko",
+  "pt",
+  "zh",
+  "th",
+] as const;
 export type LinguaTradotta = (typeof LINGUE_TRADOTTE)[number];
 
 /** Cookie (leggibile dal browser) che conserva la lingua scelta. */
@@ -567,6 +593,55 @@ export const MOTIVI: Record<LinguaTradotta, Array<[RegExp, string]>> = {
   // non vengono aggiunte regole verificate per ciascuna lingua.
   pl: [],
   cs: [],
+  ro: [
+    [/^(\d+) magazin$/, "$1 magazin"],
+    [/^(\d+) magazine$/, "$1 magazine"],
+    [/^(\d+) disponibil[ei]$/, "$1 disponibile"],
+    [/^Salva (.+) nei preferiti$/, "Salvați $1 la favorite"],
+    [/^Rimuovi (.+) dai preferiti$/, "Eliminați $1 din favorite"],
+    [/^Acquista (.+)$/, "Cumpărați $1"],
+    [/^Aggiungi (.+) al carrello$/, "Adăugați $1 în coș"],
+    [/^Condividi (.+)$/, "Distribuiți $1"],
+    [/^Segnala abuso o violazione per (.+)$/, "Raportați abuz sau încălcare pentru $1"],
+    [/^Indicazioni stradali per (.+) su Google Maps$/, "Indicații rutiere către $1 pe Google Maps"],
+    [/^Fotografia del negozio (.+)$/, "Fotografia magazinului $1"],
+    [/^Logo (.+) non ancora impostato$/, "Logo-ul $1 nu este încă setat"],
+    [/^Apri dettagli farmacia di turno: (.+)$/, "Deschideți detaliile farmaciei de gardă: $1"],
+    [/^Torna a (.+)$/, "Înapoi la $1"],
+    [/^Apre (.+) alle (.+)$/, "Se deschide $1 la $2"],
+    [/^Apre alle (.+)$/, "Se deschide la $1"],
+    [/^Aperto fino alle (.+)$/, "Deschis până la $1"],
+    [/^(\d+) prodott[oi]$/, "$1 produs"],
+    [/^(\d+) prodotti$/, "$1 produse"],
+    [/^Prodotti \((\d+)\)$/, "Produse ($1)"],
+    [/^Negozi \((\d+)\)$/, "Magazine ($1)"],
+    [/^Pagina (\d+) di (\d+)$/, "Pagina $1 din $2"],
+    [/^(\d+) prodotti per “(.+)” · (\d+) negozi$/, "$1 produse pentru „$2” · $3 magazine"],
+    [/^(\d+) prodotti per “(.+)” · (\d+) negozio$/, "$1 produse pentru „$2” · $3 magazin"],
+    [/^Edizione (\d{4}): (.+)$/, "Ediția $1: $2"],
+    [/^(\d+) recension[ei]$/, "$1 recenzii"],
+    [/^(\d+) preferit[oi]$/, "$1 favorite"],
+    [/^Vai al negozio (.+)$/, "Mergeți la magazinul $1"],
+    [/^Carrello \((\d+) articol[oi]\)$/, "Coș ($1 articole)"],
+    [/^Carrello$/, "Coș"],
+    [/^(\d+) articol[oi]$/, "$1 articole"],
+    [/^(\d+) righe$/, "$1 rânduri"],
+    [/^(\d+) per pagina$/, "$1 pe pagină"],
+    [/^Logo (.+)$/, "Logo $1"],
+    [/^Menu utente di (.+)$/, "Meniul utilizatorului pentru $1"],
+    [/^Variante: (.+)$/, "Variantă: $1"],
+    [/^Mostra immagine (.+)$/, "Afișați imaginea $1"],
+    [/^Pacco: (.+) kg ·$/, "Colet: $1 kg ·"],
+    [/^(.+) · fino a (.+) kg$/, "$1 · până la $2 kg"],
+    [/^Prodotti di (.+)$/, "Produse de la $1"],
+    [/^Mesi di attività: (.+)$/, "Luni de activitate: $1"],
+    [/^I prodotti di (.+) non sono disponibili in questo momento\.$/, "Produsele de la $1 nu sunt disponibile momentan."],
+    [/^(\d+) prodotti attivi$/, "$1 produse active"],
+    [/^(\d+) contenuti in archivio$/, "$1 conținuturi în arhivă"],
+    [/^(\d+) milioni di euro$/, "$1 milioane de euro"],
+    [/^(\d+) mln €$/, "€$1M"],
+    [/^Foto: (.+)$/, "Foto: $1"],
+  ],
   vi: [],
   ko: [],
   pt: [],
@@ -659,6 +734,20 @@ const MESI: Record<LinguaTradotta, Array<[RegExp, string]>> = {
     [/ottobre/gi, "říjen"],
     [/novembre/gi, "listopad"],
     [/dicembre/gi, "prosinec"],
+  ],
+  ro: [
+    [/gennaio/gi, "ianuarie"],
+    [/febbraio/gi, "februarie"],
+    [/marzo/gi, "martie"],
+    [/aprile/gi, "aprilie"],
+    [/maggio/gi, "mai"],
+    [/giugno/gi, "iunie"],
+    [/luglio/gi, "iulie"],
+    [/agosto/gi, "august"],
+    [/settembre/gi, "septembrie"],
+    [/ottobre/gi, "octombrie"],
+    [/novembre/gi, "noiembrie"],
+    [/dicembre/gi, "decembrie"],
   ],
   vi: [
     [/gennaio/gi, "tháng 1"],
@@ -799,6 +888,16 @@ const GIORNI: Record<LinguaTradotta, Array<[RegExp, string]>> = {
     [/sabato/g, "sobota"],
     [/domenica/g, "neděle"],
     [/domani/g, "zítra"],
+  ],
+  ro: [
+    [/lunedì/g, "luni"],
+    [/martedì/g, "marți"],
+    [/mercoledì/g, "miercuri"],
+    [/giovedì/g, "joi"],
+    [/venerdì/g, "vineri"],
+    [/sabato/g, "sâmbătă"],
+    [/domenica/g, "duminică"],
+    [/domani/g, "mâine"],
   ],
   vi: [
     [/lunedì/g, "thứ Hai"],
