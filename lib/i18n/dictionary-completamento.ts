@@ -3378,4 +3378,16 @@ export const DIZIONARIO_COMPLETAMENTO: Record<string, string> = {
     "keep identification and commercial data accurate;",
   "proteggere le credenziali e segnalare accessi sospetti;":
     "protect credentials and report suspicious access;",
+  "Riconoscimenti": "Recognitions",
+  "Venduto da": "Sold by",
+  "Acquista": "Buy",
+  "Gioielli": "Jewellery",
+  "Tutti i prodotti": "All products",
+  "Nessun prodotto disponibile": "No products available",
+  "Nessun prodotto in questa categoria": "No products in this category",
+  "Prova un'altra categoria o torna al catalogo completo.": "Try another category or go back to the full catalogue.",
+  "Home": "Home",
+  "Uliveti secolari tra coste e vallate interne.": "Centuries-old olive groves between the coast and the inland valleys.",
+  "Gaglioppo, Magliocco e Greco raccontano il territorio.": "Gaglioppo, Magliocco and Greco tell the story of the territory.",
+  "L'Italia ne è quasi l'unica produttrice mondiale.": "Italy is almost the world's only producer.",
 };

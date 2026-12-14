@@ -61,6 +61,8 @@ const GLOSSARIO_PROTETTO = [
   "Cipolla Rossa di Tropea", "Caciocavallo Silano", "Liquirizia di Calabria",
   "Fichi di Cosenza", "Soppressata di Calabria", "'Nduja di Spilinga", "'Nduja",
   "Bergamotto di Reggio Calabria", "Cedro di Santa Maria del Cedro",
+  // Nome del sito
+  "Radici Calabria",
   // Sigle
   "DOP", "IGP", "PAT", "DOC", "DOCG", "De.Co.", "De.Co",
 ];
@@ -109,6 +111,18 @@ const { DIZIONARIO } = carica(path.join(CARTELLA, "dictionary.ts"));
 const chiavi = Object.keys(DIZIONARIO).filter((k) => /[A-Za-zÀ-ÿ]/.test(k));
 console.log(`Voci da tradurre: ${chiavi.length}`);
 
+/** Schede territorio e parchi: dizionario separato, unito al principale in
+ * `components/i18n/LanguageProvider.tsx`. È facoltativo: se il file non esiste,
+ * questa parte non fa nulla. */
+const FILE_TERRITORI = path.join(CARTELLA, "dictionary-territori.ts");
+const CHIAVE_CACHE_TERRITORI = "territori";
+let chiaviTerritori = [];
+if (fs.existsSync(FILE_TERRITORI)) {
+  const modulo = carica(FILE_TERRITORI);
+  chiaviTerritori = Object.keys(modulo.DIZIONARIO_TERRITORI ?? {}).filter((k) => /[A-Za-zÀ-ÿ]/.test(k));
+  console.log(`Voci territori da tradurre: ${chiaviTerritori.length}`);
+}
+
 let cache = {};
 try {
   if (fs.existsSync(CACHE)) cache = JSON.parse(fs.readFileSync(CACHE, "utf8"));
@@ -127,7 +141,7 @@ const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ── Fallback MyMemory (translated.net) ──────────────────────────────────── */
 const MYMEMORY_URL = "https://api.mymemory.translated.net/get";
-const MYMEMORY_LINGUE = { pl: "pl", cs: "cs", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
+const MYMEMORY_LINGUE = { pl: "pl", cs: "cs", ro: "ro", vi: "vi", ko: "ko", pt: "pt", zh: "zh-CN", th: "th" };
 const MYMEMORY_EMAIL = (process.env.MYMEMORY_EMAIL ?? "").trim();
 const MYMEMORY_MAX_BYTE = 450;
 const ENTITA = { "&quot;": '"', "&#39;": "'", "&apos;": "'", "&amp;": "&", "&lt;": "<", "&gt;": ">" };
@@ -502,7 +516,11 @@ const CORREZIONI_RUMENE = [
   [/\bfara\b/g, "fără"], [/\bFara\b/g, "Fără"], [/\binformatii\b/g, "informații"], [/\bInformatii\b/g, "Informații"],
   [/\bpretul\b/g, "prețul"], [/\bPretul\b/g, "Prețul"], [/\bpreturi\b/g, "prețuri"], [/\bPreturi\b/g, "Prețuri"],
   [/\bpret\b/g, "preț"], [/\bPret\b/g, "Preț"], [/\bsi\b/g, "și"], [/\bSi\b/g, "Și"],
+  [/\bRoots Calabria\b/g, "Radici Calabria"],
+  [/\b[Rr]ădăcini Calabria\b/g, "Radici Calabria"],
+  [/\b[Rr]ădăcinilor Calabria\b/g, "Radici Calabria"],
   [/\bOASITA\b/g, "OASPETE"], [/fără socoteala/g, "fără cont"], [/\bRegulamente\b/g, "Regulament"],
+  [/\bMulțumiri\b/g, "Recunoașteri"], [/\bbijuterii\b/g, "Bijuterii"],
 ];
 
 function normalizzaRumeno(testo) {
@@ -575,6 +593,72 @@ async function generaPer(codice) {
   scriviDizionario(codice);
 }
 
+/** Stesso criterio del dizionario principale, sulle chiavi dei territori. */
+function territoriCompleti(codice) {
+  return chiaviTerritori.every((k) => cache[CHIAVE_CACHE_TERRITORI]?.[codice]?.[k]);
+}
+
+function scriviDizionarioTerritori(codice) {
+  const nomeFile = `DIZIONARIO_TERRITORI_${codice.toUpperCase()}`;
+  const file = path.join(CARTELLA, `dictionary-territori-${codice}.ts`);
+  if (!territoriCompleti(codice)) {
+    console.log(`Territori ${codice}: incompleti, nessun file scritto`);
+    return;
+  }
+  const righe = chiaviTerritori.map((chiave) => {
+    const valore =
+      codice === "ro"
+        ? normalizzaRumeno(cache[CHIAVE_CACHE_TERRITORI][codice][chiave])
+        : cache[CHIAVE_CACHE_TERRITORI][codice][chiave];
+    return `  ${JSON.stringify(chiave)}: ${JSON.stringify(valore)},`;
+  });
+  const contenuto = `/**
+ * Schede territorio e parchi (${LINGUE[codice].nome}).
+ *
+ * FILE GENERATO: non modificare a mano. Per rigenerarlo:
+ *   node scripts/genera-dizionari-7-lingue.mjs ${codice}
+ */
+export const ${nomeFile}: Record<string, string> = {
+${righe.join("\n")}
+};
+`;
+  fs.writeFileSync(file, contenuto);
+  console.log(`Scritto dictionary-territori-${codice}.ts (${righe.length} voci)`);
+}
+
+async function generaTerritoriPer(codice) {
+  if (chiaviTerritori.length === 0) return;
+  cache[CHIAVE_CACHE_TERRITORI] = cache[CHIAVE_CACHE_TERRITORI] ?? {};
+  cache[CHIAVE_CACHE_TERRITORI][codice] = cache[CHIAVE_CACHE_TERRITORI][codice] ?? {};
+  const memoria = cache[CHIAVE_CACHE_TERRITORI][codice];
+  const daFare = chiaviTerritori.filter((k) => !memoria[k]);
+  console.log(`
+── TERRITORI ${codice.toUpperCase()}: ${daFare.length} voci mancanti`);
+
+  const batch = [];
+  for (let i = 0; i < daFare.length; i += VOCI_PER_BATCH) {
+    batch.push(daFare.slice(i, i + VOCI_PER_BATCH));
+  }
+
+  let fatti = 0;
+  for (const gruppo of batch) {
+    const tradotti = await traduciBatch(gruppo, codice);
+    if (tradotti) {
+      for (const chiave of gruppo) {
+        const valore = tradotti[chiave];
+        if (valore && nomiProtettiIntatti(chiave, valore)) memoria[chiave] = valore;
+        else console.warn(`   scartata (nome protetto alterato): ${JSON.stringify(chiave).slice(0, 100)}`);
+      }
+      fatti += gruppo.length;
+      salvaCache();
+      console.log(`   ${fatti}/${daFare.length}`);
+    }
+    await pausa(PAUSA_API_MS);
+  }
+
+  scriviDizionarioTerritori(codice);
+}
+
 const richieste = process.argv.slice(2).filter((l) => LINGUE[l]);
 const lingueDaFare = richieste.length ? richieste : Object.keys(LINGUE);
 
@@ -583,4 +667,5 @@ for (const codice of lingueDaFare) scriviDizionario(codice);
 
 for (const codice of lingueDaFare) {
   await generaPer(codice);
+  await generaTerritoriPer(codice);
 }

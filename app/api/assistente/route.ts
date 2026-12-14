@@ -85,7 +85,7 @@ function linguaSupportataPino(valore: unknown): LinguaPino {
 }
 
 /**
- * Traduce la risposta testuale nella lingua richiesta (en/fr/de/es). Sul
+ * Traduce la risposta testuale nella lingua richiesta (vedi LINGUE_PINO_TRADOTTE). Sul
  * percorso deterministico la risposta è già in italiano, quindi la traduzione
  * vale per qualunque sorgente: LLM, scheda prodotto, stagionalità, chip.
  */
@@ -93,7 +93,9 @@ async function traduciEsito(
   risultato: RispostaAssistente,
   linguaRichiesta: LinguaPino,
 ): Promise<RispostaAssistente> {
-  if (linguaRichiesta !== "en" && linguaRichiesta !== "fr" && linguaRichiesta !== "de" && linguaRichiesta !== "es" && linguaRichiesta !== "pl" && linguaRichiesta !== "cs") {
+  // LINGUE_PINO_TRADOTTE è la stessa lista usata da traduciRispostaPino:
+  // una sola fonte, così una lingua nuova non resta in italiano.
+  if (!linguaRichiesta || !LINGUE_PINO_TRADOTTE.includes(linguaRichiesta)) {
     return risultato;
   }
   const risposta = await traduciRispostaPino(risultato.risposta, linguaRichiesta);

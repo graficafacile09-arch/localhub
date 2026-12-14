@@ -19,6 +19,7 @@ import {
 /** Territori (Parchi e Comuni) tradotti a parte: solo alcune lingue li hanno. */
 const TERRITORI: Partial<Record<LinguaTradotta, () => Promise<Record<string, string>>>> = {
   vi: () => import("@/lib/i18n/dictionary-territori-vi").then((m) => m.DIZIONARIO_TERRITORI_VI),
+  ro: () => import("@/lib/i18n/dictionary-territori-ro").then((m) => m.DIZIONARIO_TERRITORI_RO),
   ko: () => import("@/lib/i18n/dictionary-territori-ko").then((m) => m.DIZIONARIO_TERRITORI_KO),
   pt: () => import("@/lib/i18n/dictionary-territori-pt").then((m) => m.DIZIONARIO_TERRITORI_PT),
   zh: () => import("@/lib/i18n/dictionary-territori-zh").then((m) => m.DIZIONARIO_TERRITORI_ZH),
