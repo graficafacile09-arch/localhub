@@ -20,9 +20,7 @@ export const metadata: Metadata = {
 export default async function ContattiPage() {
   const impostazioni = await getImpostazioniPubbliche();
   const email =
-    impostazioni.public_email?.trim() ||
-    process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim() ||
-    "admin@incitta.online";
+    impostazioni.public_email?.trim() || "radicicalabria26@gmail.com";
   const telefono = impostazioni.public_phone?.trim() || "";
 
   return (

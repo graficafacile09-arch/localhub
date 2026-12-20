@@ -442,8 +442,8 @@ export default async function Home() {
               Radici Calabria
             </p>
             <p className="mt-2 max-w-xs text-[13px] leading-5 text-cream/60">
-              Le filiere dei territori arrivano in città: produzioni, imprese e identità
-              territoriali in rete, a partire dal Pollino e dalla Calabria.
+              Radici Calabria – Piattaforma digitale di mappatura, tracciabilità e valorizzazione
+              delle filiere agroalimentari e dei borghi delle aree interne calabresi.
             </p>
           </div>
 
@@ -512,6 +512,15 @@ export default async function Home() {
             >
               FOCUS / Notizie
             </Link>
+            <p className="mt-5 text-xs font-black uppercase tracking-[0.14em] text-gold-soft/75">
+              Contatti istituzionali, enti e produttori
+            </p>
+            <a
+              href="mailto:radicicalabria26@gmail.com"
+              className="mt-2 inline-block break-all text-sm text-cream/70 transition hover:text-gold hover:underline underline-offset-4"
+            >
+              radicicalabria26@gmail.com
+            </a>
           </div>
         </div>
       </footer>

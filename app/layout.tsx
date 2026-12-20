@@ -66,8 +66,12 @@ const SITE_URL = getSiteUrl();
 const DEFAULTS = {
   site_name: "Radici Calabria",
   site_tagline: "Filiere, Prodotti e Territori",
-  footer_text: "© 2026 Radici Calabria · Castrovillari",
 };
+
+// Dicitura legale fissa: il progetto è in fase di attivazione territoriale
+// (nessuna Partita IVA, nessun dato societario o indirizzo).
+const NOTA_LEGALE =
+  "© 2026 Radici Calabria – Progetto di valorizzazione territoriale e filiere corte. Tutti i diritti riservati.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const impostazioni = await getImpostazioniPubbliche();
@@ -113,9 +117,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const impostazioni = await getImpostazioniPubbliche();
-  const footerText = impostazioni.footer_text?.trim() || DEFAULTS.footer_text;
-
   return (
     <html
       lang="it"
@@ -176,7 +177,11 @@ export default async function RootLayout({
 
         <footer data-pino-legal-footer="true" className="border-t border-slate-200 bg-white py-3 text-center text-xs text-slate-600">
           <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4">
-            <span>{footerText}</span>
+            <span>{NOTA_LEGALE}</span>
+            <span aria-hidden="true">·</span>
+            <a href="mailto:radicicalabria26@gmail.com" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">
+              radicicalabria26@gmail.com
+            </a>
             <span aria-hidden="true">·</span>
             <a href="/privacy" className="font-semibold text-slate-700 underline-offset-2 transition hover:text-blue-600 hover:underline">Privacy Policy</a>
             <span aria-hidden="true">·</span>
