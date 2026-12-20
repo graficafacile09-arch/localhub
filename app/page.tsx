@@ -431,8 +431,8 @@ export default async function Home() {
               Radici Calabria
             </p>
             <p className="mt-2 max-w-xs text-[13px] leading-5 text-cream/60">
-              Le filiere dei territori arrivano in città: produzioni, imprese e identità
-              territoriali in rete, a partire dal Pollino e dalla Calabria.
+              Radici Calabria – Piattaforma digitale di mappatura, tracciabilità e valorizzazione
+              delle filiere agroalimentari e dei borghi delle aree interne calabresi.
             </p>
           </div>
 
@@ -448,13 +448,22 @@ export default async function Home() {
                 <Link href="/filiere" className="transition hover:text-gold">Filiere</Link>
               </li>
               <li>
-                <Link href="/negozi" className="transition hover:text-gold">Negozi</Link>
+                <Link href="/negozi" className="transition hover:text-gold">Aziende</Link>
+              </li>
+              <li>
+                <Link href="/territorio" className="transition hover:text-gold">Territorio</Link>
+              </li>
+              <li>
+                <Link href="/stagionalita" className="transition hover:text-gold">Stagionalità</Link>
+              </li>
+              <li>
+                <Link href="/prodotti" className="transition hover:text-gold">RadiciScan</Link>
               </li>
               <li>
                 <Link href="/categorie" className="transition hover:text-gold">Categorie</Link>
               </li>
               <li>
-                <Link href="/prodotti-tipici" className="transition hover:text-gold">ECCELLENZE CALABRESI</Link>
+                <Link href="/prodotti-tipici" className="transition hover:text-gold">Eccellenze calabresi</Link>
               </li>
             </ul>
           </div>
@@ -490,8 +499,17 @@ export default async function Home() {
               href="/notizie"
               className="mt-3 inline-flex text-sm font-black text-gold transition hover:text-gold-soft hover:underline underline-offset-4"
             >
-              Notizie
+              FOCUS / Notizie
             </Link>
+            <p className="mt-5 text-xs font-black uppercase tracking-[0.14em] text-gold-soft/75">
+              Contatti istituzionali, enti e produttori
+            </p>
+            <a
+              href="mailto:radicicalabria26@gmail.com"
+              className="mt-2 inline-block break-all text-sm text-cream/70 transition hover:text-gold hover:underline underline-offset-4"
+            >
+              radicicalabria26@gmail.com
+            </a>
           </div>
         </div>
       </footer>
