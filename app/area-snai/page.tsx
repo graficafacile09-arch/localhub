@@ -54,6 +54,18 @@ export default function AreaSnaiPage() {
       />
 
       <div className="rd-guscio py-8 md:py-12">
+        <img
+          src="/images/banner-snai-pollino.jpg"
+          alt="SNAI Alto Tirreno Cosentino Pollino - Morano Calabro Capofila"
+          style={{
+            width: "100%",
+            height: "auto",
+            display: "block",
+            borderRadius: "12px",
+            margin: "20px 0 28px 0",
+          }}
+        />
+
         <section aria-labelledby="titolo-panoramica" className="max-w-3xl">
           <h2 id="titolo-panoramica" className="rd-titolo-sezione text-xl md:text-2xl">
             Panoramica
