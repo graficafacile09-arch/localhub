@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function AreaSnaiFilierePage() {
   return (
-    <main className="rd-pagina min-h-screen">
+    <main className="rd-pagina min-h-screen w-full max-w-full overflow-x-hidden">
       <Header />
 
       <IntestazionePagina
@@ -27,7 +27,7 @@ export default function AreaSnaiFilierePage() {
         sommario="9 Filiere Produttive • 18 Comuni. Le produzioni dell'Area Interna Alto Tirreno Cosentino – Pollino, con i Comuni in cui sono presenti."
       />
 
-      <div className="rd-guscio py-8 md:py-12">
+      <div className="rd-guscio min-w-0 py-8 md:py-12">
         <FiliereSnaiEsplora />
 
         <p className="mt-10 text-sm">
