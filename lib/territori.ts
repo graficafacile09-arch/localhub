@@ -375,7 +375,7 @@ export const TERRITORI: Territorio[] = [
     slug: "mormanno",
     nome: "Mormanno",
     badge: {
-      testo: "Comune dell'Area Interna SNAI Pollino – Alto Tirreno",
+      testo: "Ente Area SNAI",
       capofila: false,
     },
     gruppo: "Comuni",
@@ -455,7 +455,7 @@ export const TERRITORI: Territorio[] = [
     slug: "saracena",
     nome: "Saracena",
     badge: {
-      testo: "Comune dell'Area Interna SNAI Pollino – Alto Tirreno",
+      testo: "Ente Area SNAI",
       capofila: false,
     },
     gruppo: "Comuni",
