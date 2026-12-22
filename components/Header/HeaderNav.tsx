@@ -87,7 +87,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
       className={
         overlay
           ? "mx-auto flex w-full max-w-[900px] flex-wrap items-center justify-center gap-2 sm:gap-2 lg:gap-3 xl:gap-3"
-          : "mx-auto flex w-full max-w-[1120px] flex-wrap items-stretch justify-center gap-2 sm:flex-nowrap sm:gap-2 lg:gap-2.5 xl:gap-[19px]"
+          : "mx-auto flex w-full max-w-[1120px] flex-wrap items-stretch justify-center gap-2 sm:grid sm:grid-cols-5 sm:gap-2 lg:gap-2.5 xl:gap-[19px]"
       }
     >
       {voci.map((voce) => {
@@ -96,7 +96,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
         // Con il menu a tendina il link sta dentro un wrapper: deve riempire
         // il wrapper in altezza (come gli altri tasti) e in larghezza su mobile.
         const conTendina = Boolean(voce.sottovoci);
-        const classiVoce = `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 sm:flex-1 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5 md:px-4 lg:gap-2 lg:px-5 lg:py-3 xl:gap-3.5 xl:px-6 xl:py-3 ${conTendina ? "h-full w-full" : ""} whitespace-nowrap sm:shrink-0 ${
+        const classiVoce = `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 sm:flex-1 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5 md:px-3 lg:gap-2 lg:px-4 lg:py-3 xl:gap-3 xl:px-5 xl:py-3 ${conTendina ? "h-full w-full" : ""} whitespace-nowrap min-w-0 ${
           voce.attiva
             ? "border-forest bg-forest text-white"
             : "border-gold-soft bg-cream text-forest hover:border-gold hover:bg-[#f4ecdc]"
@@ -154,7 +154,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
         if (!voce.sottovoci) return <div key={voce.href} className="contents">{tab}</div>;
 
         return (
-          <div key={voce.href} className="group relative flex min-w-0 flex-1 self-stretch">
+          <div key={voce.href} className="group relative flex min-w-0 self-stretch">
             {tab}
             {/* Menu a tendina: solo desktop, si apre al passaggio del mouse o al focus da tastiera. */}
             <div className="absolute left-1/2 top-full z-20 hidden -translate-x-1/2 pt-2 lg:group-hover:block lg:group-focus-within:block">
