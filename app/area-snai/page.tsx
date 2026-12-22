@@ -29,11 +29,13 @@ const ANTEPRIMA_COMUNI = [
   { src: "/territorio/verbicaro.jpg", alt: "Verbicaro" },
 ];
 
-/** Foto reali di prodotti della filiera (cartella public/filiere). */
+/** Foto reali dei prodotti principali delle filiere (cartella public/filiere). */
 const ANTEPRIMA_FILIERE = [
-  { src: "/filiere/olio.webp", alt: "Olio" },
-  { src: "/filiere/ortofrutta.webp", alt: "Ortofrutta" },
-  { src: "/filiere/formaggi.webp", alt: "Formaggi" },
+  { src: "/filiere/home-vino.jpg", alt: "Vino" },
+  { src: "/filiere/home-olio.jpg", alt: "Olio" },
+  { src: "/filiere/home-formaggi.jpg", alt: "Formaggi" },
+  { src: "/filiere/home-salumi.jpg", alt: "Salumi" },
+  { src: "/filiere/home-pasta.jpg", alt: "Pasta e dolci" },
 ];
 
 const CARD_NAVIGAZIONE = [
@@ -46,7 +48,7 @@ const CARD_NAVIGAZIONE = [
   },
   {
     titolo: "Filiere dell'Area",
-    testo: "Le produzioni e le filiere che caratterizzano il territorio dell'Area SNAI.",
+    testo: "9 Filiere Produttive • 18 Comuni",
     href: "/area-snai/filiere",
     icona: Wheat,
     anteprima: ANTEPRIMA_FILIERE,
