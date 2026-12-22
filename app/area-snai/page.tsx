@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, MapPin, Sprout, Users } from "lucide-react";
+import { ArrowRight, Carrot, Landmark, Leaf, MapPin, Milk, Sprout, Wheat } from "lucide-react";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import { getSiteUrl } from "@/lib/site";
@@ -21,18 +21,37 @@ export const metadata: Metadata = {
   alternates: { canonical: `${getSiteUrl()}/area-snai` },
 };
 
+/** Miniature reali già presenti nel sito (scheda Territorio di ogni Comune). */
+const ANTEPRIMA_COMUNI = [
+  { src: "/territorio/morano-calabro.jpg", alt: "Morano Calabro" },
+  { src: "/territorio/aieta.jpg", alt: "Aieta" },
+  { src: "/territorio/mormanno.jpg", alt: "Mormanno" },
+  { src: "/territorio/verbicaro.jpg", alt: "Verbicaro" },
+];
+
+/** Badge tematici con icona, per la filiera. */
+const ANTEPRIMA_FILIERE = [
+  { icona: Leaf, alt: "Olio e olive" },
+  { icona: Carrot, alt: "Ortaggi" },
+  { icona: Milk, alt: "Latticini" },
+];
+
 const CARD_NAVIGAZIONE = [
   {
     titolo: "I 18 Comuni",
     testo: "Le schede dei Comuni dell'Area SNAI, uno per uno.",
     href: "/area-snai/comuni",
-    icona: Users,
+    icona: Landmark,
+    anteprima: ANTEPRIMA_COMUNI,
+    altri: 14,
   },
   {
     titolo: "Filiere dell'Area",
     testo: "Le produzioni e le filiere che caratterizzano il territorio dell'Area SNAI.",
     href: "/area-snai/filiere",
-    icona: Sprout,
+    icona: Wheat,
+    anteprima: ANTEPRIMA_FILIERE,
+    altri: 0,
   },
 ];
 
@@ -92,6 +111,35 @@ export default function AreaSnaiPage() {
                         <Icona className="h-5 w-5" aria-hidden />
                       </span>
                       <span className="mt-3 block text-lg font-black text-[#1b3624]">{card.titolo}</span>
+                      {/* Anteprima: miniature circolari sovrapposte */}
+                      <span className="mt-3 flex items-center">
+                        {card.anteprima.map((voce, indice) =>
+                          "src" in voce ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              key={voce.src}
+                              src={voce.src}
+                              alt={voce.alt}
+                              loading="lazy"
+                              className={`h-10 w-10 shrink-0 rounded-full border-2 border-[#fdfbf6] object-cover shadow-sm ${indice > 0 ? "-ml-3" : ""}`}
+                            />
+                          ) : (
+                            <span
+                              key={voce.alt}
+                              role="img"
+                              aria-label={voce.alt}
+                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#fdfbf6] bg-[#f5efe6] text-[#1b3624] shadow-sm ${indice > 0 ? "-ml-3" : ""}`}
+                            >
+                              <voce.icona className="h-4 w-4" aria-hidden />
+                            </span>
+                          ),
+                        )}
+                        {card.altri > 0 && (
+                          <span className="-ml-3 inline-flex h-10 shrink-0 items-center rounded-full border-2 border-[#fdfbf6] bg-[#d5a83a] px-2.5 text-xs font-black text-[#1b3624] shadow-sm">
+                            +{card.altri} borghi
+                          </span>
+                        )}
+                      </span>
                       <span className="mt-2 block text-sm leading-6 text-[#57534e]">{card.testo}</span>
                     </span>
                     <span className="rd-link-freccia mt-4">
