@@ -96,7 +96,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
         // Con il menu a tendina il link sta dentro un wrapper: deve riempire
         // il wrapper in altezza (come gli altri tasti) e in larghezza su mobile.
         const conTendina = Boolean(voce.sottovoci);
-        const classiVoce = `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5 md:px-4 lg:gap-2 lg:px-5 lg:py-3 xl:gap-3.5 xl:px-[38px] xl:py-3 ${conTendina ? "h-full w-full sm:w-auto" : ""} ${
+        const classiVoce = `group relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full border px-2 py-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest focus-visible:ring-offset-2 sm:flex-none sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5 md:px-4 lg:gap-2 lg:px-5 lg:py-3 xl:gap-3.5 xl:px-[38px] xl:py-3 ${conTendina ? "h-full w-full sm:w-auto" : ""} whitespace-nowrap sm:shrink-0 ${
           voce.attiva
             ? "border-forest bg-forest text-white"
             : "border-gold-soft bg-cream text-forest hover:border-gold hover:bg-[#f4ecdc]"
@@ -131,8 +131,6 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
               className={`incitta-public-nav-label ${
                 marchio
                   ? "whitespace-nowrap text-[9px] font-semibold leading-tight tracking-tight max-sm:tracking-[-0.04em] max-[389px]:text-[8px] max-[359px]:text-[7px] sm:text-[14px] md:text-[15px] xl:text-[18px]"
-                  : conTendina
-                  ? "whitespace-nowrap text-center text-[10px] font-semibold leading-tight tracking-tight sm:text-[14px] md:text-[15px] xl:text-[18px]"
                   : "max-w-full hyphens-auto break-words text-balance text-center text-[10px] font-semibold leading-tight tracking-tight sm:whitespace-nowrap sm:text-[14px] md:text-[15px] xl:text-[18px]"
               } ${voce.attiva ? "text-white" : "text-forest"}`}
             >
@@ -156,7 +154,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
         if (!voce.sottovoci) return <div key={voce.href} className="contents">{tab}</div>;
 
         return (
-          <div key={voce.href} className="group relative flex min-w-0 flex-1 self-stretch sm:flex-none">
+          <div key={voce.href} className="group relative flex min-w-0 flex-1 self-stretch sm:flex-none sm:shrink-0">
             {tab}
             {/* Menu a tendina: solo desktop, si apre al passaggio del mouse o al focus da tastiera. */}
             <div className="absolute left-1/2 top-full z-20 hidden -translate-x-1/2 pt-2 lg:group-hover:block lg:group-focus-within:block">
