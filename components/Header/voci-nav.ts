@@ -6,7 +6,17 @@
  * `HeaderNav`, mentre la barra compatta delle pagine interne e il suo menu
  * mobile leggono questo elenco.
  */
-export type VoceNavigazione = { label: string; href: string };
+export type VoceNavigazione = { label: string; href: string; sottovoci?: { label: string; href: string }[] };
+
+/** Voce Area SNAI: usata solo dal menu mobile (hamburger). */
+export const VOCE_AREA_SNAI: VoceNavigazione = {
+  label: "Area SNAI",
+  href: "/area-snai",
+  sottovoci: [
+    { label: "I 18 Comuni", href: "/area-snai/comuni" },
+    { label: "Filiere dell'Area", href: "/area-snai/filiere" },
+  ],
+};
 
 export const VOCI_NAV: VoceNavigazione[] = [
   { label: "Home", href: "/" },

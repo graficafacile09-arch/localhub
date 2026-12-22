@@ -131,13 +131,13 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
             />
 
             <div className="px-5 pb-6 pt-6 sm:px-8 sm:pb-8 sm:pt-10 lg:px-10 lg:pb-10 lg:pt-14">
-              {/* TODO: collegare alla pagina /area-snai appena creata */}
               {territorio.badge && (
-                <span
-                  className={`mb-4 inline-flex w-fit max-w-full cursor-default items-center rounded-full px-3 py-1 text-xs font-bold leading-tight shadow-sm ${territorio.badge.capofila ? "bg-[#d5a83a] text-[#1b3624]" : "bg-[#f5efe6] text-[#1b3624]"}`}
+                <Link
+                  href="/area-snai"
+                  className={`mb-4 inline-flex w-fit max-w-full items-center rounded-full px-3 py-1 text-xs font-bold leading-tight shadow-sm transition hover:underline underline-offset-4 ${territorio.badge.capofila ? "bg-[#d5a83a] text-[#1b3624]" : "bg-[#f5efe6] text-[#1b3624]"}`}
                 >
                   {territorio.badge.testo}
-                </span>
+                </Link>
               )}
               <p className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-white/75">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />

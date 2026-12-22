@@ -5,7 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search, Sprout, X } from "lucide-react";
 import LanguageToggle from "./LanguageToggle";
-import { VOCI_NAV, voceAttiva } from "./voci-nav";
+import { VOCE_AREA_SNAI, VOCI_NAV, voceAttiva } from "./voci-nav";
+
+/** Area SNAI dopo Territorio, prima di Notizie. Filiere resta nell'elenco. */
+const VOCI_MENU = [...VOCI_NAV.slice(0, 5), VOCE_AREA_SNAI, ...VOCI_NAV.slice(5)];
 
 /**
  * Menu compatto per smartphone e tablet: pulsante chiaramente riconoscibile
@@ -72,23 +75,40 @@ export default function MenuCompatto() {
                 Sezioni
               </p>
               <div className="flex flex-col">
-                {VOCI_NAV.map((voce) => {
+                {VOCI_MENU.map((voce) => {
                   const attiva = voceAttiva(pathname, voce.href);
                   return (
-                    <Link
-                      key={voce.href}
-                      href={voce.href}
-                      role="menuitem"
-                      onClick={chiudi}
-                      aria-current={attiva ? "page" : undefined}
-                      className={`rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors ${
-                        attiva
-                          ? "bg-forest text-white"
-                          : "text-forest hover:bg-cream hover:text-forest-deep"
-                      }`}
-                    >
-                      {voce.label}
-                    </Link>
+                    <div key={voce.href} className="flex flex-col">
+                      <Link
+                        href={voce.href}
+                        role="menuitem"
+                        onClick={chiudi}
+                        aria-current={attiva ? "page" : undefined}
+                        className={`rounded-xl px-3 py-2.5 text-[15px] font-semibold transition-colors ${
+                          attiva
+                            ? "bg-forest text-white"
+                            : "text-forest hover:bg-cream hover:text-forest-deep"
+                        }`}
+                      >
+                        {voce.label}
+                      </Link>
+                      {voce.sottovoci?.map((sotto) => (
+                        <Link
+                          key={sotto.href}
+                          href={sotto.href}
+                          role="menuitem"
+                          onClick={chiudi}
+                          aria-current={pathname === sotto.href ? "page" : undefined}
+                          className={`rounded-xl py-2 pl-7 pr-3 text-[14px] font-semibold transition-colors ${
+                            pathname === sotto.href
+                              ? "bg-forest text-white"
+                              : "text-forest hover:bg-cream hover:text-forest-deep"
+                          }`}
+                        >
+                          {sotto.label}
+                        </Link>
+                      ))}
+                    </div>
                   );
                 })}
               </div>

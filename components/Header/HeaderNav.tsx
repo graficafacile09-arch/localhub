@@ -17,6 +17,8 @@ type VoceNav = {
   badgeClass?: string | null;
   micro: string | null;
   attiva: boolean;
+  /** Sottovoci del menu a tendina (solo desktop). */
+  sottovoci?: { label: string; href: string }[];
 };
 
 /**
@@ -48,13 +50,16 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
     { label: "Home", href: "/", icona: Home, badge: null, micro: null, attiva: pathname === "/" },
     { label: "Aziende", href: "/negozi", icona: Store, badge: null, micro: null, attiva: pathname === "/negozi" || pathname.startsWith("/negozi/") },
     {
-      label: "Filiere",
-      href: "/filiere",
+      label: "Area SNAI",
+      href: "/area-snai",
       icona: Sprout,
-      badge: "FOCUS",
-      badgeClass: "bg-[#1E3F2B] md:px-2",
+      badge: null,
       micro: null,
-      attiva: pathname === "/filiere" || pathname.startsWith("/filiere/"),
+      attiva: pathname === "/area-snai" || pathname.startsWith("/area-snai/"),
+      sottovoci: [
+        { label: "I 18 Comuni", href: "/area-snai/comuni" },
+        { label: "Filiere dell'Area", href: "/area-snai/filiere" },
+      ],
     },
     {
       label: "RadiciScan",
@@ -94,9 +99,8 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
             : "border-gold-soft bg-cream text-forest hover:border-gold hover:bg-[#f4ecdc]"
         }`;
 
-        return (
+        const tab = (
           <Link
-            key={voce.href}
             href={voce.href}
             aria-label={voce.label}
             aria-current={voce.attiva ? "page" : undefined}
@@ -142,6 +146,28 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
               </span>
             )}
           </Link>
+        );
+
+        if (!voce.sottovoci) return <div key={voce.href} className="contents">{tab}</div>;
+
+        return (
+          <div key={voce.href} className="group relative flex min-w-0 flex-1 sm:flex-none">
+            {tab}
+            {/* Menu a tendina: solo desktop, si apre al passaggio del mouse o al focus da tastiera. */}
+            <div className="absolute left-1/2 top-full z-20 hidden -translate-x-1/2 pt-2 lg:group-hover:block lg:group-focus-within:block">
+              <div className="min-w-[210px] overflow-hidden rounded-2xl border border-gold-soft bg-cream p-1.5 shadow-md">
+                {voce.sottovoci.map((sotto) => (
+                  <Link
+                    key={sotto.href}
+                    href={sotto.href}
+                    className="block whitespace-nowrap rounded-xl px-4 py-2.5 text-[15px] font-semibold text-forest transition-colors hover:bg-[#f4ecdc] hover:text-forest-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest"
+                  >
+                    {sotto.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         );
       })}
     </nav>
