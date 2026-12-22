@@ -28,6 +28,12 @@
  * - public/filiere/kulaci-pane-festivo.jpg: "Kulaç me miell gruri.jpg", Rrezjaediellit,
  *   CC BY-SA 4.0
  * - public/filiere/pitta-mpigliata.jpg: "Pitta 'mpigliata.jpg", Faffy87, pubblico dominio
+ * - public/filiere/moscato-saracena-uva-bianca.jpg: "Chardonnay Grapes on the vine 2023",
+ *   Harold Litwiler, CC BY-SA 2.0
+ * - public/filiere/magliocco-pollino-uva-nera.jpg: "Grappolo d'uva Gaglioppo in Calabria.jpg",
+ *   Fabio Ingrosso, CC BY 2.0
+ * - public/filiere/verbicaro-vigneto-terrazzato.jpg: "Terraced vineyards above Manarola,
+ *   Cinque Terre, Italy, April 2026.jpg", Mathieu Chollet, CC BY-SA 4.0
  */
 
 export type ComuneSnai = { slug: string; nome: string };
@@ -100,7 +106,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "terre-di-cosenza-doc-verbicaro-bianco", etichetta: "Terre di Cosenza DOC Verbicaro Bianco" },
           { slug: "terre-di-cosenza-doc-verbicaro-rosso", etichetta: "Terre di Cosenza DOC Verbicaro Rosso" },
         ],
-        foto: "/filiere/home-vino.jpg",
+        foto: "/filiere/verbicaro-vigneto-terrazzato.jpg",
       },
       {
         nome: "Terre di Cosenza DOP – Sottozona Pollino (Magliocco e Greco Bianco)",
@@ -112,7 +118,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "terre-di-cosenza-doc-pollino-riserva", etichetta: "Terre di Cosenza DOC Pollino Riserva" },
           { slug: "terre-di-cosenza-doc-pollino-rosato", etichetta: "Terre di Cosenza DOC Pollino Rosato" },
         ],
-        foto: "/filiere/home-vino.jpg",
+        foto: "/filiere/magliocco-pollino-uva-nera.jpg",
       },
       {
         nome: "Moscato al Governo di Saracena (Presidio Slow Food)",
@@ -120,7 +126,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           "Vino dolce ossidativo da Moscato bianco e uve bianche locali, governate con mosto cotto. Presidio Slow Food dal 2004.",
         comuni: ["saracena"],
         catalogo: [{ slug: "moscato-al-governo-di-saracena", etichetta: "Moscato al Governo di Saracena" }],
-        foto: "/filiere/home-vino.jpg",
+        foto: "/filiere/moscato-saracena-uva-bianca.jpg",
       },
     ],
   },
