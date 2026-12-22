@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Carrot, Landmark, Leaf, MapPin, Milk, Sprout, Wheat } from "lucide-react";
+import { ArrowRight, Landmark, MapPin, Wheat } from "lucide-react";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
 import { getSiteUrl } from "@/lib/site";
@@ -29,11 +29,11 @@ const ANTEPRIMA_COMUNI = [
   { src: "/territorio/verbicaro.jpg", alt: "Verbicaro" },
 ];
 
-/** Badge tematici con icona, per la filiera. */
+/** Foto reali di prodotti della filiera (cartella public/filiere). */
 const ANTEPRIMA_FILIERE = [
-  { icona: Leaf, alt: "Olio e olive" },
-  { icona: Carrot, alt: "Ortaggi" },
-  { icona: Milk, alt: "Latticini" },
+  { src: "/filiere/olio.webp", alt: "Olio" },
+  { src: "/filiere/ortofrutta.webp", alt: "Ortofrutta" },
+  { src: "/filiere/formaggi.webp", alt: "Formaggi" },
 ];
 
 const CARD_NAVIGAZIONE = [
@@ -43,7 +43,6 @@ const CARD_NAVIGAZIONE = [
     href: "/area-snai/comuni",
     icona: Landmark,
     anteprima: ANTEPRIMA_COMUNI,
-    altri: 14,
   },
   {
     titolo: "Filiere dell'Area",
@@ -51,7 +50,6 @@ const CARD_NAVIGAZIONE = [
     href: "/area-snai/filiere",
     icona: Wheat,
     anteprima: ANTEPRIMA_FILIERE,
-    altri: 0,
   },
 ];
 
@@ -113,32 +111,16 @@ export default function AreaSnaiPage() {
                       <span className="mt-3 block text-lg font-black text-[#1b3624]">{card.titolo}</span>
                       {/* Anteprima: miniature circolari sovrapposte */}
                       <span className="mt-3 flex items-center">
-                        {card.anteprima.map((voce, indice) =>
-                          "src" in voce ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              key={voce.src}
-                              src={voce.src}
-                              alt={voce.alt}
-                              loading="lazy"
-                              className={`h-10 w-10 shrink-0 rounded-full border-2 border-[#fdfbf6] object-cover shadow-sm ${indice > 0 ? "-ml-3" : ""}`}
-                            />
-                          ) : (
-                            <span
-                              key={voce.alt}
-                              role="img"
-                              aria-label={voce.alt}
-                              className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#fdfbf6] bg-[#f5efe6] text-[#1b3624] shadow-sm ${indice > 0 ? "-ml-3" : ""}`}
-                            >
-                              <voce.icona className="h-4 w-4" aria-hidden />
-                            </span>
-                          ),
-                        )}
-                        {card.altri > 0 && (
-                          <span className="-ml-3 inline-flex h-10 shrink-0 items-center rounded-full border-2 border-[#fdfbf6] bg-[#d5a83a] px-2.5 text-xs font-black text-[#1b3624] shadow-sm">
-                            +{card.altri} borghi
-                          </span>
-                        )}
+                        {card.anteprima.map((foto, indice) => (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            key={foto.src}
+                            src={foto.src}
+                            alt={foto.alt}
+                            loading="lazy"
+                            className={`h-10 w-10 shrink-0 rounded-full border-2 border-[#fdfbf6] object-cover shadow-sm ${indice > 0 ? "-ml-3" : ""}`}
+                          />
+                        ))}
                       </span>
                       <span className="mt-2 block text-sm leading-6 text-[#57534e]">{card.testo}</span>
                     </span>
