@@ -7,8 +7,27 @@
  * riporta lo slug del prodotto (/prodotto/[slug]); altrimenti è un'eccellenza
  * identitaria con collegamento alle schede dei Comuni (?from=snai).
  *
- * Solo foto reali già presenti nel progetto (cartelle public/filiere e
- * public/territorio).
+ * Solo foto reali: immagini già presenti nel progetto (public/filiere) e foto
+ * verificate da Wikimedia Commons, ottimizzate in public/filiere.
+ *
+ * Crediti Wikimedia Commons (licenze CC):
+ * - public/filiere/cedro-santa-maria-del-cedro.jpg: "Citrus medicus fruit.jpg",
+ *   Klaus Reger, CC BY-SA 3.0
+ * - public/filiere/pecorino-pollino.jpg: "Fromages pecorino.jpg", Thomon, CC BY-SA 4.0
+ * - public/filiere/ricotta-affumicata-pollino.jpg: "Ricotta affumicata della sila.jpg",
+ *   F Ceragioli, CC BY-SA 3.0
+ * - public/filiere/fagioli-poverello.jpg: "White beans.jpg", Heather Kennedy, CC BY 2.0
+ * - public/filiere/lenticchia-mormanno.jpg: "Brown lentils.JPG", Illustratedjc, CC BY-SA 4.0
+ * - public/filiere/peperoncino-calabrese.jpg: "'Red chilli.jpg", Arivumathi, CC0
+ * - public/filiere/castagne-marroni.jpg: "2006-11-16Castanea sativa01.jpg",
+ *   Wildfeuer, CC BY-SA 3.0
+ * - public/filiere/funghi-porcini.jpg: "AD2009Sep13 Boletus edulis 01.jpg", Bernie,
+ *   pubblico dominio
+ * - public/filiere/miele-pollino.jpg: "Runny hunny.jpg", Scott Bauer (USDA ARS),
+ *   pubblico dominio
+ * - public/filiere/kulaci-pane-festivo.jpg: "Kulaç me miell gruri.jpg", Rrezjaediellit,
+ *   CC BY-SA 4.0
+ * - public/filiere/pitta-mpigliata.jpg: "Pitta 'mpigliata.jpg", Faffy87, pubblico dominio
  */
 
 export type ComuneSnai = { slug: string; nome: string };
@@ -127,7 +146,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           "san-basile",
         ],
         catalogo: [{ slug: "pecorino-pollino-pat", etichetta: "Pecorino del Pollino PAT" }],
-        foto: "/filiere/home-formaggi.jpg",
+        foto: "/filiere/pecorino-pollino.jpg",
       },
       {
         nome: "Caciocavallo Silano DOP e Pasta Filata Vaccina",
@@ -154,7 +173,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "ricotta-affumicata-pollino", etichetta: "Ricotta affumicata del Pollino" },
           { slug: "caprino-di-morano", etichetta: "Caprino di Morano" },
         ],
-        foto: "/filiere/home-formaggi.jpg",
+        foto: "/filiere/ricotta-affumicata-pollino.jpg",
       },
     ],
   },
@@ -196,7 +215,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
     nome: "Cedricoltura e Agrumicoltura Costiero-Collinare",
     descrizione:
       "Coltivazione del cedro e degli agrumi sulle fasce costiere e collinari della Riviera dei Cedri.",
-    foto: "/filiere/home-agrumi.jpg",
+    foto: "/filiere/cedro-santa-maria-del-cedro.jpg",
     prodotti: [
       {
         nome: "Cedro di Santa Maria del Cedro DOP (Citrus medica L. var. Liscia-Diamante)",
@@ -212,7 +231,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           "santa-domenica-talao",
           "verbicaro",
         ],
-        foto: "/filiere/home-agrumi.jpg",
+        foto: "/filiere/cedro-santa-maria-del-cedro.jpg",
       },
     ],
   },
@@ -254,14 +273,14 @@ export const FILIERE_SNAI: FilieraSnai[] = [
     nome: "Orticoltura di Valle e Leguminose Autoctone",
     descrizione:
       "Colture orticole delle valli del Mercure-Lao e legumi tradizionali dell'altopiano di Mormanno.",
-    foto: "/filiere/home-ortofrutta.jpg",
+    foto: "/filiere/fagioli-poverello.jpg",
     prodotti: [
       {
         nome: "Fagiolo Poverello Bianco PAT (Valle del Mercure-Lao)",
         descrizione:
           "Fagiolo bianco rampicante delle valli del Mercure e del Lao, coltivato su tutori di canna. Prodotto Agroalimentare Tradizionale.",
         comuni: ["mormanno", "laino-borgo", "laino-castello", "papasidero"],
-        foto: "/filiere/home-ortofrutta.jpg",
+        foto: "/filiere/fagioli-poverello.jpg",
       },
       {
         nome: "Lenticchia di Mormanno e Legumi d'Altura",
@@ -269,14 +288,14 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           "Lenticchia minuta dell'altopiano di Mormanno, seminata in primavera e raccolta tra luglio e agosto.",
         comuni: ["mormanno", "morano-calabro", "laino-borgo"],
         catalogo: [{ slug: "lenticchia-di-mormanno", etichetta: "Lenticchia di Mormanno" }],
-        foto: "/filiere/home-ortofrutta.jpg",
+        foto: "/filiere/lenticchia-mormanno.jpg",
       },
       {
         nome: "Peperoncino Piccante Calabrese della Riviera dei Cedri",
         descrizione:
           "Cultivar piccanti locali coltivate su terrazzamenti costieri e collinari, consumate fresche, essiccate o sott'olio.",
         comuni: ["maiera", "grisolia", "buonvicino", "santa-domenica-talao", "verbicaro"],
-        foto: "/filiere/home-ortofrutta.jpg",
+        foto: "/filiere/peperoncino-calabrese.jpg",
       },
     ],
   },
@@ -285,7 +304,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
     nome: "Castanicoltura, Silvicoltura e Risorse del Sottobosco",
     descrizione:
       "Castagneti da frutto, boschi e raccolta dei funghi e dei tartufi del Pollino e dei Monti dell'Orsomarso.",
-    foto: "/territorio/san-donato-di-ninea.webp",
+    foto: "/filiere/castagne-marroni.jpg",
     prodotti: [
       {
         nome: "Castagne e Marroni del Pollino e dei Monti dell'Orsomarso",
@@ -304,7 +323,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "castagne-del-pollino", etichetta: "Castagne del Pollino" },
           { slug: "farina-di-castagne-del-pollino", etichetta: "Farina di castagne del Pollino" },
         ],
-        foto: "/territorio/san-donato-di-ninea.webp",
+        foto: "/filiere/castagne-marroni.jpg",
       },
       {
         nome: "Funghi Porcini (Boletus) e Tartufo Nero del Pollino",
@@ -325,7 +344,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "funghi-porcini-del-pollino", etichetta: "Funghi porcini del Pollino" },
           { slug: "funghi-porcini-sott-olio", etichetta: "Funghi porcini sott'olio" },
         ],
-        foto: "/territorio/san-donato-di-ninea.webp",
+        foto: "/filiere/funghi-porcini.jpg",
       },
     ],
   },
@@ -334,7 +353,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
     nome: "Apicoltura di Montagna e Macchia Mediterranea",
     descrizione:
       "Apiari sui pascoli d'alta quota e nella macchia mediterranea: mieli monoflora e millefiori.",
-    foto: "/territorio/pollino.jpg",
+    foto: "/filiere/miele-pollino.jpg",
     prodotti: [
       {
         nome: "Miele del Pollino e dell'Alto Tirreno (Castagno, Millefiori d'alta quota, Sulla, Agrumi)",
@@ -356,7 +375,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "miele-castagno-pollino", etichetta: "Miele di Castagno del Pollino" },
           { slug: "miele-di-sulla-pollino", etichetta: "Miele di sulla del Pollino" },
         ],
-        foto: "/territorio/pollino.jpg",
+        foto: "/filiere/miele-pollino.jpg",
       },
     ],
   },
@@ -365,14 +384,14 @@ export const FILIERE_SNAI: FilieraSnai[] = [
     nome: "Arte Bianca, Panificazione Rituaria Arbëreshë e Pasticceria Storica",
     descrizione:
       "Pani rituali delle comunità arbëreshë e pasticceria tradizionale dei borghi del Pollino.",
-    foto: "/filiere/home-pasta.jpg",
+    foto: "/filiere/kulaci-pane-festivo.jpg",
     prodotti: [
       {
         nome: "Kulaci e Pani Rituali Arbëreshë",
         descrizione:
           "Pani rituali di pasta lievitata preparati per le feste delle comunità arbëreshë, decorati a mano.",
         comuni: ["acquaformosa", "firmo", "lungro", "san-basile"],
-        foto: "/filiere/home-pasta.jpg",
+        foto: "/filiere/kulaci-pane-festivo.jpg",
       },
       {
         nome: "Bocconotto di Mormanno PAT, Mustazzuoli e Pitta 'mpigliata",
@@ -383,7 +402,7 @@ export const FILIERE_SNAI: FilieraSnai[] = [
           { slug: "bocconotto-di-mormanno", etichetta: "Bocconotto di Mormanno" },
           { slug: "pitta-mpigliata-pollino", etichetta: "Pitta 'mpigliata del Pollino" },
         ],
-        foto: "/filiere/home-pasta.jpg",
+        foto: "/filiere/pitta-mpigliata.jpg",
       },
     ],
   },
