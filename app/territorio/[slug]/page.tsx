@@ -27,7 +27,10 @@ const getProdottiTerritorioCache = unstable_cache(
   { revalidate: 300 }
 );
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ from?: string }>;
+};
 
 export function generateStaticParams() {
   return SLUG_TERRITORI.map((slug) => ({ slug }));
@@ -54,7 +57,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function TerritorioDettaglioPage({ params }: Props) {
+export default async function TerritorioDettaglioPage({ params, searchParams }: Props) {
+  const { from } = await searchParams;
+  const daAreaSnai = from === "snai";
   const { slug } = await params;
   const territorio = getTerritorio(slug);
   if (!territorio) notFound();
@@ -102,11 +107,11 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
       <article className="w-full py-4 md:py-8">
         <div className="px-3 sm:px-5">
           <Link
-            href="/#territorio"
+            href={daAreaSnai ? "/area-snai/comuni" : "/#territorio"}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 transition hover:text-blue-600"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
-            Scopri i territori
+            {daAreaSnai ? "Torna ai comuni" : "Scopri i territori"}
           </Link>
         </div>
 
@@ -157,12 +162,13 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
             </div>
           </section>
 
-          {/* Prodotti del territorio: nessun titolo, le schede salgono a filo della foto */}
-          <section
-            aria-label={`Prodotti di ${territorio.nome}`}
-            className="flex flex-col px-3 sm:px-5 lg:pl-0 lg:pr-6"
-          >
-            {prodotti.length > 0 ? (
+          {/* Prodotti del territorio: nessun titolo, le schede salgono a filo della foto.
+              Nessun blocco se il comune non ha prodotti o si arriva dall'Area SNAI. */}
+          {!daAreaSnai && prodotti.length > 0 && (
+            <section
+              aria-label={`Prodotti di ${territorio.nome}`}
+              className="flex flex-col px-3 sm:px-5 lg:pl-0 lg:pr-6"
+            >
               <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-0">
                 {prodotti.map((prodotto) => {
                   const prodottoId = String(prodotto.id);
@@ -181,12 +187,8 @@ export default async function TerritorioDettaglioPage({ params }: Props) {
                   );
                 })}
               </div>
-            ) : (
-              <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm text-slate-600 shadow-sm lg:mt-0">
-                I prodotti di {territorio.nome} non sono disponibili in questo momento.
-              </div>
-            )}
-          </section>
+            </section>
+          )}
         </div>
 
         {/* Riconoscimenti */}

@@ -58,7 +58,7 @@ export default function AreaSnaiComuniPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {collegati.map((comune) => (
             <li key={comune.slug}>
-              <Link href={`/territorio/${comune.slug}`} className="rd-scheda group h-full">
+              <Link href={`/territorio/${comune.slug}?from=snai`} className="rd-scheda group h-full">
                 {/* Fotografia del territorio, stessa resa della fascia in homepage */}
                 <span className="relative isolate flex h-40 w-full items-end overflow-hidden bg-slate-900 sm:h-44">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
