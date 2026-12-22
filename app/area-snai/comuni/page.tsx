@@ -14,11 +14,27 @@ export const metadata: Metadata = {
   alternates: { canonical: `${getSiteUrl()}/area-snai/comuni` },
 };
 
-/** Comuni già collegati alle schede territorio. Gli altri sono segnaposto. */
-const COMUNI_COLLEGATI = ["morano-calabro", "mormanno", "saracena"];
-
-/** Segnaposto per i comuni non ancora collegati (15 su 18). */
-const SEGNAPOSTO = Array.from({ length: 15 }, (_, i) => i + 1);
+/** I 18 Comuni dell'Area SNAI, tutti collegati alle schede territorio. Morano Calabro è il Capofila. */
+const COMUNI_COLLEGATI = [
+  "morano-calabro",
+  "acquaformosa",
+  "aieta",
+  "buonvicino",
+  "firmo",
+  "grisolia",
+  "laino-borgo",
+  "laino-castello",
+  "lungro",
+  "maiera",
+  "mormanno",
+  "orsomarso",
+  "papasidero",
+  "san-basile",
+  "san-donato-di-ninea",
+  "santa-domenica-talao",
+  "saracena",
+  "verbicaro",
+];
 
 export default function AreaSnaiComuniPage() {
   const collegati = COMUNI_COLLEGATI.map((slug) => getTerritorio(slug)).filter(
@@ -53,14 +69,6 @@ export default function AreaSnaiComuniPage() {
                   </span>
                 </span>
               </Link>
-            </li>
-          ))}
-
-          {SEGNAPOSTO.map((numero) => (
-            <li key={`segnaposto-${numero}`}>
-              <div className="flex h-full min-h-[120px] items-center justify-center rounded-2xl border border-dashed border-[#d5a83a] p-4 text-sm text-[#57534e]">
-                Comune {numero + collegati.length} — in arrivo
-              </div>
             </li>
           ))}
         </ul>
