@@ -494,12 +494,7 @@ export const TERRITORI: Territorio[] = [
       "La dispensa del borgo unisce l'olio extravergine del Pollino, il formaggio di pecora e capra, i salumi e il miele millefiori. A tavola la tradizione arbëreshë incontra quella contadina: pane fatto in casa, verdure selvatiche e formaggi stagionati.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "pecorino-pollino-pat", riconoscimento: "PAT" },
-      { slug: "cacioricotta-pollino", riconoscimento: "PAT" },
-      { slug: "miele-millefiori-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/acquaformosa.jpg",
       alt: "Facciata della chiesa di San Giovanni Battista ad Acquaformosa",
@@ -525,12 +520,7 @@ export const TERRITORI: Territorio[] = [
       "L'olio extravergine del Pollino è il prodotto più importante, insieme alle confetture di frutti del territorio. Noci, miele e castagne completano una dispensa semplice, fatta di raccolto e di pazienza.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-      { slug: "noci-del-pollino", riconoscimento: null },
-      { slug: "miele-castagno-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/aieta.jpg",
       alt: "Panorama di Aieta con le case arroccate sul colle",
@@ -556,12 +546,7 @@ export const TERRITORI: Territorio[] = [
       "L'olio extravergine del Pollino e le olive nere in salamoia sono i prodotti tipici. Confetture e miele millefiori chiudono la dispensa di questo paese di mare e di montagna.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "olive-nere-salamoia-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-      { slug: "miele-millefiori-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/buonvicino.jpg",
       alt: "Campanile e piazzale della chiesa al tramonto a Buonvicino",
@@ -587,12 +572,7 @@ export const TERRITORI: Territorio[] = [
       "La dispensa del paese mette insieme l'olio extravergine del Pollino, il capocollo, le confetture e il miele millefiori. La lingua e i canti arbëreshë tengono viva la memoria della comunità.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "capocollo-del-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-      { slug: "miele-millefiori-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/firmo.webp",
       alt: "Panorama di Firmo con le case sul colle tra gli oliveti",
@@ -618,12 +598,7 @@ export const TERRITORI: Territorio[] = [
       "L'olio extravergine del Pollino è il prodotto principale. Salsiccia del Pollino, confetture e miele millefiori completano la dispensa del borgo.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "salsiccia-del-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-      { slug: "miele-millefiori-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/grisolia.webp",
       alt: "Veduta di Grisolia con le case raccolte intorno alla chiesa",
@@ -649,12 +624,7 @@ export const TERRITORI: Territorio[] = [
       "Le castagne e la farina di castagne sono il prodotto del bosco. Olio extravergine del Pollino, capretto e carne di capra completano la dispensa di montagna.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "castagne-del-pollino", riconoscimento: null },
-      { slug: "farina-di-castagne-del-pollino", riconoscimento: null },
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "capretto-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/laino-borgo.jpg",
       alt: "Veduta aerea di Laino Borgo con le case e la chiesa tra gli alberi",
@@ -680,11 +650,7 @@ export const TERRITORI: Territorio[] = [
       "Funghi porcini del Pollino, castagne e farina di castagne sono il cuore della dispensa. Un tempo da questi paesi partiva il carbone di legna che scendeva verso la valle.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "funghi-porcini-del-pollino", riconoscimento: null },
-      { slug: "castagne-del-pollino", riconoscimento: null },
-      { slug: "farina-di-castagne-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/laino-castello.jpg",
       alt: "Veduta aerea del borgo antico di Laino Castello tra i boschi",
@@ -710,12 +676,7 @@ export const TERRITORI: Territorio[] = [
       "La soppressata del Pollino e il pecorino del Pollino PAT sono i salumi e i formaggi del paese. Olio extravergine e miele di sulla completano la tavola, insieme ai piatti della tradizione arbëreshë.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "soppressata-del-pollino", riconoscimento: null },
-      { slug: "pecorino-pollino-pat", riconoscimento: "PAT" },
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "miele-di-sulla-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/lungro.jpg",
       alt: "Panorama di Lungro con le case addossate sulla collina",
@@ -741,12 +702,7 @@ export const TERRITORI: Territorio[] = [
       "L'olio extravergine del Pollino e le olive nere in salamoia sono i prodotti del paese. Capocollo del Pollino e confetture del Pollino completano la dispensa.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "olive-nere-salamoia-pollino", riconoscimento: null },
-      { slug: "capocollo-del-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/maiera.jpg",
       alt: "Veduta di Maierà con le case e il campanile tra le montagne verdi",
@@ -772,12 +728,7 @@ export const TERRITORI: Territorio[] = [
       "Castagne del Pollino, noci del Pollino e funghi porcini sono i prodotti del bosco. La carne di cinghiale, spesso lavorata in salumi, completa la dispensa di montagna.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "castagne-del-pollino", riconoscimento: null },
-      { slug: "noci-del-pollino", riconoscimento: null },
-      { slug: "funghi-porcini-del-pollino", riconoscimento: null },
-      { slug: "cinghiale-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/orsomarso.jpg",
       alt: "Panorama di Orsomarso sul colle con le montagne innevate sullo sfondo",
@@ -803,12 +754,7 @@ export const TERRITORI: Territorio[] = [
       "Noci del Pollino, castagne e olio extravergine sono i prodotti del paese. La carne di capretto, tipica delle feste, completa la dispensa di questo borgo di pietra.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "noci-del-pollino", riconoscimento: null },
-      { slug: "castagne-del-pollino", riconoscimento: null },
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "capretto-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/papasidero.jpg",
       alt: "Veduta di Papasidero con le case sul colle tra il verde della valle",
@@ -834,11 +780,7 @@ export const TERRITORI: Territorio[] = [
       "Il cacioricotta del Pollino e il pecorino del Pollino PAT sono i formaggi del borgo. La carne di capretto, arrostita nelle feste, completa una dispensa fatta di latte, pascolo e fuoco.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "cacioricotta-pollino", riconoscimento: "PAT" },
-      { slug: "pecorino-pollino-pat", riconoscimento: "PAT" },
-      { slug: "capretto-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/san-basile.jpg",
       alt: "Veduta aerea di San Basile con i tetti del paese e la piazza",
@@ -864,12 +806,7 @@ export const TERRITORI: Territorio[] = [
       "Funghi porcini del Pollino, castagne e farina di castagne sono i prodotti del paese. La carne di cinghiale, lavorata in salumi, chiude la dispensa di questo borgo di alta collina.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "funghi-porcini-del-pollino", riconoscimento: null },
-      { slug: "castagne-del-pollino", riconoscimento: null },
-      { slug: "farina-di-castagne-del-pollino", riconoscimento: null },
-      { slug: "cinghiale-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/san-donato-di-ninea.webp",
       alt: "Veduta aerea di San Donato di Ninea con le case sulla collina",
@@ -895,12 +832,7 @@ export const TERRITORI: Territorio[] = [
       "L'olio extravergine del Pollino è il prodotto principale. Noci del Pollino, confetture e capocollo completano la dispensa del borgo.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "noci-del-pollino", riconoscimento: null },
-      { slug: "confetture-del-pollino", riconoscimento: null },
-      { slug: "capocollo-del-pollino", riconoscimento: null },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/santa-domenica-talao.jpg",
       alt: "Panorama di Santa Domenica Talao tra gli alberi con le montagne sullo sfondo",
@@ -926,12 +858,7 @@ export const TERRITORI: Territorio[] = [
       "Il vino rosso Magliocco e l'olio extravergine del Pollino sono i prodotti del paese. Soppressata del Pollino, pecorino PAT e miele di castagno completano la dispensa.",
     ],
     riconoscimenti: [],
-    prodotti: [
-      { slug: "magliocco-pollino", riconoscimento: null },
-      { slug: "olio-evo-pollino", riconoscimento: null },
-      { slug: "soppressata-del-pollino", riconoscimento: null },
-      { slug: "pecorino-pollino-pat", riconoscimento: "PAT" },
-    ],
+    prodotti: [],
     immagine: {
       src: "/territorio/verbicaro.jpg",
       alt: "Panorama di Verbicaro con le case tra le colline verdi",
