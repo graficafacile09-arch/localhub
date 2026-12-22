@@ -470,7 +470,7 @@ export const TERRITORI: Territorio[] = [
     riconoscimenti: [],
     prodotti: [{ slug: "moscato-al-governo-di-saracena", riconoscimento: null }],
     immagine: {
-      src: "/territorio/castrovillari.jpg",
+      src: "/territorio/saracena.jpg",
       alt: "Paesaggio del Pollino cosentino",
       credito: "Archivio Radici Calabria",
       licenza: "",
@@ -548,7 +548,7 @@ export const TERRITORI: Territorio[] = [
     riconoscimenti: [],
     prodotti: [],
     immagine: {
-      src: "/territorio/buonvicino.jpg",
+      src: "/territorio/buonvicino.webp",
       alt: "Campanile e piazzale della chiesa al tramonto a Buonvicino",
       credito: "Archivio Radici Calabria",
       licenza: "",
