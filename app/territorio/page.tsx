@@ -91,6 +91,14 @@ export default function TerritorioPage() {
                         />
 
                         <span className="block p-3">
+                          {/* TODO: collegare alla pagina /area-snai appena creata */}
+                          {territorio.badge && (
+                            <span
+                              className={`mb-2 inline-flex w-fit max-w-full cursor-default items-center rounded-full px-3 py-1 text-xs font-bold leading-tight shadow-sm ${territorio.badge.capofila ? "bg-[#d5a83a] text-[#1b3624]" : "bg-[#f5efe6] text-[#1b3624]"}`}
+                            >
+                              {territorio.badge.testo}
+                            </span>
+                          )}
                           <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-white/85">
                             <MapPin className="h-3.5 w-3.5" aria-hidden />
                             {territorio.gruppo}

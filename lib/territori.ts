@@ -28,6 +28,8 @@ export type Territorio = {
   sommario: string;
   racconto: string[];
   riconoscimenti: { sigla: Riconoscimento; descrizione: string }[];
+  /** badge in cima alla scheda: solo per alcuni comuni dell'Area Interna SNAI */
+  badge?: { testo: string; capofila: boolean };
   prodotti: ProdottoTerritorio[];
   immagine: {
     src: string;
@@ -338,6 +340,7 @@ export const TERRITORI: Territorio[] = [
   {
     slug: "morano-calabro",
     nome: "Morano Calabro",
+    badge: { testo: "Ente Capofila Area SNAI", capofila: true },
     gruppo: "Comuni",
     ordine: 2,
     sommario:
@@ -371,6 +374,10 @@ export const TERRITORI: Territorio[] = [
   {
     slug: "mormanno",
     nome: "Mormanno",
+    badge: {
+      testo: "Comune dell'Area Interna SNAI Pollino – Alto Tirreno",
+      capofila: false,
+    },
     gruppo: "Comuni",
     ordine: 3,
     sommario:
@@ -447,6 +454,10 @@ export const TERRITORI: Territorio[] = [
   {
     slug: "saracena",
     nome: "Saracena",
+    badge: {
+      testo: "Comune dell'Area Interna SNAI Pollino – Alto Tirreno",
+      capofila: false,
+    },
     gruppo: "Comuni",
     ordine: 5,
     sommario:
