@@ -17,20 +17,24 @@ function IconaAreaSnai({
 }) {
   return (
     <svg
-      viewBox="0 0 24 24"
+      viewBox="0 0 38 20"
       fill="none"
       stroke="currentColor"
       strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
-      className={className}
+      className={`h-5 w-9 shrink-0 ${className ?? ""}`}
       aria-hidden={ariaHidden}
     >
-      {/* Montagne: x da 2 a 12 */}
-      <path d="M2 18 L5.5 10.5 L8.5 15.5 L10 13 L12 16.5" />
-      {/* Onde del mare: x da 12.5 a 21.5 */}
-      <path d="M12.5 12.5 q1.125 -1.4 2.25 0 t2.25 0 t2.25 0 t2.25 0" />
-      <path d="M12.5 17 q1.125 -1.4 2.25 0 t2.25 0 t2.25 0" />
+      {/* Montagne del Pollino a sinistra (da x=2 a x=17) */}
+      <path d="M2 16 L8.5 5 L13.5 13.5" />
+      <path d="M11.5 10.5 L14.5 6.5 L18 16" />
+
+      {/* Spazio vuoto centrale tra x=18 e x=21 */}
+
+      {/* Onde del Tirreno a destra (da x=21 a x=36) */}
+      <path d="M21 9.5 Q24.5 7 28 9.5 T35 9.5" />
+      <path d="M21 14.5 Q24.5 12 28 14.5 T35 14.5" />
     </svg>
   );
 }
@@ -39,6 +43,8 @@ type VoceNav = {
   label: string;
   href: string;
   icona: ComponentType<{ className?: string; "aria-hidden"?: boolean; strokeWidth?: number }>;
+  /** Icona larga: non sovrascrivere la sua larghezza (es. w-9 di Area SNAI). */
+  iconaLarga?: boolean;
   badge: string | null;
   /** Testo alternativo mostrato da md in su (badge compatte su mobile). */
   badgeLungo?: string | null;
@@ -84,6 +90,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
       label: "Area SNAI",
       href: "/area-snai",
       icona: IconaAreaSnai,
+      iconaLarga: true,
       badge: "18 COMUNI",
       badgeClass: "bg-[#D99B26] md:px-2.5",
       badgeTestoClass: "text-[#1E3F2B]",
@@ -144,9 +151,13 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
           >
             <Icona
               aria-hidden
-              className={`h-5 w-5 shrink-0 transition-colors duration-200 sm:h-5 sm:w-5 lg:h-[22px] lg:w-[22px] xl:h-[26px] xl:w-[26px] ${
-                voce.attiva ? "text-white" : "text-forest"
-              }`}
+              className={
+                voce.iconaLarga
+                  ? `transition-colors duration-200 ${voce.attiva ? "text-white" : "text-forest"}`
+                  : `h-5 w-5 shrink-0 transition-colors duration-200 sm:h-5 sm:w-5 lg:h-[22px] lg:w-[22px] xl:h-[26px] xl:w-[26px] ${
+                      voce.attiva ? "text-white" : "text-forest"
+                    }`
+              }
               strokeWidth={1.8}
             />
             {/* Su mobile la pillola è stretta: le etichette tradotte (francese,
