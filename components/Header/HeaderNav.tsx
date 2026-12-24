@@ -2,9 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Home, MapPin, Sprout, Store } from "lucide-react";
+import { Home, MapPin, Store } from "lucide-react";
 import type { ComponentType } from "react";
 import MarchioRadiscan from "./MarchioRadiscan";
+
+/** Icona Area SNAI: montagne del Pollino a sinistra e onde dell'Alto Tirreno a destra. */
+function IconaAreaSnai({
+  className,
+  "aria-hidden": ariaHidden,
+}: {
+  className?: string;
+  "aria-hidden"?: boolean;
+  strokeWidth?: number;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden={ariaHidden}
+    >
+      {/* Montagne: x da 2 a 12 */}
+      <path d="M2 18 L5.5 10.5 L8.5 15.5 L10 13 L12 16.5" />
+      {/* Onde del mare: x da 12.5 a 21.5 */}
+      <path d="M12.5 12.5 q1.125 -1.4 2.25 0 t2.25 0 t2.25 0 t2.25 0" />
+      <path d="M12.5 17 q1.125 -1.4 2.25 0 t2.25 0 t2.25 0" />
+    </svg>
+  );
+}
 
 type VoceNav = {
   label: string;
@@ -54,7 +83,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
     {
       label: "Area SNAI",
       href: "/area-snai",
-      icona: Sprout,
+      icona: IconaAreaSnai,
       badge: "18 COMUNI",
       badgeClass: "bg-[#D99B26] md:px-2.5",
       badgeTestoClass: "text-[#1E3F2B]",
