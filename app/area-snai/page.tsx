@@ -55,6 +55,28 @@ const CARD_NAVIGAZIONE = [
   },
 ];
 
+/** I quattro pilastri/numeri chiave della strategia d'area. */
+const PILASTRI = [
+  {
+    titolo: "18 Comuni • Capofila Morano Calabro",
+    testo:
+      "Dalla montagna del Pollino al mare dell'Alto Tirreno, un'unica rete territoriale.",
+  },
+  {
+    titolo: "23 Progetti Integrati",
+    testo: "Investimenti coordinati su servizi, rigenerazione dei borghi e sviluppo locale.",
+  },
+  {
+    titolo: "Identità e Patrimonio Arbëreshë",
+    testo:
+      "Tutela delle tradizioni contadine, della biodiversità e delle minoranze storiche.",
+  },
+  {
+    titolo: "Filiera Corta e Turismo Sostenibile",
+    testo: "Digitalizzazione delle aziende agricole, tracciabilità AI e accoglienza diffusa.",
+  },
+];
+
 /**
  * AREA SNAI — panoramica dell'Area Interna Alto Tirreno Cosentino – Pollino.
  * Stessa struttura e stessa resa delle altre sezioni (es. /territorio).
@@ -84,18 +106,49 @@ export default function AreaSnaiPage() {
 
       <div className="rd-guscio py-8 md:py-12">
 
-        <section aria-labelledby="titolo-panoramica" className="max-w-3xl">
-          <h2 id="titolo-panoramica" className="rd-titolo-sezione text-xl md:text-2xl">
-            Panoramica
-          </h2>
-          <p className="mt-4 text-sm leading-6 text-[#57534e]">
-            L'Area SNAI Alto Tirreno Cosentino – Pollino è una delle aree interne della Calabria.
-            La strategia «Abitare Sostenibile» punta a rendere il territorio più vivo: servizi,
-            lavoro e produzioni locali per chi vive qui e per chi vuole tornarci.
-          </p>
-          <p className="mt-3 text-sm leading-6 text-[#57534e]">
-            Ente capofila: <span className="font-semibold text-[#1b3624]">Morano Calabro</span>.
-          </p>
+        <section aria-labelledby="titolo-panoramica">
+          <div className="max-w-3xl">
+            <p className="rd-occhiello">
+              Strategia Nazionale Aree Interne • PR Calabria FESR FSE+ 2021-2027
+            </p>
+            <h2 id="titolo-panoramica" className="rd-titolo-sezione mt-3 text-xl md:text-2xl">
+              Abitare Sostenibile: l&apos;alleanza tra Pollino e Alto Tirreno
+            </h2>
+            <p className="mt-5 text-sm leading-7 text-[#57534e] md:text-[15px] md:leading-7">
+              La Strategia d&apos;Area Interna Alto Tirreno Cosentino – Pollino riunisce 18 Comuni tra le
+              vette del Parco Nazionale del Pollino e la costa tirrenica, con Morano Calabro nel ruolo
+              di Comune capofila. Attraverso il programma «Abitare Sostenibile» e 23 interventi
+              integrati, il territorio lavora per contrastare lo spopolamento, rafforzare i servizi
+              essenziali e trasformare le risorse identitarie e agroalimentari in nuove opportunità di
+              lavoro e residenzialità.
+            </p>
+            <p className="mt-4 text-sm leading-7 text-[#57534e] md:text-[15px] md:leading-7">
+              In questo scenario nasce il progetto digitale di Radici Calabria: una piattaforma
+              ibrida — insieme vetrina culturale e marketplace a filiera corta — pensata per mettere
+              in rete i produttori locali, valorizzare le produzioni DOP, IGP, PAT e le comunità
+              arbëreshë, e aprire nuovi sbocchi commerciali e turistici per le micro-imprese dei 18
+              borghi.
+            </p>
+          </div>
+
+          <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {PILASTRI.map((pilastro) => (
+              <li key={pilastro.titolo} className="rd-scheda h-full">
+                <div className="flex h-full flex-col p-4 sm:p-5">
+                  <span
+                    aria-hidden="true"
+                    className="mb-3 block h-1 w-8 rounded-full bg-[#D99B26]"
+                  />
+                  <span className="text-sm font-black leading-5 text-[#1b3624] sm:text-base">
+                    {pilastro.titolo}
+                  </span>
+                  <span className="mt-2 text-xs leading-6 text-[#57534e] sm:text-sm">
+                    {pilastro.testo}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
