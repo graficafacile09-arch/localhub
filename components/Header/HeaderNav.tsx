@@ -15,6 +15,8 @@ type VoceNav = {
   badgeLungo?: string | null;
   /** Colore di sfondo/spaziature del badge (il resto è comune). */
   badgeClass?: string | null;
+  /** Colore del testo del badge (default bianco). */
+  badgeTestoClass?: string | null;
   micro: string | null;
   attiva: boolean;
   /** Sottovoci del menu a tendina (solo desktop). */
@@ -53,7 +55,9 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
       label: "Area SNAI",
       href: "/area-snai",
       icona: Sprout,
-      badge: null,
+      badge: "18 COMUNI",
+      badgeClass: "bg-[#D99B26] md:px-2.5",
+      badgeTestoClass: "text-[#1E3F2B]",
       micro: null,
       attiva: pathname === "/area-snai" || pathname.startsWith("/area-snai/"),
       sottovoci: [
@@ -140,9 +144,9 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
             {voce.badge && (
               <span
                 aria-hidden
-                className={`absolute -top-3.5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full px-1.5 py-[2px] text-[8px] font-black uppercase leading-none tracking-[0.1em] text-white shadow-sm md:-top-5 md:text-[10px] ${
+                className={`absolute -top-3.5 left-1/2 z-10 inline-flex -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full px-1.5 py-[2px] text-[8px] font-black uppercase leading-none tracking-[0.1em] shadow-sm md:-top-5 md:text-[10px] ${
                   voce.badgeClass ?? "bg-[#C83E3B]"
-                }`}
+                } ${voce.badgeTestoClass ?? "text-white"}`}
               >
                 <span className={voce.badgeLungo ? "md:hidden" : undefined}>{voce.badge}</span>
                 {voce.badgeLungo && <span className="hidden md:inline">{voce.badgeLungo}</span>}
