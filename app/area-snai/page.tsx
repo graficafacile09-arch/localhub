@@ -72,22 +72,17 @@ export default function AreaSnaiPage() {
         sommario="Area Interna Alto Tirreno Cosentino – Pollino. Strategia «Abitare Sostenibile»."
       />
 
+      <div className="w-full overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/banner-snai-pollino.jpg"
+          alt="SNAI Alto Tirreno Cosentino Pollino - Morano Calabro Capofila"
+          fetchPriority="high"
+          className="block h-auto w-full"
+        />
+      </div>
+
       <div className="rd-guscio py-8 md:py-12">
-        <div className="mb-7 mt-5 w-full overflow-hidden rounded-xl">
-          <div className="relative h-[260px] w-full overflow-hidden sm:h-[340px] md:h-[440px] lg:h-[500px]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/images/banner-snai-pollino.jpg"
-              alt="SNAI Alto Tirreno Cosentino Pollino - Morano Calabro Capofila"
-              fetchPriority="high"
-              className="h-full w-full scale-110 object-cover object-center transition-transform duration-500 sm:scale-105 md:scale-100"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent"
-            />
-          </div>
-        </div>
 
         <section aria-labelledby="titolo-panoramica" className="max-w-3xl">
           <h2 id="titolo-panoramica" className="rd-titolo-sezione text-xl md:text-2xl">
