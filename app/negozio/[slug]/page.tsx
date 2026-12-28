@@ -531,16 +531,6 @@ export default async function PaginaNegozio({
                         </p>
                       )}
                       <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        {offerta.prezzo_originale !== null && (
-                          <span className="text-[11px] text-slate-400 line-through">
-                            €{Number(offerta.prezzo_originale).toFixed(2)}
-                          </span>
-                        )}
-                        {offerta.prezzo_offerta !== null && (
-                          <span className="rounded-md bg-yellow-500 px-1.5 py-0.5 text-[11px] font-black text-white">
-                            €{Number(offerta.prezzo_offerta).toFixed(2)}
-                          </span>
-                        )}
                         {(offerta.data_inizio || offerta.data_fine) && (
                           <span className="flex items-center gap-1 text-[11px] text-slate-500">
                             <Clock className="h-3 w-3" />
@@ -676,12 +666,6 @@ export default async function PaginaNegozio({
                           </p>
                         )}
                         <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                          {servizio.prezzo != null && (
-                            <span className="rounded-md bg-blue-600 px-1.5 py-0.5 text-[11px] font-black text-white">
-                              {servizio.prezzo_da ? "A partire da €" : "€"}
-                              {Number(servizio.prezzo).toFixed(2)}
-                            </span>
-                          )}
                           {servizio.durata_min != null && servizio.durata_min > 0 && (
                             <span className="flex items-center gap-1 text-[11px] text-slate-500">
                               <Clock className="h-3 w-3" />

@@ -10,7 +10,8 @@ type Props = {
   nome: string;
   descrizione: string | null;
   negozio_nome?: string;
-  prezzo: number;
+  /** Non mostrato: la scheda non riporta importi. */
+  prezzo?: number;
   categoria: string | null;
   immagine_principale: string | null;
   /** id reale del prodotto (bigint come stringa) per il pulsante preferiti. */
@@ -20,7 +21,7 @@ type Props = {
   autenticato?: boolean;
   /** Badge "Esaurito" (disponibilità reale <= 0). */
   esaurito?: boolean;
-  /** True se il prodotto ha varianti attive (prezzo "Da €"). */
+  /** True se il prodotto ha varianti attive. */
   haVarianti?: boolean;
 };
 
@@ -34,7 +35,6 @@ export default function StoreProductCard({
   nome,
   descrizione,
   negozio_nome = "",
-  prezzo,
   categoria,
   immagine_principale,
   id,
@@ -107,18 +107,6 @@ export default function StoreProductCard({
           </h3>
           <p className="mt-1 line-clamp-2 min-h-9 overflow-hidden text-[11.5px] leading-[1.45] text-[#6b6459]">
             {descrizione?.trim() ? descrizione : <span aria-hidden="true">&nbsp;</span>}
-          </p>
-          <p className="mt-2.5 flex items-end">
-            <span className="inline-flex items-baseline gap-1 rounded-lg bg-[#f4efe4] px-2 py-1 ring-1 ring-[#e5ded0]">
-              {haVarianti && (
-                <span className="text-[9px] font-black uppercase tracking-[0.08em] text-[#8a5a3b]">
-                  Da
-                </span>
-              )}
-              <span className="text-[0.95rem] font-extrabold leading-none tracking-tight text-[#1b3624] tabular-nums">
-                &euro; {prezzo.toFixed(2)}
-              </span>
-            </span>
           </p>
         </div>
 
