@@ -38,7 +38,6 @@ export default function ProdottoTerritorioCard({
   const imageUrl = getProdottoImmagine({ immagine_principale, categoria });
   // Stato del cuore dal client PreferitiProvider: la scheda resta statica.
   const mostraPreferiti = true;
-  const prezzoFormattato = Number.isFinite(prezzo) ? prezzo.toFixed(2) : String(prezzo);
 
   return (
     <div className="group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200/80 transition hover:shadow-md">

@@ -59,7 +59,6 @@ export default function ProductCard({
   // Il cuore è sempre presente (lo stato arriva dal client PreferitiProvider):
   // prima dipendeva dalle prop server, che rendevano dinamiche le pagine.
   const mostraPreferiti = true;
-  const prezzoFormattato = Number.isFinite(prezzo) ? prezzo.toFixed(2) : String(prezzo);
   // Il marchio si ricava dallo slug: così la stessa scheda lo mostra in ogni
   // pagina (home, catalogo, ricerca, offerte, tipici), non solo dove il
   // chiamante si ricorda di passarlo. La prop resta come override esplicito.
