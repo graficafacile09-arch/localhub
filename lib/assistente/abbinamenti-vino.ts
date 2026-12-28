@@ -274,11 +274,6 @@ export function vinoCalabreseCatalogoPino(nome: string): boolean {
   );
 }
 
-function prezzoItEuro(prezzo: number): string {
-  const valore = Number.isFinite(prezzo) ? prezzo : 0;
-  return `€${valore.toFixed(2).replace(".", ",")}`;
-}
-
 /**
  * Risposta deterministica del sommelier: piatto, vitigni calabresi e, se ci
  * sono, le etichette reali del catalogo.
@@ -318,7 +313,7 @@ export function rispostaAbbinamentoVinoPino(
         const link = etichetta.slug
           ? `[${etichetta.nome}](/prodotto/${encodeURIComponent(etichetta.slug)})`
           : `**${etichetta.nome}**`;
-        righe.push(`- ${link} — €${etichetta.prezzo.toFixed(2)} (${etichetta.negozio})`);
+        righe.push(`- ${link} (${etichetta.negozio})`);
       }
     } else {
       righe.push("");
@@ -347,7 +342,7 @@ export function rispostaAbbinamentoVinoPino(
       const link = etichetta.slug
         ? `[${etichetta.nome}](/prodotto/${encodeURIComponent(etichetta.slug)})`
         : `**${etichetta.nome}**`;
-      righe.push(`- ${link} — ${prezzoItEuro(etichetta.prezzo)} (${etichetta.negozio})`);
+      righe.push(`- ${link} (${etichetta.negozio})`);
     }
   } else {
     righe.push("");

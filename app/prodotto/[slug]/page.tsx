@@ -187,7 +187,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
     role: m.role,
   }));
 
-  const prezzo = "prezzo" in prodotto ? Number(prodotto.prezzo) : 0;
   const quantita = "quantita_disponibile" in prodotto ? (prodotto.quantita_disponibile as number | null) : null;
   const quantitaRiservata = "quantita_riservata" in prodotto ? (prodotto.quantita_riservata as number | null) : null;
   const disponibile = disponibilitaReale(quantita, quantitaRiservata);
@@ -248,7 +247,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
               categoria={"categoria" in prodotto ? (prodotto.categoria as string | null) : null}
               descrizione={"descrizione" in prodotto ? (prodotto.descrizione as string | null) : null}
               statoCondizione={stato}
-              prezzoBase={prezzo}
               immagineBase={imageUrl}
               altText={"alt_text_immagine" in prodotto ? (prodotto.alt_text_immagine as string | null) : null}
               varianti={varianti}
@@ -325,7 +323,7 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
           {soggettoVerificaEta ? (
             <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
               <p className="font-black">18+ — prodotto soggetto a verifica dell'età</p>
-              <p className="mt-1 text-xs leading-5 text-amber-800">Per acquistarlo è richiesta la conferma della maggiore età. Il controllo dell'identità previsto dalla legge resta a carico del venditore.</p>
+              <p className="mt-1 text-xs leading-5 text-amber-800">Per questo prodotto è richiesta la conferma della maggiore età.</p>
             </div>
           ) : null}
 
@@ -422,7 +420,7 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
         {/* Store info */}
         {negozio && (
           <div className="rd-pannello mt-6 p-5">
-            <p className="rd-occhiello mb-2">Venduto da</p>
+            <p className="rd-occhiello mb-2">Produttore</p>
             <Link
               href={`/negozio/${negozio.slug}`}
               className="rd-titolo-scheda text-base transition hover:text-[#8a5a3b]"

@@ -51,8 +51,6 @@ export async function generateMetadata({
     get("sottocategoria").trim() ||
       get("marca").trim() ||
       get("colore").trim() ||
-      parseNum(get("prezzo_min")) !== undefined ||
-      parseNum(get("prezzo_max")) !== undefined ||
       get("disponibile") === "1"
   );
   const ordina = isOrdinamentoProdottiPubblici(get("ordina"))
@@ -116,8 +114,6 @@ export default async function RicercaPage({
   const sottocategoria = get("sottocategoria").trim();
   const marca = get("marca").trim();
   const colore = get("colore").trim();
-  const prezzoMin = parseNum(get("prezzo_min"));
-  const prezzoMax = parseNum(get("prezzo_max"));
   const soloDisponibili = get("disponibile") === "1";
   const ordina: OrdinamentoProdottiPubblici = isOrdinamentoProdottiPubblici(get("ordina"))
     ? get("ordina") as OrdinamentoProdottiPubblici
@@ -129,7 +125,6 @@ export default async function RicercaPage({
   // senza testo né altri filtri → pagina vetrina come prima.
   const haFiltriExtra = Boolean(
     sottocategoria || marca || colore ||
-    prezzoMin !== undefined || prezzoMax !== undefined ||
     soloDisponibili || ordina !== "rilevanza" || pagina > 1
   );
   let usaVetrina = Boolean(categoria) && !termine && !haFiltriExtra;
@@ -147,7 +142,7 @@ export default async function RicercaPage({
   const ricercaAttiva = Boolean(
     !richiestaPino &&
     (termine || categoria || sottocategoria || marca || colore ||
-      prezzoMin !== undefined || prezzoMax !== undefined || soloDisponibili)
+      soloDisponibili)
   );
 
   let prodotti: ProdottoRicerca[] = [];
@@ -160,8 +155,6 @@ export default async function RicercaPage({
       sottocategoria: sottocategoria || undefined,
       marca: marca || undefined,
       colore: colore || undefined,
-      prezzoMin,
-      prezzoMax,
       soloDisponibili: soloDisponibili || undefined,
       ordina,
       pagina,
@@ -182,8 +175,6 @@ export default async function RicercaPage({
     sottocategoria: sottocategoria || undefined,
     marca: marca || undefined,
     colore: colore || undefined,
-    prezzoMin: prezzoMin !== undefined ? String(prezzoMin) : undefined,
-    prezzoMax: prezzoMax !== undefined ? String(prezzoMax) : undefined,
     soloDisponibili: soloDisponibili || undefined,
   };
 
@@ -193,8 +184,6 @@ export default async function RicercaPage({
     sottocategoria: sottocategoria || undefined,
     marca: marca || undefined,
     colore: colore || undefined,
-    prezzo_min: prezzoMin !== undefined ? String(prezzoMin) : undefined,
-    prezzo_max: prezzoMax !== undefined ? String(prezzoMax) : undefined,
     disponibile: soloDisponibili ? "1" : undefined,
     ordina: ordina === "rilevanza" ? undefined : ordina,
   };
@@ -231,7 +220,7 @@ export default async function RicercaPage({
                   <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600" />
                   Filtri prodotto
                   <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-600">
-                    {[categoria, sottocategoria, marca, colore, prezzoMin !== undefined ? "min" : null, prezzoMax !== undefined ? "max" : null, soloDisponibili ? "disp" : null].filter(Boolean).length}
+                    {[categoria, sottocategoria, marca, colore, soloDisponibili ? "disp" : null].filter(Boolean).length}
                   </span>
                   <span className="ml-auto text-[10px] font-medium text-slate-500">Mostra / nascondi</span>
                 </summary>
@@ -246,7 +235,7 @@ export default async function RicercaPage({
                   <SlidersHorizontal className="h-3.5 w-3.5 text-blue-600" />
                   Filtri
                   <span className="ml-auto rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-black text-blue-600">
-                    {[categoria, sottocategoria, marca, colore, prezzoMin !== undefined ? "min" : null, prezzoMax !== undefined ? "max" : null, soloDisponibili ? "disp" : null].filter(Boolean).length}
+                    {[categoria, sottocategoria, marca, colore, soloDisponibili ? "disp" : null].filter(Boolean).length}
                   </span>
                 </summary>
                 <div className="border-t border-slate-100 p-3">

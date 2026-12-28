@@ -320,7 +320,7 @@ const LIMITE_RISULTATI_MASSIMO = 20;
 
 /** Chiavi note di `ToolParams`: tutto il resto è una chiave inventata. */
 const CHIAVI_TOOL_PARAMS: ReadonlySet<string> = new Set<string>([
-  "query", "maxPrice", "minPrice", "prezzoRigido", "limit", "termini", "categoria",
+  "query", "limit", "termini", "categoria",
   "sottocategoria", "tipo", "servizio", "serviziTutti", "citta", "stato", "esclusioni",
   "colori", "materiali", "escludiNomi", "apertiOra",
 ]);
@@ -3273,20 +3273,8 @@ export async function searchProducts(
   }
 
   // Budget vincolante solo quando il chiamante lo dichiara (limiti espliciti).
-  const budgetRigido = opts.prezzoRigido === true && (opts.minPrice != null || opts.maxPrice != null);
-
-  // Tetto esplicito pari a zero: nessun prodotto del catalogo ha prezzo <= 0,
-  // quindi il vincolo rigido non può ammettere risultati. Si evita la query
-  // senza trasformare lo zero in «budget assente».
-  if (opts.maxPrice != null && Number(opts.maxPrice) <= 0) return [];
-
-  const opzioniRicerca = budgetRigido
-    ? {
-        prezzoMin: opts.minPrice ?? undefined,
-        prezzoMax: opts.maxPrice ?? undefined,
-        onErrore: segnalaErroreDatiPino,
-      }
-    : { onErrore: segnalaErroreDatiPino };
+  // Il portale non filtra per prezzo: nessun vincolo di budget.
+  const opzioniRicerca = { onErrore: segnalaErroreDatiPino };
   const opzioniMorbide = { onErrore: segnalaErroreDatiPino };
   // Il primo recupero usa i limiti rigidi; se non trova nulla, il ripiego
   // morbido vale anche per la ricerca dei formati di pasta.
@@ -3358,37 +3346,6 @@ export async function searchProducts(
     );
   }
 
-  // D-1 + qualifica: se il budget o un attributo azzerano la lista, si riprova
-  // senza prezzo e senza attributi descrittivi («vino rosso» → «vino»). Il
-  // gate usa la query rilassata, altrimenti continuerebbe a pretendere il
-  // colore che il catalogo non documenta. Il controllo sta DOPO il gate: prima
-  // di qui la lista poteva essere già vuota pur avendo il catalogo il prodotto.
-  if (budgetRigido && filtrate.length === 0) {
-    const qRilassata = querySenzaQualificaPino(q);
-    opzioniPasta = opzioniMorbide;
-    qGate = qRilassata;
-    const morbidi = await searchCatalogoPubblico(qRilassata, opzioniMorbide);
-    const candidati = (morbidi.prodotti ?? []).filter((p) =>
-      prodottoSoddisfaEsclusioni(p, opts?.esclusioni)
-    );
-    const soggettoRilassato = soggettoAlimentarePino(qRilassata);
-    filtrate = soggettoRilassato
-      ? filtraProdottiAlimentariPino(candidati, qRilassata, soggettoRilassato)
-      : filtraProdottiPerSoggettoUnico(
-          candidati,
-          normalizzaQueryCatalogo(qRilassata),
-          qRilassata
-        );
-    console.info(
-      "[pino-budget-morbido-retrieval]",
-      JSON.stringify({
-        maxPrice: opts.maxPrice ?? null,
-        minPrice: opts.minPrice ?? null,
-        queryRilassata: qRilassata !== q ? qRilassata : null,
-        alternative: filtrate.length,
-      })
-    );
-  }
 
   // I filtri espliciti si applicano solo dopo il retrieval canonico.
   if (opts?.categoria?.trim()) {
@@ -3423,31 +3380,6 @@ export async function searchProducts(
   // Prezzo come preferenza di ordinamento, mai come motivo per azzerare
   // la ricerca. Manteniamo anche i prodotti senza prezzo come nel motore
   // pubblico: non devono sparire solo perché il dato prezzo manca.
-  const maxPrice = opts.maxPrice != null ? Number(opts.maxPrice) : null;
-  const minPrice = opts.minPrice != null ? Number(opts.minPrice) : null;
-  if (maxPrice !== null || minPrice !== null) {
-    filtrate = ordinaProdottiPerBudget(filtrate, { maxPrice, minPrice });
-    // Rete di sicurezza dopo i filtri di pertinenza/città/orari: nessun prodotto
-    // fuori fascia (o senza prezzo) può sopravvivere a un vincolo esplicito.
-    if (budgetRigido) {
-      const conformi = filtrate.filter((p) =>
-        prodottoRispettaBudgetPino(p, { maxPrice, minPrice })
-      );
-      // D-1: il budget è una preferenza, non un filtro assoluto. Se il vincolo
-      // rigido azzera tutto (vino a €14,90 per «sotto 10 euro»), le alternative
-      // ordinate per prezzo sono più utili di un vuoto: l'introduzione le
-      // etichetta come fuori budget. Lo zero esplicito resta un vuoto.
-      if (conformi.length > 0) {
-        filtrate = conformi;
-      } else {
-        console.info(
-          "[pino-budget-morbido]",
-          JSON.stringify({ maxPrice, minPrice, alternative: filtrate.length })
-        );
-      }
-    }
-  }
-
   const deduplicate = deduplicaPerId(filtrate);
   // Classe calcolata internamente (non ancora mostrata all'utente).
   assegnaClassiProdotti(deduplicate, qGate);

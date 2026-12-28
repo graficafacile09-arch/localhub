@@ -977,7 +977,7 @@ export async function getUltimiProdotti(limit = 12) {
 // Ricerca prodotti pubblica (Fase C — discovery e filtri)
 // ════════════════════════════════════════════════════════════════════════════
 
-export type OrdinamentoProdottiPubblici = "rilevanza" | "prezzo_asc" | "prezzo_desc" | "novita";
+export type OrdinamentoProdottiPubblici = "rilevanza" | "novita";
 
 /**
  * Opzioni di filtri/ordinamento/paginazione per la ricerca pubblica.
@@ -990,8 +990,6 @@ export type CercaProdottiOptions = {
   sottocategoria?: string;
   marca?: string;
   colore?: string;
-  prezzoMin?: number;
-  prezzoMax?: number;
   soloDisponibili?: boolean;
   filtriCatalogo?: Record<string, string>;
   ordina?: OrdinamentoProdottiPubblici;
@@ -1005,7 +1003,7 @@ export type RisultatoRicercaProdotti = {
 };
 
 export function isOrdinamentoProdottiPubblici(value: unknown): value is OrdinamentoProdottiPubblici {
-  return value === "rilevanza" || value === "prezzo_asc" || value === "prezzo_desc" || value === "novita";
+  return value === "rilevanza" || value === "novita";
 }
 
 // Select comune della ricerca prodotti.
@@ -1082,8 +1080,6 @@ function applicaFiltriRicercaProdotti(
   if (opts.sottocategoria?.trim()) q = q.eq("sottocategoria", opts.sottocategoria.trim());
   if (opts.marca?.trim()) q = q.eq("marca", opts.marca.trim());
   if (opts.colore?.trim()) q = q.eq("colore", opts.colore.trim());
-  if (opts.prezzoMin !== undefined && opts.prezzoMin > 0) q = q.gte("prezzo", opts.prezzoMin);
-  if (opts.prezzoMax !== undefined && opts.prezzoMax > 0) q = q.lte("prezzo", opts.prezzoMax);
   if (opts.soloDisponibili) q = q.gt("quantita_disponibile", 0);
   if (opts.filtriCatalogo && Object.keys(opts.filtriCatalogo).length > 0) {
     q = q.filter("filtri_catalogo", "cs", JSON.stringify(opts.filtriCatalogo));
@@ -1351,8 +1347,6 @@ function haFiltriAddizionali(opts: CercaProdottiOptions): boolean {
       opts.sottocategoria?.trim() ||
       opts.marca?.trim() ||
       opts.colore?.trim() ||
-      (opts.prezzoMin !== undefined && opts.prezzoMin > 0) ||
-      (opts.prezzoMax !== undefined && opts.prezzoMax > 0) ||
       opts.soloDisponibili ||
       (opts.filtriCatalogo && Object.keys(opts.filtriCatalogo).length > 0)
   );
@@ -1442,12 +1436,6 @@ async function cercaProdottiCore(
 
   // Ordinamento (rilevanza = ordine DB naturale, ranking storico invariato).
   switch (opts.filtri.ordina) {
-    case "prezzo_asc":
-      query = query.order("prezzo", { ascending: true });
-      break;
-    case "prezzo_desc":
-      query = query.order("prezzo", { ascending: false });
-      break;
     case "novita":
       query = query.order("created_at", { ascending: false });
       break;
@@ -1548,22 +1536,6 @@ async function cercaProdottiCore(
   const negatiProdotti = esclusioniNegazione(ricerca);
   if (negatiProdotti.length > 0) {
     risultati = escludiProdottiPerNegazione(risultati, negatiProdotti);
-  }
-
-  // V6-B: qualificatore "economico/conveniente" → segnale REALE di prezzo.
-  // Solo prodotti rilevanti già recuperati, senza filtri espliciti di prezzo
-  // (chi ha scelto un range non vuole un ulteriore riordino). Prezzo più basso
-  // davanti — è un dato realmente presente nel DB, non una categoria inventata.
-  if (
-    !conFiltriExtra &&
-    ricerca.trim() &&
-    haQualificatoreEconomico(ricerca) &&
-    opts.filtri.prezzoMin === undefined &&
-    opts.filtri.prezzoMax === undefined
-  ) {
-    risultati = [...risultati].sort(
-      (a, b) => Number(a.prezzo ?? 0) - Number(b.prezzo ?? 0)
-    );
   }
 
   // V8 — vincolo città sul negozio proprietario dei prodotti (i prodotti non

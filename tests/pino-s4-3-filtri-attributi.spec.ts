@@ -265,11 +265,13 @@ test.describe("S4.3 — vincoli verso i tool e il fallback", () => {
     expect(params.colori).toEqual(["nero"]);
     // "non in tessuto" è un'esclusione, non un secondo materiale richiesto.
     expect(params.materiali).toEqual(["pelle"]);
+    // Il planner propone ancora il tetto: il contratto dei tool lo scarta e lo segnala.
     expect(params.maxPrice).toBe(50);
 
     const validati = validaToolParams("searchProducts", params);
-    expect(validati.problemi).toEqual([]);
-    expect(validati.params).toEqual(params);
+    expect(validati.problemi).toContain("chiave_non_ammessa:maxPrice");
+    expect(validati.params.maxPrice).toBeUndefined();
+    expect(validati.params.prezzoRigido).toBeUndefined();
   });
 
   test("le esclusioni già riconosciute restano nel fallback insieme agli attributi", () => {

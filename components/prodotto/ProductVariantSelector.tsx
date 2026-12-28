@@ -7,21 +7,17 @@ import type { VariantePubblica } from "@/lib/varianti-pubbliche";
 /**
  * Selettore varianti — pagina pubblica /prodotto/[slug] (FASE E4).
  *
- * Per i prodotti con ha_varianti=true sostituisce la sezione
- * immagine + prezzo + disponibilità + pulsante ACQUISTA della pagina:
+ * Per i prodotti con ha_varianti=true mostra la sezione
+ * immagine + informazioni + disponibilità (solo informativa):
  *   - attributi raggruppati per chiave (es. Taglia, Colore) con chip;
  *   - combinazioni inesistenti NON selezionabili (chip disabilitate);
  *   - varianti inattive mai visibili (filtrate server-side);
  *   - prima combinazione acquistabile selezionata automaticamente;
  *   - nessuna variante acquistabile → "Prodotto non disponibile";
- *   - prezzo della variante (fallback al prezzo padre se NULL);
  *   - disponibilità reale (quantita_disponibile - quantita_riservata);
  *   - immagine della variante (fallback all'immagine padre);
- *   - ACQUISTA attivo solo con variante valida e non esaurita, con
- *     varianteId nell'URL.
  *
- * Il prezzo mostrato è INFORMATIVO: la validazione definitiva avviene
- * server-side (E5/RPC). Nessun prezzo/stock viene mai inviato dal client.
+ * Il sito non vende: nessun prezzo e nessun pulsante di acquisto.
  */
 
 type Props = {
@@ -42,7 +38,6 @@ type Props = {
   categoria: string | null;
   descrizione: string | null;
   statoCondizione: string | null;
-  prezzoBase: number;
   /** Immagine del prodotto padre già risolta (fallback). */
   immagineBase: string;
   altText: string | null;
@@ -84,7 +79,6 @@ export default function ProductVariantSelector({
   categoria,
   descrizione,
   statoCondizione,
-  prezzoBase,
   immagineBase,
   altText,
   varianti,
@@ -119,7 +113,6 @@ export default function ProductVariantSelector({
     [varianti]
   );
 
-  const prezzoMostrato = varianteSelezionata?.prezzo ?? prezzoBase;
   const esaurito = varianteSelezionata
     ? prodottoEsaurito(varianteSelezionata.quantita_disponibile, varianteSelezionata.quantita_riservata)
     : nessunaAcquistabile;
@@ -127,7 +120,6 @@ export default function ProductVariantSelector({
     ? disponibileReale(varianteSelezionata)
     : null;
   const immagineMostrata = varianteSelezionata?.immagine_principale || immagineBase;
-  const acquistabile = varianteSelezionata !== null && !esaurito;
 
   /** Valori di una chiave compatibili con le selezioni correnti delle altre chiavi. */
   const valoriConsentiti = (chiave: string): string[] => {
@@ -264,7 +256,7 @@ export default function ProductVariantSelector({
       {soggettoVerificaEta ? (
         <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
           <p className="font-black">18+ — prodotto soggetto a verifica dell'età</p>
-          <p className="mt-1 text-xs leading-5 text-amber-800">Per completare l'acquisto sarà richiesta la conferma della maggiore età. Il controllo dell'identità previsto dalla legge resta a carico del venditore.</p>
+          <p className="mt-1 text-xs leading-5 text-amber-800">Per questo prodotto è richiesta la conferma della maggiore età.</p>
         </div>
       ) : null}
 

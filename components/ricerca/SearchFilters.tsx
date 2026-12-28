@@ -20,8 +20,6 @@ export type FiltriCorrenti = {
   sottocategoria?: string;
   marca?: string;
   colore?: string;
-  prezzoMin?: string;
-  prezzoMax?: string;
   soloDisponibili?: boolean;
 };
 
@@ -115,35 +113,6 @@ export default function SearchFilters({
         options={disponibili.colori}
         placeholder="Tutti i colori"
       />
-
-      <div className={compact ? "flex gap-2" : undefined}>
-        <div className={compact ? "w-1/2" : undefined}>
-          <label htmlFor="prezzo_min" className={labelCls}>Prezzo min (€)</label>
-          <input
-            id="prezzo_min"
-            name="prezzo_min"
-            type="number"
-            min="0"
-            step="0.01"
-            defaultValue={current.prezzoMin ?? ""}
-            placeholder="0"
-            className={selectCls}
-          />
-        </div>
-        <div className={compact ? "w-1/2" : undefined}>
-          <label htmlFor="prezzo_max" className={labelCls}>Prezzo max (€)</label>
-          <input
-            id="prezzo_max"
-            name="prezzo_max"
-            type="number"
-            min="0"
-            step="0.01"
-            defaultValue={current.prezzoMax ?? ""}
-            placeholder="…"
-            className={selectCls}
-          />
-        </div>
-      </div>
 
       <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-600">
         <input

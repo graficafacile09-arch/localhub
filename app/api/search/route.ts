@@ -12,11 +12,9 @@
  *     sottocategoria?: string,
  *     marca?: string,
  *     colore?: string,
- *     prezzoMin?: number,
- *     prezzoMax?: number,
  *     soloDisponibili?: boolean,
  *     filtriCatalogo?: Record<string, string>,
- *     ordina?: "rilevanza" | "prezzo_asc" | "prezzo_desc" | "novita",
+ *     ordina?: "rilevanza" | "novita",
  *     pagina?: number,
  *     perPagina?: number,
  *     // Riservati (Brain), oggi ignorati
@@ -74,11 +72,6 @@ export async function POST(request: Request) {
     if (typeof body.colore === "string" && body.colore.trim()) {
       options.colore = body.colore.trim();
     }
-
-    const prezzoMin = parseNum(body.prezzoMin);
-    const prezzoMax = parseNum(body.prezzoMax);
-    if (prezzoMin !== undefined && prezzoMin > 0) options.prezzoMin = prezzoMin;
-    if (prezzoMax !== undefined && prezzoMax > 0) options.prezzoMax = prezzoMax;
 
     if (body.soloDisponibili === true) options.soloDisponibili = true;
 

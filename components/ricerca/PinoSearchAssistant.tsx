@@ -34,10 +34,6 @@ function suggerimento(query: string, positivo: boolean, totalResults: number): s
     return "Posso aiutarti a restringere la ricerca alla zona che ti interessa.";
   }
 
-  if (/sotto|meno di|massimo|max |budget|prezzo|economico|economica|€/.test(q)) {
-    return "Posso aiutarti a restringere i risultati in base al prezzo.";
-  }
-
   return "Posso aiutarti a capire quali risultati sono più pertinenti per quello che cerchi.";
 }
 

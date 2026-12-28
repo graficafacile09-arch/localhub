@@ -109,8 +109,6 @@ export async function search(
       opts.sottocategoria?.trim() ||
       opts.marca?.trim() ||
       opts.colore?.trim() ||
-      (opts.prezzoMin !== undefined && opts.prezzoMin > 0) ||
-      (opts.prezzoMax !== undefined && opts.prezzoMax > 0) ||
       opts.soloDisponibili ||
       (opts.filtriCatalogo && Object.keys(opts.filtriCatalogo).length > 0) ||
       (opts.ordina !== undefined && opts.ordina !== "rilevanza")
@@ -150,8 +148,6 @@ export async function search(
       sottocategoria: opts.sottocategoria,
       marca: opts.marca,
       colore: opts.colore,
-      prezzoMin: opts.prezzoMin,
-      prezzoMax: opts.prezzoMax,
       soloDisponibili: opts.soloDisponibili,
       filtriCatalogo: opts.filtriCatalogo,
       ordina,

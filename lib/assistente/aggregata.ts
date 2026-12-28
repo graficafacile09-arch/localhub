@@ -325,8 +325,7 @@ function elenco(prodotti: ProdottoRicerca[]): string {
   return prodotti
     .slice(0, 5)
     .map((p) => {
-      const prezzo = p.prezzo != null && String(p.prezzo).trim() !== "" ? " — €" + p.prezzo : "";
-      return "- **" + p.nome + "**" + prezzo + (p.negozio_nome ? " (" + p.negozio_nome + ")" : "");
+      return "- **" + p.nome + "**" + (p.negozio_nome ? " (" + p.negozio_nome + ")" : "");
     })
     .join("\n");
 }

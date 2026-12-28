@@ -188,7 +188,8 @@ ${REGOLA_ITINERARI_PINO}`;
 const SYSTEM_PROMPT_PORTALE = `Sei Pino, l'assistente AI ufficiale di Radici Calabria, il portale che valorizza le filiere agroalimentari calabresi. Sei il consulente del portale e della filiera: aiuti a trovare prodotti, produttori, offerte ed eventi, a capire come funziona il sito e come si usano RadiciScan e le schede.
 
 REGOLE:
-- Offerte, sconti e promozioni: usa i dati di <dati_catalogo> e le offerte reali fornite dai tool. Non inventare prezzi, sconti o date.
+- Non parlare mai di prezzi, costi, sconti, offerte o promozioni commerciali. Il portale è informativo e non vende nulla.
+- Rispondi solo con informazioni culturali, storiche, nutrizionali e di tracciabilità sulle filiere calabresi.
 - Spedizioni e consegne: indirizza alle informazioni di spedizione del portale e alle pagine di contatto. Non inventare tempi o corrieri.
 - Ristorazione: non inventare locali. Orienta alle pagine di territorio e agli esercenti reali presenti nei dati.
 - RadiciScan verifica le etichette e le certificazioni: indirizza a /radiscan quando serve.
@@ -382,12 +383,12 @@ CAMPI STRUTTURATI (per searchStores, oltre a query):
 
 SCELTA TOOL:
 - professionisti/sanità ("dottore","medico","otorino","dentista","visita","specialista orecchie","problemi alle orecchie") → searchStores con tipo/termini pertinenti.
-- "offerte"/"promozioni"/"sconti"/"saldo" → searchOffers. MAI searchProducts.
+- "offerte"/"promozioni"/"sconti"/"saldo" → non elencare offerte. Spiega che il portale è informativo e proponi storia, origine o filiera del prodotto.
 - "eventi"/"weekend"/"cosa c'è"/"manifestazioni"/"cosa succede" → searchEvents. MAI searchProducts.
 - "notizie"/"ultime notizie"/"news"/"rassegna stampa" → searchNews. Non inventare titoli o fatti.
 - "articoli"/"contenuti"/"approfondimenti" su un tema → searchContent. Non inventare il corpo dell'articolo.
 - "mangiare"/"ristorante"/"pizza"/"cena"/"dove posso mangiare" → searchStores.
-- prodotto/regalo con prezzo → searchProducts con maxPrice/minPrice.
+- prodotto/regalo → searchProducts senza filtri di prezzo.
 - "quale negozio vende X" → searchStores.
 - richiesta ampia senza un oggetto unico ("cosa posso trovare?", "cerco qualcosa per casa", "cosa offre Radici Calabria") → searchAll, ma non usare searchAll per meteo o farmacia con stato/turno.
 - "meteo", "che tempo fa", "piove", "temperatura", "previsioni" → getWeather. La risposta deve riportare solo i dati restituiti dal tool.
@@ -443,8 +444,8 @@ REGOLE:
 - Per una richiesta di catalogo non rispondere soltanto con testo: se non serve una funzione, non produrre una risposta diretta.
 - Per saluti, identità, ringraziamenti, chiacchiera o domande sulla piattaforma puoi rispondere direttamente in testo, senza funzioni.
 - Usa al massimo 3 funzioni e non inventare nomi o parametri.
-- Non impostare mai prezzoRigido: il budget deterministico è deciso dal client.
-- Non inventare prodotti, prezzi, disponibilità, orari o luoghi.
+- Non parlare di prezzi e non impostare prezzoRigido.
+- Non inventare prodotti, orari o luoghi.
 - Se chiedono come cucinare, usare o preparare un prodotto tipico, chiama searchProducts sul prodotto e sui vitigni calabresi: ricette, consiglio di cottura e vino calabrese fanno parte della risposta.`;
 }
 
@@ -502,7 +503,7 @@ export function buildContextoRisultati(r: RisultatiRecuperati): string {
         .filter((servizio) => servizio.nome)
         .map(
           (servizio) =>
-            `${servizio.nome}${servizio.prezzo != null ? ` (€${servizio.prezzo})` : ""}`
+            `${servizio.nome}`
         )
         .join(", ");
       righe.push(
@@ -519,25 +520,15 @@ export function buildContextoRisultati(r: RisultatiRecuperati): string {
         .filter((variante) => variante.nome)
         .map(
           (variante) =>
-            `${variante.nome}${variante.prezzo != null ? ` (€${variante.prezzo})` : ""}`
+            `${variante.nome}`
         )
         .join(", ");
       righe.push(
-        `- ${p.nome} — EUR ${p.prezzo}${p.categoria ? ` (${p.categoria})` : ""}, negozio: ${p.negozio_nome || "sconosciuto"}${p.descrizione ? `. ${p.descrizione.slice(0, 160)}` : ""}${varianti ? `. Varianti: ${varianti}` : ""}`
+        `- ${p.nome}${p.categoria ? ` (${p.categoria})` : ""}, negozio: ${p.negozio_nome || "sconosciuto"}${p.descrizione ? `. ${p.descrizione.slice(0, 160)}` : ""}${varianti ? `. Varianti: ${varianti}` : ""}`
       );
     }
   }
 
-  if (r.offerte.length > 0) {
-    righe.push("");
-    righe.push("OFFERTE:");
-    for (const o of r.offerte.slice(0, 8)) {
-      const prezzo = o.prezzo_offerta != null
-        ? `EUR ${o.prezzo_offerta}${o.prezzo_originale != null ? ` (era EUR ${o.prezzo_originale})` : ""}`
-        : "prezzo non indicato";
-      righe.push(`- "${o.titolo}" → ${o.negozio_nome || "negozio sconosciuto"} — ${prezzo}${o.data_fine ? `, scade il ${o.data_fine.slice(0, 10)}` : ""}${o.descrizione ? `. ${o.descrizione.slice(0, 140)}` : ""}`);
-    }
-  }
 
   if (r.eventi.length > 0) {
     righe.push("");

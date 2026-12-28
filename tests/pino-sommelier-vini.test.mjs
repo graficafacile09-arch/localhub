@@ -193,7 +193,7 @@ test("la risposta dedicata mostra le etichette reali del catalogo", () => {
   ]);
   assert.ok(risposta);
   assert.match(risposta, /\[Vino Magliocco del Pollino\]\(\/prodotto\/magliocco-pollino\)/);
-  assert.match(risposta, /€14,90/);
+  assert.doesNotMatch(risposta, /€/);
   assert.match(risposta, /Enoteca del Pollino/);
   assert.equal(risposta.includes("Marmellone"), false);
 });

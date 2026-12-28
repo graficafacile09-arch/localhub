@@ -67,8 +67,6 @@ test.describe("S1 — validazione dei ToolParams", () => {
       citta: "Castrovillari",
       esclusioni: ["glutine", "GLUTINE"],
       escludiNomi: ["Taralli calabresi"],
-      minPrice: "1.5",
-      maxPrice: 12,
       limit: 999,
       apertiOra: true,
     });
@@ -80,8 +78,6 @@ test.describe("S1 — validazione dei ToolParams", () => {
       citta: "Castrovillari",
       esclusioni: ["glutine"],
       escludiNomi: ["Taralli calabresi"],
-      minPrice: 1.5,
-      maxPrice: 12,
       limit: 20,
       apertiOra: true,
     });
@@ -136,12 +132,13 @@ test.describe("S1 — validazione dei ToolParams", () => {
       apertiOra: "sì",
     });
 
-    // Lo zero è un tetto esplicito valido e non viene scartato.
-    expect(vincoli.params).toEqual({ minPrice: 0 });
-    expect(validaToolParams("searchProducts", { maxPrice: 0 }).params).toEqual({ maxPrice: 0 });
+    // Il portale non filtra per prezzo: i campi prezzo non sono ammessi.
+    expect(vincoli.params).toEqual({});
+    expect(validaToolParams("searchProducts", { maxPrice: 0 }).params).toEqual({});
     expect(vincoli.problemi).toEqual(
       expect.arrayContaining([
-        "maxPrice_non_valido",
+        "chiave_non_ammessa:minPrice",
+        "chiave_non_ammessa:maxPrice",
         "limit_non_valido",
         "apertiOra_non_valido",
       ])
@@ -161,12 +158,12 @@ test.describe("S1 — validazione dei ToolParams", () => {
     ]);
   });
 
-  test("fascia di prezzo invertita: normalizzata senza perdere i limiti", () => {
+  test("i campi prezzo non entrano nel contratto dei prodotti", () => {
     const esito = validaToolParams("searchProducts", { minPrice: 30, maxPrice: 5 });
-    expect(esito.params.minPrice).toBe(5);
-    expect(esito.params.maxPrice).toBe(30);
-    expect(esito.problemi).toContain("fascia_prezzo_normalizzata");
-    expect(esito.problemi).not.toContain("fascia_prezzo_incoerente");
+    expect(esito.params).toEqual({});
+    expect(esito.problemi).toEqual(
+      expect.arrayContaining(["chiave_non_ammessa:minPrice", "chiave_non_ammessa:maxPrice"])
+    );
   });
 
   test("input che non è un oggetto produce parametri vuoti", () => {
@@ -361,12 +358,11 @@ test.describe("S1 — risultati e comportamento conservati", () => {
     });
     expect(esito.params).toEqual({
       esclusioni: ["alcolica"],
-      maxPrice: 5,
       escludiNomi: ["Birra Moretti"],
       citta: "Castrovillari",
       apertiOra: true,
     });
-    expect(esito.params.minPrice).toBeUndefined();
+    expect(esito.params.maxPrice).toBeUndefined();
   });
 });
 
@@ -409,7 +405,7 @@ test.describe("S1-A — contratti per strumento", () => {
       ],
       searchProducts: [
         "query", "limit", "categoria", "citta", "esclusioni",
-        "colori", "materiali", "escludiNomi", "minPrice", "maxPrice", "prezzoRigido", "apertiOra",
+        "colori", "materiali", "escludiNomi", "apertiOra",
       ],
       searchOffers: ["query", "limit"],
       searchEvents: ["query", "limit"],
@@ -417,15 +413,14 @@ test.describe("S1-A — contratti per strumento", () => {
       searchContent: ["query", "limit"],
       searchAll: [
         "query", "limit", "categoria", "tipo", "servizio", "citta",
-        "termini", "esclusioni", "colori", "materiali", "escludiNomi", "minPrice",
-        "maxPrice", "prezzoRigido", "apertiOra",
+        "termini", "esclusioni", "colori", "materiali", "escludiNomi", "apertiOra",
       ],
       getCategories: [],
       getWeather: [],
       searchPharmacies: ["stato", "limit"],
       searchGiftCategories: [
         "query", "limit", "termini", "categoria", "citta", "esclusioni", "colori",
-        "materiali", "escludiNomi", "minPrice", "maxPrice", "prezzoRigido", "apertiOra",
+        "materiali", "escludiNomi", "apertiOra",
       ],
     };
 
@@ -455,7 +450,10 @@ test.describe("S1-A — contratti per strumento", () => {
       limit: 4,
     });
 
-    expect(esito.problemi).toEqual([]);
+    // I campi prezzo non sono più ammessi: vengono scartati e segnalati.
+    expect(esito.problemi).toEqual(
+      expect.arrayContaining(["chiave_non_ammessa:minPrice", "chiave_non_ammessa:maxPrice"])
+    );
     expect(esito.params).toEqual({
       query: "regalo",
       termini: ["orologio"],
@@ -467,8 +465,6 @@ test.describe("S1-A — contratti per strumento", () => {
       colori: ["nero"],
       materiali: ["pelle"],
       escludiNomi: ["Cintura"],
-      minPrice: 10,
-      maxPrice: 100,
       apertiOra: true,
       limit: 4,
     });
@@ -545,18 +541,12 @@ test.describe("S1-A — query di offerte ed eventi", () => {
 
 // ─── prezzoRigido: contratto e filtro di sicurezza ──────────────────────────
 test.describe("S1 — budget vincolante", () => {
-  test("prezzoRigido è ammesso solo dagli strumenti di catalogo", () => {
+  test("prezzoRigido non è più ammesso da nessuno strumento", () => {
     for (const strumento of ["searchProducts", "searchAll", "searchGiftCategories"] as const) {
       const esito = validaToolParams(strumento, { prezzoRigido: true });
-      expect(esito.params.prezzoRigido, strumento).toBe(true);
-      expect(esito.problemi, strumento).not.toContain("chiave_non_ammessa:prezzoRigido");
+      expect(esito.params.prezzoRigido, strumento).toBeUndefined();
+      expect(esito.problemi, strumento).toContain("chiave_non_ammessa:prezzoRigido");
     }
-    const negozi = validaToolParams("searchStores", { prezzoRigido: true });
-    expect(negozi.params.prezzoRigido).toBeUndefined();
-    expect(negozi.problemi).toContain("chiave_non_ammessa:prezzoRigido");
-    expect(validaToolParams("searchProducts", { prezzoRigido: "sì" }).problemi).toContain(
-      "prezzoRigido_non_valido"
-    );
   });
 
   test("il filtro rigido scarta prezzi mancanti, zero, negativi e fuori fascia", () => {

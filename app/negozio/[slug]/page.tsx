@@ -85,8 +85,6 @@ export default async function PaginaNegozio({
   const sottocategoria = get("sottocategoria").trim();
   const marca = get("marca").trim();
   const colore = get("colore").trim();
-  const prezzoMin = parseNum(get("prezzo_min"));
-  const prezzoMax = parseNum(get("prezzo_max"));
   const soloDisponibili = get("disponibile") === "1";
   const ordina: OrdinamentoProdottiPubblici = isOrdinamentoProdottiPubblici(get("ordina"))
     ? (get("ordina") as OrdinamentoProdottiPubblici)
@@ -118,8 +116,6 @@ export default async function PaginaNegozio({
       sottocategoria: sottocategoria || undefined,
       marca: marca || undefined,
       colore: colore || undefined,
-      prezzoMin,
-      prezzoMax,
       soloDisponibili: soloDisponibili || undefined,
       ordina,
       pagina,
@@ -415,8 +411,6 @@ export default async function PaginaNegozio({
                 sottocategoria: sottocategoria || undefined,
                 marca: marca || undefined,
                 colore: colore || undefined,
-                prezzoMin: prezzoMin !== undefined ? String(prezzoMin) : undefined,
-                prezzoMax: prezzoMax !== undefined ? String(prezzoMax) : undefined,
                 soloDisponibili: soloDisponibili || undefined,
               }}
               disponibili={filtriDisponibili}
@@ -436,8 +430,6 @@ export default async function PaginaNegozio({
                   sottocategoria: sottocategoria || undefined,
                   marca: marca || undefined,
                   colore: colore || undefined,
-                  prezzoMin: prezzoMin !== undefined ? String(prezzoMin) : undefined,
-                  prezzoMax: prezzoMax !== undefined ? String(prezzoMax) : undefined,
                   soloDisponibili: soloDisponibili || undefined,
                 }}
                 disponibili={filtriDisponibili}
@@ -474,7 +466,7 @@ export default async function PaginaNegozio({
           ) : (
             <div className="rounded-xl border border-slate-100 bg-white p-4 text-center">
               <p className="text-xs text-slate-400">
-                {qCatalogo || sottocategoria || marca || colore || prezzoMin !== undefined || prezzoMax !== undefined || soloDisponibili
+                {qCatalogo || sottocategoria || marca || colore || soloDisponibili
                   ? "Nessun prodotto trovato con questi filtri."
                   : "Nessun prodotto pubblicato. Torna a trovarci presto!"}
               </p>
@@ -488,8 +480,6 @@ export default async function PaginaNegozio({
               sottocategoria: sottocategoria || undefined,
               marca: marca || undefined,
               colore: colore || undefined,
-              prezzo_min: prezzoMin !== undefined ? String(prezzoMin) : undefined,
-              prezzo_max: prezzoMax !== undefined ? String(prezzoMax) : undefined,
               disponibile: soloDisponibili ? "1" : undefined,
               ordina: ordina === "rilevanza" ? undefined : ordina,
             }}

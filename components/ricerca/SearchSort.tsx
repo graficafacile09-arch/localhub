@@ -7,8 +7,6 @@ import type { OrdinamentoProdottiPubblici } from "@/lib/negozi";
 const OPZIONI: { value: OrdinamentoProdottiPubblici; label: string }[] = [
   { value: "rilevanza", label: "Rilevanza" },
   { value: "novita", label: "Più recenti" },
-  { value: "prezzo_asc", label: "Prezzo crescente" },
-  { value: "prezzo_desc", label: "Prezzo decrescente" },
 ];
 
 type Props = {

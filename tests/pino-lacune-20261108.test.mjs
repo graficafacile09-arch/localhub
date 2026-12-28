@@ -91,8 +91,9 @@ test("varianti e servizi entrano nel contesto finale", () => {
     farmacie: [],
   });
 
-  assert.match(contesto, /Servizi: Taglio \(€18\)/);
-  assert.match(contesto, /Varianti: Bottiglia 33 cl \(€3\), Bottiglia 66 cl \(€5\)/);
+  assert.match(contesto, /Servizi: Taglio/);
+  assert.match(contesto, /Varianti: Bottiglia 33 cl, Bottiglia 66 cl/);
+  assert.doesNotMatch(contesto, /€/);
 });
 
 test("risposta varianti: elenca le varianti reali o dichiara che non ce ne sono", () => {
