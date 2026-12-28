@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { TERRITORI_ORDINATI } from "@/lib/territori";
-import type { ProdottoCardTerritorio } from "@/lib/territori-prodotti";
+import { TERRITORI_ORDINATI, type Territorio } from "@/lib/territori";
+import {
+  DICITURA_COMPRENSORIO_SNAI,
+  PRODOTTI_COMPRENSORIO_SNAI,
+  type ProdottoCardTerritorio,
+} from "@/lib/territori-prodotti";
 import ProdottoTerritorioCard from "@/components/territorio/ProdottoTerritorioCard";
 import RaccontoTerritorio from "@/components/territorio/RaccontoTerritorio";
 import { chiavePreferito } from "@/lib/cliente/favorites";
@@ -10,6 +14,12 @@ type Props = {
   /** Prodotti di tutti i territori, letti in un'unica query dal catalogo. */
   prodotti: ProdottoCardTerritorio[];
   statoPreferiti?: { autenticato: boolean; chiavi: Set<string> };
+  /** Comuni da mostrare, nell'ordine dato. Di default tutti i territori. */
+  territori?: Territorio[];
+  /** Intestazione "Territorio" in cima (solo homepage). */
+  conIntestazione?: boolean;
+  /** Suffisso del link alla scheda, per esempio "?from=snai". */
+  suffissoScheda?: string;
 };
 
 /**
@@ -26,15 +36,22 @@ type Props = {
  * e ombra leggera (radius-lg, --shadow-card), CTA gialla per l'azione
  * principale e nessun blu di riempimento sopra la fotografia.
  */
-export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
+export default function TerritorioScroll({
+  prodotti,
+  statoPreferiti,
+  territori = TERRITORI_ORDINATI,
+  conIntestazione = true,
+  suffissoScheda = "",
+}: Props) {
   const perSlug = new Map(prodotti.map((prodotto) => [String(prodotto.slug), prodotto]));
 
   return (
     <section
-      id="territorio"
-      aria-labelledby="titolo-territorio-home"
+      id={conIntestazione ? "territorio" : undefined}
+      aria-labelledby={conIntestazione ? "titolo-territorio-home" : undefined}
       className="mx-auto max-w-[1800px] scroll-mt-24 px-4 pt-10 md:px-6 md:pt-14"
     >
+      {conIntestazione && (
       <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div className="min-w-0">
           <p className="section-label flex items-center gap-1.5 font-black text-slate-700">
@@ -60,9 +77,14 @@ export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
         </Link>
       </div>
 
+      )}
+
       <div className="grid gap-4 md:gap-6" role="list" aria-label="Territori di Radici Calabria">
-        {TERRITORI_ORDINATI.map((territorio) => {
-          const prodottiTerritorio = territorio.prodotti
+        {territori.map((territorio) => {
+          // Comuni senza prodotti propri: stesse card del comprensorio SNAI.
+          const prodottiSorgente =
+            territorio.prodotti.length > 0 ? territorio.prodotti : PRODOTTI_COMPRENSORIO_SNAI;
+          const prodottiTerritorio = prodottiSorgente
             .map((prodotto) => perSlug.get(prodotto.slug))
             .filter((prodotto): prodotto is ProdottoCardTerritorio => Boolean(prodotto));
 
@@ -108,7 +130,7 @@ export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
                     </div>
 
                     <Link
-                      href={`/territorio/${territorio.slug}`}
+                      href={`/territorio/${territorio.slug}${suffissoScheda}`}
                       className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-gold px-3.5 py-2 text-xs font-black text-forest-deep shadow-[0_4px_14px_-4px_rgba(213,168,58,0.45)] transition hover:bg-[#c1962f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-soft focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
                     >
                       Apri la scheda completa
@@ -122,7 +144,10 @@ export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
                   aria-label={`Prodotti di ${territorio.nome}`}
                   className="flex flex-col border-t border-slate-100 p-3 sm:p-4 lg:border-l lg:border-t-0"
                 >
-                  {prodottiTerritorio.length > 0 ? (
+                  {territorio.prodotti.length === 0 && prodottiTerritorio.length > 0 && (
+                    <p className="mb-2 text-xs text-slate-500">{DICITURA_COMPRENSORIO_SNAI}</p>
+                  )}
+                  {prodottiTerritorio.length > 0 && (
                     <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                       {prodottiTerritorio.map((prodotto) => {
                         const prodottoId = String(prodotto.id);
@@ -144,10 +169,6 @@ export default function TerritorioScroll({ prodotti, statoPreferiti }: Props) {
                           />
                         );
                       })}
-                    </div>
-                  ) : (
-                    <div className="flex flex-1 items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-5 text-center text-sm text-slate-600">
-                      I prodotti di {territorio.nome} non sono disponibili in questo momento.
                     </div>
                   )}
                 </section>

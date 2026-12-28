@@ -21,7 +21,7 @@ import HomepageProductSwipeReveal from "@/components/home/HomepageProductSwipeRe
 import TerritorioScroll from "@/components/home/TerritorioScroll";
 import ScopriFilieraHeroButton from "@/components/home/ScopriFilieraHeroButton";
 import { TERRITORI } from "@/lib/territori";
-import { getProdottiTerritorio } from "@/lib/territori-prodotti";
+import { getProdottiTerritorio, PRODOTTI_COMPRENSORIO_SNAI } from "@/lib/territori-prodotti";
 import { raggruppaProdottiPerFiliera } from "@/lib/filiere-prodotti";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
 
@@ -100,7 +100,10 @@ const getDatiCatalogoHomepage = unstable_cache(
       getProdottiTipici(60),
       // Prodotti di tutti i territori in una sola query: servono alle schede
       // aperte della fascia Territorio in homepage.
-      getProdottiTerritorio(TERRITORI.flatMap((territorio) => territorio.prodotti)),
+      getProdottiTerritorio([
+        ...TERRITORI.flatMap((territorio) => territorio.prodotti),
+        ...PRODOTTI_COMPRENSORIO_SNAI,
+      ]),
     ]);
     return { negozi, prodottiCatalogo, prodottiTipici, prodottiTerritori };
   },

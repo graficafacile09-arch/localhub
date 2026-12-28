@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import Header from "@/components/Header/Header";
 import IntestazionePagina from "@/components/editoriale/IntestazionePagina";
+import TerritorioScroll from "@/components/home/TerritorioScroll";
 import { getSiteUrl } from "@/lib/site";
-import { getTerritorio } from "@/lib/territori";
+import { getTerritorio, type Territorio } from "@/lib/territori";
+import {
+  getProdottiTerritorio,
+  PRODOTTI_COMPRENSORIO_SNAI,
+  type ProdottoCardTerritorio,
+} from "@/lib/territori-prodotti";
 
 export const metadata: Metadata = {
   // Il layout aggiunge già "| Radici Calabria" (template "%s | nome sito").
@@ -36,10 +41,16 @@ const COMUNI_COLLEGATI = [
   "verbicaro",
 ];
 
-export default function AreaSnaiComuniPage() {
+export default async function AreaSnaiComuniPage() {
   const collegati = COMUNI_COLLEGATI.map((slug) => getTerritorio(slug)).filter(
-    (t): t is NonNullable<ReturnType<typeof getTerritorio>> => Boolean(t),
+    (t): t is Territorio => Boolean(t),
   );
+
+  // Prodotti propri dei Comuni, più le produzioni del comprensorio per i Comuni senza prodotti.
+  const prodotti: ProdottoCardTerritorio[] = await getProdottiTerritorio([
+    ...collegati.flatMap((t) => t.prodotti),
+    ...PRODOTTI_COMPRENSORIO_SNAI,
+  ]);
 
   return (
     <main className="rd-pagina min-h-screen">
@@ -54,58 +65,13 @@ export default function AreaSnaiComuniPage() {
       />
 
       <div className="rd-guscio py-8 md:py-12">
-        {/* Stessa scheda, stessa griglia e stesso markup della pagina /territorio */}
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {collegati.map((comune) => (
-            <li key={comune.slug}>
-              <Link href={`/territorio/${comune.slug}?from=snai`} className="rd-scheda group h-full">
-                {/* Fotografia del territorio, stessa resa della fascia in homepage */}
-                <span className="relative isolate flex h-40 w-full items-end overflow-hidden bg-slate-900 sm:h-44">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={comune.immagine.src}
-                    alt={comune.immagine.alt}
-                    loading="lazy"
-                    className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-300 motion-safe:group-hover:scale-105"
-                  />
-                  {/* Velo SOLO dietro il testo in basso: la parte alta della foto resta libera */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 -z-10 bg-[linear-gradient(to_top,rgba(2,6,23,0.92)_0%,rgba(2,6,23,0.62)_42%,transparent_78%)]"
-                  />
-
-                  <span className="block p-3">
-                    {comune.badge && (
-                      <span
-                        className={`mb-2 inline-flex w-fit max-w-full cursor-default items-center rounded-full px-3 py-1 text-xs font-bold leading-tight shadow-sm ${comune.badge.capofila ? "bg-[#d5a83a] text-[#1b3624]" : "bg-[#f5efe6] text-[#1b3624]"}`}
-                      >
-                        {comune.badge.capofila ? "Capofila" : comune.badge.testo}
-                      </span>
-                    )}
-                    <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-white/85">
-                      <MapPin className="h-3.5 w-3.5" aria-hidden />
-                      {comune.gruppo}
-                    </span>
-                    {/* Nome del luogo nella forma gialla già usata nel sito */}
-                    <span className="mt-2 flex w-fit max-w-full items-center rounded-lg bg-[#d5a83a] px-2.5 py-1 text-base font-black leading-tight tracking-tight text-[#1b3624] shadow-sm sm:text-lg">
-                      {comune.nome}
-                    </span>
-                  </span>
-                </span>
-
-                <span className="flex flex-1 flex-col justify-between p-4">
-                  <span className="block text-sm leading-6 text-[#57534e]">
-                    {comune.sommario}
-                  </span>
-                  <span className="rd-link-freccia mt-4">
-                    Apri la scheda completa
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {/* Stessa scheda aperta della fascia Territorio in homepage, con i prodotti sotto ogni Comune */}
+        <TerritorioScroll
+          prodotti={prodotti}
+          territori={collegati}
+          conIntestazione={false}
+          suffissoScheda="?from=snai"
+        />
       </div>
     </main>
   );
