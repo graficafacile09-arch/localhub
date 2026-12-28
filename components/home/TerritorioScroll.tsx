@@ -2,8 +2,7 @@ import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
 import { TERRITORI_ORDINATI, type Territorio } from "@/lib/territori";
 import {
-  DICITURA_COMPRENSORIO_SNAI,
-  PRODOTTI_COMPRENSORIO_SNAI,
+  getProdottiComune,
   type ProdottoCardTerritorio,
 } from "@/lib/territori-prodotti";
 import ProdottoTerritorioCard from "@/components/territorio/ProdottoTerritorioCard";
@@ -81,9 +80,8 @@ export default function TerritorioScroll({
 
       <div className="grid gap-4 md:gap-6" role="list" aria-label="Territori di Radici Calabria">
         {territori.map((territorio) => {
-          // Comuni senza prodotti propri: stesse card del comprensorio SNAI.
-          const prodottiSorgente =
-            territorio.prodotti.length > 0 ? territorio.prodotti : PRODOTTI_COMPRENSORIO_SNAI;
+          // Prodotti della filiera locale del Comune (mappa in lib/territori-prodotti.ts).
+          const prodottiSorgente = getProdottiComune(territorio.slug, territorio.prodotti);
           const prodottiTerritorio = prodottiSorgente
             .map((prodotto) => perSlug.get(prodotto.slug))
             .filter((prodotto): prodotto is ProdottoCardTerritorio => Boolean(prodotto));
@@ -144,9 +142,6 @@ export default function TerritorioScroll({
                   aria-label={`Prodotti di ${territorio.nome}`}
                   className="flex flex-col border-t border-slate-100 p-3 sm:p-4 lg:border-l lg:border-t-0"
                 >
-                  {territorio.prodotti.length === 0 && prodottiTerritorio.length > 0 && (
-                    <p className="mb-2 text-xs text-slate-500">{DICITURA_COMPRENSORIO_SNAI}</p>
-                  )}
                   {prodottiTerritorio.length > 0 && (
                     <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                       {prodottiTerritorio.map((prodotto) => {

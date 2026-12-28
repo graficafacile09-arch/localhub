@@ -880,7 +880,12 @@ export const TERRITORI: Territorio[] = [
       "La cucina arbëreshë unisce pane cotto nel forno a legna, formaggi di capra, salumi e dolci di miele e noci; il vino locale accompagna i piatti delle feste. Le Gole del Raganello restano il confine naturale di un'agricoltura di montagna che resiste con fatica.",
     ],
     riconoscimenti: [],
-    prodotti: [],
+    prodotti: [
+      { slug: "fagiolo-poverello", riconoscimento: null },
+      { slug: "cacioricotta-pollino", riconoscimento: "PAT" },
+      { slug: "dop-salsiccia-calabria", riconoscimento: "DOP" },
+      { slug: "noci-del-pollino", riconoscimento: null },
+    ],
     immagine: {
       src: "/territorio/pollino.jpg",
       alt: "Veduta del Parco Nazionale del Pollino",

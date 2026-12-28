@@ -7,7 +7,7 @@ import { getSiteUrl } from "@/lib/site";
 import { getTerritorio, type Territorio } from "@/lib/territori";
 import {
   getProdottiTerritorio,
-  PRODOTTI_COMPRENSORIO_SNAI,
+  SLUG_PRODOTTI_COMUNI_SNAI,
   type ProdottoCardTerritorio,
 } from "@/lib/territori-prodotti";
 
@@ -46,10 +46,10 @@ export default async function AreaSnaiComuniPage() {
     (t): t is Territorio => Boolean(t),
   );
 
-  // Prodotti propri dei Comuni, più le produzioni del comprensorio per i Comuni senza prodotti.
+  // Prodotti della filiera locale di ciascuno dei 18 Comuni.
   const prodotti: ProdottoCardTerritorio[] = await getProdottiTerritorio([
     ...collegati.flatMap((t) => t.prodotti),
-    ...PRODOTTI_COMPRENSORIO_SNAI,
+    ...SLUG_PRODOTTI_COMUNI_SNAI.map((slug) => ({ slug, riconoscimento: null })),
   ]);
 
   return (

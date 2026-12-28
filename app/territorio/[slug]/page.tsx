@@ -12,11 +12,7 @@ import {
   SLUG_TERRITORI,
   TERRITORI,
 } from "@/lib/territori";
-import {
-  DICITURA_COMPRENSORIO_SNAI,
-  PRODOTTI_COMPRENSORIO_SNAI,
-  getProdottiTerritorio,
-} from "@/lib/territori-prodotti";
+import { getProdottiComune, getProdottiTerritorio } from "@/lib/territori-prodotti";
 import { getSiteUrl } from "@/lib/site";
 import { breadcrumbList, jsonLdSerializzato } from "@/lib/seo/jsonld";
 
@@ -68,8 +64,8 @@ export default async function TerritorioDettaglioPage({ params, searchParams }: 
   const territorio = getTerritorio(slug);
   if (!territorio) notFound();
 
-  // Comuni senza prodotti propri: stesse card del comprensorio SNAI.
-  const sorgenteProdotti = territorio.prodotti.length > 0 ? territorio.prodotti : PRODOTTI_COMPRENSORIO_SNAI;
+  // Prodotti della filiera locale del Comune (mappa in lib/territori-prodotti.ts).
+  const sorgenteProdotti = getProdottiComune(territorio.slug, territorio.prodotti);
   const prodottiCache = await getProdottiTerritorioCache(sorgenteProdotti);
 
   // Copia prima di ordinare: l'array memorizzato in cache non va mutato.
@@ -175,9 +171,6 @@ export default async function TerritorioDettaglioPage({ params, searchParams }: 
               aria-label={`Prodotti di ${territorio.nome}`}
               className="flex flex-col px-3 sm:px-5 lg:pl-0 lg:pr-6"
             >
-              {territorio.prodotti.length === 0 && (
-                <p className="mt-3 text-xs text-slate-500 lg:mt-0">{DICITURA_COMPRENSORIO_SNAI}</p>
-              )}
               <div className="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-0">
                 {prodotti.map((prodotto) => {
                   const prodottoId = String(prodotto.id);
