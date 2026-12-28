@@ -1,5 +1,16 @@
 import { createAdminSupabaseClient } from "./supabase/admin";
 import type { ProdottoTerritorio } from "./territori";
+
+/** Produzioni del comprensorio SNAI Pollino – Alto Tirreno, già nel catalogo. Usate dove un Comune non ha prodotti propri. */
+export const PRODOTTI_COMPRENSORIO_SNAI: ProdottoTerritorio[] = [
+  { slug: "olio-evo-pollino", riconoscimento: null },
+  { slug: "pecorino-pollino-pat", riconoscimento: "PAT" },
+  { slug: "soppressata-del-pollino", riconoscimento: null },
+  { slug: "miele-castagno-pollino", riconoscimento: null },
+];
+
+export const DICITURA_COMPRENSORIO_SNAI =
+  "Filiere e produzioni certificate del comprensorio SNAI Pollino – Alto Tirreno presenti sul territorio.";
 import { isDemoPubblico } from "@/lib/demo-pubblico";
 
 /**
