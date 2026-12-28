@@ -175,7 +175,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
               className={`incitta-public-nav-label ${
                 marchio
                   ? "whitespace-nowrap text-[9px] font-semibold leading-tight tracking-tight max-sm:tracking-[-0.04em] max-[389px]:text-[8px] max-[359px]:text-[7px] sm:text-[14px] md:text-[15px] xl:text-[18px]"
-                  : "max-w-full hyphens-auto break-words text-balance text-center text-[10px] font-semibold leading-tight tracking-tight sm:whitespace-nowrap sm:text-[14px] md:text-[15px] xl:text-[18px]"
+                  : "max-w-full whitespace-nowrap text-center text-[9px] font-semibold leading-tight tracking-tight max-[389px]:text-[8px] max-[359px]:text-[7px] sm:text-[14px] md:text-[15px] xl:text-[18px]"
               } ${voce.attiva ? "text-white" : "text-forest"}`}
             >
               {voce.label}
