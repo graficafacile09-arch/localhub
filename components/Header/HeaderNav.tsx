@@ -119,15 +119,6 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
       micro: null,
       attiva: pathname === "/territorio" || pathname.startsWith("/territorio/"),
     },
-    {
-      label: "Area SNAI Pollino",
-      href: "/territorio/morano-calabro",
-      icona: MapPin,
-      badge: "SNAI",
-      badgeClass: "bg-[#1E3F2B] md:px-2",
-      micro: null,
-      attiva: pathname.startsWith("/territorio/morano-calabro"),
-    },
   ];
 
   return (
