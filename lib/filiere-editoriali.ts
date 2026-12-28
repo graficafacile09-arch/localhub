@@ -258,3 +258,11 @@ export function slugFiliera(filiera: FilieraEditoriale): string {
 export function getFilieraEditoriale(slug: string): FilieraEditoriale | undefined {
   return FILIERE_EDITORIALI.find((f) => slugFiliera(f) === slug);
 }
+
+export function filieraDelProdotto(nomeProdotto: string): FilieraEditoriale | undefined {
+  const nome = nomeProdotto.trim().toLowerCase();
+  if (!nome) return undefined;
+  return FILIERE_EDITORIALI.find((f) =>
+    f.prodotti.some((p) => p.trim().toLowerCase() === nome),
+  );
+}

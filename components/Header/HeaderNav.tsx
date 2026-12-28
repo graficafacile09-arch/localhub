@@ -85,7 +85,7 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
 
   const voci: VoceNav[] = [
     { label: "Home", href: "/", icona: Home, badge: null, micro: null, attiva: pathname === "/" },
-    { label: "Aziende", href: "/negozi", icona: Store, badge: null, micro: null, attiva: pathname === "/negozi" || pathname.startsWith("/negozi/") },
+    { label: "Produttori", href: "/negozi", icona: Store, badge: null, micro: null, attiva: pathname === "/negozi" || pathname.startsWith("/negozi/") },
     {
       label: "Area SNAI",
       href: "/area-snai",
@@ -118,6 +118,15 @@ export default function HeaderNav({ overlay = false }: { overlay?: boolean } = {
       badge: null,
       micro: null,
       attiva: pathname === "/territorio" || pathname.startsWith("/territorio/"),
+    },
+    {
+      label: "Area SNAI Pollino",
+      href: "/territorio/morano-calabro",
+      icona: MapPin,
+      badge: "SNAI",
+      badgeClass: "bg-[#1E3F2B] md:px-2",
+      micro: null,
+      attiva: pathname.startsWith("/territorio/morano-calabro"),
     },
   ];
 

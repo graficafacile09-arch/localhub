@@ -1,11 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import { ShoppingBag, Store } from "lucide-react";
 import { disponibilitaReale, prodottoEsaurito } from "@/lib/prodotti-disponibilita";
 import type { VariantePubblica } from "@/lib/varianti-pubbliche";
-import AggiungiAlCarrelloButton from "@/components/carrello/AggiungiAlCarrelloButton";
 
 /**
  * Selettore varianti — pagina pubblica /prodotto/[slug] (FASE E4).
@@ -155,10 +152,6 @@ export default function ProductVariantSelector({
     setSelezioni((prev) => ({ ...prev, [chiave]: valore }));
   };
 
-  const hrefAcquista = varianteSelezionata
-    ? `/prodotto/${slug}/acquista?varianteId=${encodeURIComponent(varianteSelezionata.id)}`
-    : null;
-
   return (
     <div className="mt-4 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start md:gap-8 lg:gap-10">
       {/* Desktop: immagine a sinistra; dettagli, varianti e acquisto a destra. Mobile invariato. */}
@@ -187,9 +180,6 @@ export default function ProductVariantSelector({
             )}
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[1.9rem] font-extrabold leading-none tracking-tight text-[#1b3624] tabular-nums">
-              €{prezzoMostrato.toFixed(2)}
-            </p>
             {statoCondizione && (
               <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a8378]">
                 {statoCondizione}
@@ -266,16 +256,9 @@ export default function ProductVariantSelector({
 
         {nessunaAcquistabile && (
           <div className="mt-4 rounded-xl border border-[#e5ded0] bg-[#f4efe4] px-4 py-3 text-sm font-semibold text-[#24462f]">
-            Prodotto non disponibile.
+            Scheda non disponibile al momento.
           </div>
         )}
-
-        {/* Nota informativa (coerente con la gestione aggregata del catalogo) */}
-        <p className="mt-2 text-[11px] leading-[1.5] text-[#8a8378]">
-          Il prezzo e la disponibilità dipendono dalla variante selezionata. Per i
-          prodotti con varianti prezzo e stock del prodotto vengono aggregati
-          automaticamente dal sistema.
-        </p>
       </div>
 
       {soggettoVerificaEta ? (
@@ -285,54 +268,7 @@ export default function ProductVariantSelector({
         </div>
       ) : null}
 
-      {/* Acquista — sostituito da "Il tuo prodotto" per il venditore del
-          negozio proprietario (regola auto-acquisto, blocco anche API) */}
-      <div className="mt-4 space-y-2">
-        {eIlMioProdotto ? (
-          <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#e5ded0] bg-[#f4efe4] px-4 py-3 text-base font-bold text-[#24462f]">
-            <Store className="h-5 w-5 shrink-0" aria-hidden />
-            Il tuo prodotto
-          </div>
-        ) : (
-          <>
-            {acquistabile && hrefAcquista ? (
-              <Link
-                href={hrefAcquista}
-                className="rd-azione w-full py-3.5 text-base"
-              >
-                <ShoppingBag className="h-5 w-5" />
-                ACQUISTA
-              </Link>
-            ) : (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-[#e5ded0] px-4 py-3 text-base font-bold text-[#8a8378]"
-              >
-                <ShoppingBag className="h-5 w-5" />
-                {nessunaAcquistabile || esaurito ? "Non disponibile" : "Seleziona una variante"}
-              </button>
-            )}
 
-            {/* Aggiungi al carrello: rispetta la variante selezionata. Solo
-                snapshot UI; prezzo/stock validati server-side (F2.1/F2.2). */}
-            <AggiungiAlCarrelloButton
-              prodottoId={prodottoId}
-              varianteId={varianteSelezionata?.id ?? null}
-              nome={nome}
-              prezzo={prezzoMostrato}
-              immagine={immagineMostrata}
-              variante={varianteSelezionata?.nome ?? null}
-              negozioId={negozioId}
-              negozioNome={negozioNome}
-              slug={slug}
-              soggettoVerificaEta={soggettoVerificaEta}
-              disabled={!acquistabile}
-            />
-          </>
-        )}
-      </div>
       </div>
     </div>
   );

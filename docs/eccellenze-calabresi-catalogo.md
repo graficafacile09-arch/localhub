@@ -6,9 +6,9 @@ su 3 negozi demo:
 
 | Negozio demo | Categoria | Prodotti attuali |
 | --- | --- | --- |
-| Bottega del Pollino – DEMO | Alimentari | Cipolla Bianca di Castrovillari, Filetti di cipolla, Dolcezza di cipolla |
+| Produttori Custodi del Pollino | Alimentari | Cipolla Bianca di Castrovillari, Filetti di cipolla, Dolcezza di cipolla |
 | Terre del Pollino – DEMO | Alimentari | Miele millefiori, Miele di castagno, Olio EVO del Pollino, Magliocco del Pollino |
-| Sapori di Castrovillari – DEMO | Panificio | Ciotaredda di Castrovillari |
+| Filiera Agricola Moranese | Panificio | Ciotaredda di Castrovillari |
 
 Obiettivo: **oltre 110 prodotti nuovi** (58 etichette di vino + 53 alimentari;
 14 in tutto sono specifici del Pollino), con le denominazioni incrociate su
@@ -32,8 +32,9 @@ regionale di riferimento.
    "a base di … IGP/DOP" e si marca come *prodotto commerciale del territorio*.
 2. **Nessun logo di consorzio** su prodotti demo: il marchio DOP/IGP è usabile
    solo da chi è nella filiera certificata.
-3. **Descrizione demo esplicita** quando il negozio è demo: "prodotto
-   dimostrativo nella selezione delle eccellenze", come già avviene.
+3. **Descrizione di filiera**: ogni scheda descrive origine, comune, metodo di
+   lavorazione tradizionale, stagionalità e riconoscimento (DOP, IGP, PAT, De.Co.,
+   Presidio Slow Food). Non usare frasi generiche di vendita.
 4. **`categoria`**: i vini vanno in `Vini` (testo libero, nessun vincolo DB),
    gli alimentari restano `Alimentari`. Serve per poter filtrare in futuro,
    oggi la vetrina non filtra per categoria.
@@ -420,7 +421,7 @@ insert into public.prodotti (
 )
 select 'ciro-classico-docg-rosso', n.id,
        'Cirò Classico DOCG Rosso',
-       'Rosso da uve Gaglioppo delle colline di Cirò. Prodotto dimostrativo nella selezione delle eccellenze.',
+       'Rosso da uve Gaglioppo delle colline di Cirò. Denominazione DOCG: vinificato secondo il disciplinare, con affinamento in legno e lunga tradizione nel territorio crotonese.',
        'Vini', 19.90, true, 12, '<immagine>', 'manuale', true
 from public.negozi n where n.slug = 'demo-enoteca-pollino'
 on conflict (slug) where slug is not null do update set

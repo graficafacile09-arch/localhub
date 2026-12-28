@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Search, Sprout } from "lucide-react";
 import AccountHeaderClient from "./AccountHeaderClient";
-import HeaderCartIcon from "./HeaderCartIcon";
 import LanguageToggle from "./LanguageToggle";
 import MenuCompatto from "./MenuCompatto";
 import NavCompatta from "./NavCompatta";
@@ -70,7 +69,6 @@ export default function HeaderCompatto() {
             <Sprout className="h-[18px] w-[18px]" aria-hidden />
           </Link>
 
-          <HeaderCartIcon />
           <AccountHeaderClient />
 
           <span className="hidden lg:inline-flex">

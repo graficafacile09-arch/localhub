@@ -482,7 +482,6 @@ export default function HomepageFiliereShowcase({
                         const id = String(prodotto.id ?? prodotto.slug ?? indice);
                         const slug = String(prodotto.slug ?? id);
                         const nome = String(prodotto.nome ?? "");
-                        const prezzo = Number(prodotto.prezzo);
                         const categoria = (prodotto.categoria as string) ?? null;
                         const negozio = String(prodotto.negozio_nome ?? "").trim();
                         return (
@@ -512,11 +511,6 @@ export default function HomepageFiliereShowcase({
                                   </span>
                                 )}
                               </span>
-                              {Number.isFinite(prezzo) && (
-                                <span className="shrink-0 self-start pt-0.5 text-[12px] font-black tabular-nums text-[#24462f]">
-                                  € {prezzo.toFixed(2).replace(".", ",")}
-                                </span>
-                              )}
                             </Link>
                           </li>
                         );

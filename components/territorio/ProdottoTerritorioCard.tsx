@@ -7,7 +7,8 @@ type ProdottoTerritorioCardProps = {
   id: string;
   slug: string;
   nome: string;
-  prezzo: number;
+  /** Non più mostrato: resta per compatibilità con i chiamanti. */
+  prezzo?: number;
   descrizione?: string | null;
   categoria?: string | null;
   immagine_principale?: string | null;
@@ -21,18 +22,16 @@ type ProdottoTerritorioCardProps = {
  *
  * Stessa fonte immagine e stesso motore preferiti delle altre vetrine
  * (lib/prodotti-immagini.ts, FavoritoButton), ma impaginazione verticale
- * pulita: foto, nome, descrizione, prezzo e CTA verde verso la scheda
- * prodotto, dove si sceglie la variante e si aggiunge al carrello.
+ * pulita: foto, nome, descrizione e CTA verde verso la scheda
+ * di filiera del prodotto.
  */
 export default function ProdottoTerritorioCard({
   id,
   slug,
   nome,
-  prezzo,
   descrizione,
   categoria,
   immagine_principale,
-  haVarianti,
   preferitoAttivo,
   autenticato,
 }: ProdottoTerritorioCardProps) {
@@ -59,17 +58,14 @@ export default function ProdottoTerritorioCard({
         <p className="mt-1 line-clamp-2 min-h-8 text-[11px] leading-4 text-slate-500">
           {descrizione?.trim() ? descrizione : <span aria-hidden="true">&nbsp;</span>}
         </p>
-        <p className="mt-2 text-sm font-black text-slate-900">
-          {haVarianti ? "Da " : ""}&euro; {prezzoFormattato}
-        </p>
       </Link>
 
       <Link
         href={`/prodotto/${slug}`}
         className="mx-3 mb-3 inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-[#1f6b45] px-3 text-xs font-bold text-white transition hover:bg-[#175439] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1f6b45] focus-visible:ring-offset-2"
-        aria-label={`Aggiungi al carrello: ${nome}`}
+        aria-label={`Vedi scheda tecnica: ${nome}`}
       >
-        Aggiungi al carrello
+        Vedi scheda tecnica
       </Link>
 
       {mostraPreferiti && (

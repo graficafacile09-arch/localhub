@@ -202,18 +202,18 @@ export const DIZIONARIO_PRODOTTI: Record<string, string> = {
     "Oven-baked biscuits made with flour, in the Mani in Pasta demo selection.",
   "Taralli da forno, prodotto a base di farina nella selezione demo di Mani in Pasta.":
     "Oven-baked taralli, a flour-based product in the Mani in Pasta demo selection.",
-  "Olive schiacciate in stile calabrese, prodotto dimostrativo nella selezione delle eccellenze.":
-    "Crushed olives, Calabrian style: a demonstration product in the specialities selection.",
+  "Olive schiacciate secondo la tradizione calabrese: le olive vengono schiacciate a mano, condite con aglio, peperoncino e origano e lasciate in salamoia. Sono un contorno tipico della dispensa delle aree collinari della Calabria.":
+    "Crushed olives in the Calabrian tradition: hand-crushed, seasoned with garlic, chilli and oregano, and kept in brine. A typical side dish of the hill areas of Calabria.",
   "Pasta tradizionale calabrese, proposta nella selezione demo di Mani in Pasta.":
     "Traditional Calabrian pasta, offered in the Mani in Pasta demo selection.",
-  "Confettura di bergamotto, prodotto dimostrativo nella selezione delle eccellenze.":
-    "Bergamot jam, a demonstration product in the specialities selection.",
-  "Miele aromatizzato al bergamotto, prodotto dimostrativo nella selezione delle eccellenze.":
-    "Bergamot-flavoured honey, a demonstration product in the specialities selection.",
-  "Miele millefiori, prodotto dimostrativo nella selezione delle eccellenze.":
-    "Wildflower honey, a demonstration product in the specialities selection.",
-  "Peperone dolce essiccato, prodotto dimostrativo nella selezione delle eccellenze.":
-    "Dried sweet pepper, a demonstration product in the specialities selection.",
+  "Confettura di bergamotto ottenuta dalla buccia e dal succo del bergamotto di Reggio Calabria, agrume coltivato sulla costa dello Ionio. Il frutto è raccolto in inverno e lavorato in giornata per conservarne l'aroma.":
+    "Bergamot jam made from the peel and juice of Reggio Calabria bergamot, a citrus grown on the Ionian coast. The fruit is picked in winter and processed the same day to keep its aroma.",
+  "Miele aromatizzato al bergamotto: miele di produzione locale arricchito con essenza di bergamotto di Reggio Calabria. Il profilo agrumato accompagna formaggi freschi e dolci della tradizione.":
+    "Bergamot-flavoured honey: local honey enriched with Reggio Calabria bergamot essence. Its citrus profile pairs with fresh cheeses and traditional sweets.",
+  "Miele millefiori prodotto dalle api dei fiori dei prati e dei pascoli calabresi. La stagione di raccolta ne determina il colore e il profumo, che cambiano con la fioritura dell'anno.":
+    "Wildflower honey made by bees from the meadows and pastures of Calabria. The harvest season sets its colour and scent, which change with the year's flowering.",
+  "Peperone dolce essiccato al sole, metodo tradizionale delle famiglie calabresi. Dopo la raccolta estiva i peperoni sono fatti asciugare all'aria e al sole e conservati per l'inverno.":
+    "Dried sweet pepper, sun-dried by the traditional method of Calabrian families. After the summer harvest the peppers are dried in air and sun and kept for winter.",
   "Specialità calabrese spalmabile e piccante, con peperoncino. Formato indicativo circa 350 g.":
     "Spreadable, spicy Calabrian speciality with chilli. Indicative size about 350 g.",
   "Pasta tradizionale calabrese nel formato fileja, confezione da 500 g.":

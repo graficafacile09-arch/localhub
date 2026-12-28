@@ -9,6 +9,7 @@ import { getSessionArea } from "@/lib/auth/session-area";
 import { utentePossiedeNegozio } from "@/lib/merchant/data";
 import { getProdottoImmagine } from "@/lib/prodotti-immagini";
 import { LOGHI_RICONOSCIMENTO, riconoscimentoProdotto } from "@/lib/territori";
+import { filieraDelProdotto } from "@/lib/filiere-editoriali";
 import { disponibilitaReale, prodottoEsaurito } from "@/lib/prodotti-disponibilita";
 import { getProductMediaPubbliche } from "@/lib/prodotti-media";
 import { getVariantiPubblicheProdotto } from "@/lib/varianti-pubbliche";
@@ -20,9 +21,8 @@ import { normalizzaNumeroWhatsApp } from "@/lib/telefono";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
 import ShareActivityButton from "@/components/negozio/ShareActivityButton";
 import SegnalaAbusoButton from "@/components/cliente/segnalazioni/SegnalaAbusoButton";
-import AggiungiAlCarrelloButton from "@/components/carrello/AggiungiAlCarrelloButton";
 import AvvisamiDisponibilitaButton from "@/components/prodotto/AvvisamiDisponibilitaButton";
-import { MapPin, Phone, MessageCircle, ArrowLeft, ExternalLink, ShoppingBag, Store } from "lucide-react";
+import { MapPin, Phone, MessageCircle, ArrowLeft, ExternalLink, Store } from "lucide-react";
 import ProductAgeGate from "@/components/prodotto/ProductAgeGate";
 import PinoProductFloat from "@/components/prodotto/PinoProductFloat";
 
@@ -96,6 +96,7 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
   // Riconoscimento documentato del prodotto: mappa esplicita per slug, nessuna
   // certificazione dedotta dal nome o dalla categoria.
   const riconoscimento = riconoscimentoProdotto(String(prodotto.slug ?? id));
+  const filiera = filieraDelProdotto(String(prodotto.nome ?? ""));
   const logoRiconoscimento = riconoscimento ? LOGHI_RICONOSCIMENTO[riconoscimento] ?? null : null;
   const soggettoVerificaEta = Boolean((prodotto as Record<string, unknown>).soggetto_verifica_eta);
   const cookieStore = await cookies();
@@ -121,6 +122,26 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
   const mediaPromise = haVarianti
     ? Promise.resolve([] as Awaited<ReturnType<typeof getProductMediaPubbliche>>)
     : getProductMediaPubbliche(String(prodotto.id));
+
+  const baseUrl = getSiteUrl();
+  const pathProdotto = `/prodotto/${String(prodotto.slug ?? id)}`;
+  const prodottoJsonLd = jsonLdSerializzato({
+    "@graph": [
+      {
+        "@type": "Product",
+        name: String(prodotto.nome ?? "Prodotto"),
+        url: `${baseUrl}${pathProdotto}`,
+        description: String(prodotto.descrizione ?? "").slice(0, 300),
+        ...(prodotto.immagine_principale ? { image: String(prodotto.immagine_principale) } : {}),
+        ...(negozio?.nome ? { brand: { "@type": "Brand", name: String(negozio.nome) } } : {}),
+      },
+      breadcrumbList([
+        { nome: "Home", path: "/" },
+        { nome: "Prodotti", path: "/prodotti-tipici" },
+        { nome: String(prodotto.nome ?? "Prodotto"), path: pathProdotto },
+      ]),
+    ],
+  });
 
   // REGOLA AUTO-ACQUISTO: se l'utente autenticato è un VENDITORE e il
   // prodotto appartiene al SUO negozio (owner_user_id), la CTA "Acquista"
@@ -313,9 +334,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
               )}
             </div>
             <div className="shrink-0 text-right">
-              <p className="text-[1.9rem] font-extrabold leading-none tracking-tight text-[#1b3624] tabular-nums">
-                €{prezzo.toFixed(2)}
-              </p>
               {stato && (
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#8a8378]">
                   {stato}
@@ -343,6 +361,34 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
             </p>
           )}
 
+          {/* Scheda di filiera: origine, riconoscimento, stagionalità, metodo. */}
+          <dl id="scheda-filiera" className="mt-4 grid grid-cols-1 gap-3 border-t border-[#e5ded0] pt-4 text-sm sm:grid-cols-2">
+            {filiera && (
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a3b]">Origine</dt>
+                <dd className="mt-1 text-[#1b3624]">{filiera.territorio}</dd>
+              </div>
+            )}
+            {riconoscimento && (
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a3b]">Riconoscimento</dt>
+                <dd className="mt-1 text-[#1b3624]">{riconoscimento}</dd>
+              </div>
+            )}
+            {filiera?.stagionalita && (
+              <div>
+                <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a3b]">Stagionalità</dt>
+                <dd className="mt-1 text-[#1b3624]">{filiera.stagionalita}</dd>
+              </div>
+            )}
+            {filiera && filiera.lavorazione.length > 0 && (
+              <div className="sm:col-span-2">
+                <dt className="text-[10px] font-black uppercase tracking-[0.14em] text-[#8a5a3b]">Metodo di lavorazione tradizionale</dt>
+                <dd className="mt-1 text-[#1b3624]">{filiera.lavorazione.join(" · ")}</dd>
+              </div>
+            )}
+          </dl>
+
           {/* Availability (disponibilità reale, considera la riserva) */}
           {quantita !== null && (
             <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-[#e5ded0] pt-3">
@@ -350,45 +396,18 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
                 <span className={`inline-block h-1.5 w-1.5 rounded-full ${!esaurito ? "bg-[#24462f]" : "bg-[#8a5a3b]"}`} />
                 {!esaurito ? `${disponibile} disponibili` : "Esaurito"}
               </span>
-              <span className="text-[10px] leading-4 text-[#8a5a3b]">
-                Demo: account e dati di test; acquisti non attivi.
-              </span>
             </div>
           )}
         </div>
 
-        {/* Acquista — sostituito da "Il tuo prodotto" per il venditore del
-            negozio proprietario (regola auto-acquisto, blocco anche API) */}
+        {/* Azioni informative: la scheda racconta la filiera, non vende. */}
         <div className="mt-4 space-y-3">
-          {eIlMioProdotto ? (
-            <div className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#e5ded0] bg-[#f4efe4] px-4 py-3 text-base font-bold text-[#24462f]">
-              <Store className="h-5 w-5 shrink-0" aria-hidden />
-              Il tuo prodotto
-            </div>
-          ) : (
-            <>
-              <Link
-                href={`/prodotto/${prodotto.slug}/acquista`}
-                className="rd-azione w-full py-3.5 text-base"
-              >
-                <ShoppingBag className="h-5 w-5" />
-                ACQUISTA
-              </Link>
-              <AggiungiAlCarrelloButton
-                prodottoId={id}
-                varianteId={null}
-                nome={prodotto.nome as string}
-                prezzo={prezzo}
-                immagine={imageUrl}
-                variante={null}
-                negozioId={String(negozio?.id ?? "")}
-                negozioNome={String(negozio?.nome ?? "")}
-                slug={String(prodotto.slug ?? id)}
-                soggettoVerificaEta={soggettoVerificaEta}
-                disabled={esaurito || !negozio}
-              />
-            </>
-          )}
+          <a
+            href="#scheda-filiera"
+            className="rd-azione w-full py-3.5 text-base"
+          >
+            Vedi scheda tecnica
+          </a>
           {esaurito && (
             <AvvisamiDisponibilitaButton
               prodottoId={id}
@@ -458,15 +477,6 @@ export default async function PaginaProdotto({ params }: { params: Promise<Param
 
             {/* Actions */}
             <div className="mt-3 flex flex-wrap gap-2">
-              {!eIlMioProdotto && (
-                <Link
-                  href={`/prodotto/${prodotto.slug}/acquista`}
-                  className="rd-azione h-8 px-3 py-0 text-xs"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5" />
-                  Acquista
-                </Link>
-              )}
               {negozio?.telefono && (
                 <a
                   href={buildWhatsAppUrl()}

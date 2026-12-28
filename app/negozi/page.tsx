@@ -56,8 +56,8 @@ export default async function NegoziPage({
       <Header />
 
       <IntestazionePagina
-        occhiello="Aziende del territorio"
-        titolo={soloEvidenziati ? "Negozi in evidenza" : "Aziende"}
+        occhiello="Filiere del territorio"
+        titolo={soloEvidenziati ? "Aziende e Produttori Custodi" : "Produttori e Aziende"}
         icona={Store}
         sommario="Negozi e attività del territorio: orari, contatti, prodotti e servizi delle imprese locali."
       />

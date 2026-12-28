@@ -3,7 +3,6 @@ import Link from "next/link";
 import AccountHeaderClient from "./AccountHeaderClient";
 import LanguageToggle from "./LanguageToggle";
 import StagionalitaWidget from "./StagionalitaWidget";
-import HeaderCartIcon from "./HeaderCartIcon";
 import HeaderNav from "./HeaderNav";
 import HeaderCompatto from "./HeaderCompatto";
 import HeroSearchBar from "@/components/home/HeroSearchBar";
@@ -90,12 +89,10 @@ export default function Header({ homepage = false }: { homepage?: boolean } = {}
               <AccountHeaderClient />
               <LanguageToggle />
             </div>
-            <HeaderCartIcon />
           </div>
 
           {/* Desktop: carrello, account e lingua impilati a destra (invariato). */}
           <div className="ml-auto hidden shrink-0 items-center gap-1.5 lg:ml-0 lg:flex lg:flex-col">
-            <HeaderCartIcon />
             <AccountHeaderClient />
             <LanguageToggle />
           </div>

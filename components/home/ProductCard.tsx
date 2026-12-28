@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ShoppingBag, Store } from "lucide-react";
+import { Store } from "lucide-react";
 import { getProdottoImmagine } from "@/lib/prodotti-immagini";
 import { LOGHI_RICONOSCIMENTO, riconoscimentoProdotto } from "@/lib/territori";
 import FavoritoButton from "@/components/cliente/preferiti/FavoritoButton";
@@ -9,7 +9,7 @@ type ProductCardProps = {
   id: string;
   slug: string;
   nome: string;
-  prezzo: number;
+  prezzo?: number;
   categoria?: string | null;
   descrizione?: string | null;
   negozio_nome: string;
@@ -43,7 +43,6 @@ export default function ProductCard({
   id,
   slug,
   nome,
-  prezzo,
   negozio_nome,
   immagine_principale,
   categoria,
@@ -142,18 +141,6 @@ export default function ProductCard({
           <p className="mt-1 line-clamp-2 min-h-9 overflow-hidden text-[11.5px] leading-[1.45] text-[#6b6459]">
             {descrizione?.trim() ? descrizione : <span aria-hidden="true">&nbsp;</span>}
           </p>
-          <p className="mt-2.5 flex items-end">
-            <span className="inline-flex items-baseline gap-1 rounded-lg bg-[#f4efe4] px-2 py-1 ring-1 ring-[#e5ded0]">
-              {haVarianti && (
-                <span className="text-[9px] font-black uppercase tracking-[0.08em] text-[#8a5a3b]">
-                  Da
-                </span>
-              )}
-              <span className="text-[0.95rem] font-extrabold leading-none tracking-tight text-[#1b3624] tabular-nums">
-                &euro; {prezzoFormattato}
-              </span>
-            </span>
-          </p>
         </div>
 
         <div className="mt-auto flex items-center gap-1.5 border-t border-[#e5ded0] bg-[#fbf9f4] px-3.5 py-2 text-[11px] font-semibold text-[#57534e]">
@@ -162,20 +149,16 @@ export default function ProductCard({
         </div>
       </Link>
 
-      {/* CTA delle Eccellenze: porta alla scheda prodotto, dove si scelgono le
-          opzioni e si aggiunge al carrello. */}
-      {prodottoTipico && (
-        <div className="px-3.5 pb-3.5">
-          <Link
-            href={`/prodotto/${slug}`}
-            className="rd-azione h-9 w-full text-xs"
-            aria-label={`Acquista ${nome}`}
-          >
-            <ShoppingBag className="h-4 w-4" aria-hidden />
-            Acquista
-          </Link>
-        </div>
-      )}
+      {/* CTA informativa: porta alla scheda di filiera del prodotto. */}
+      <div className="px-3.5 pb-3.5">
+        <Link
+          href={`/prodotto/${slug}`}
+          className="rd-azione h-9 w-full text-xs"
+          aria-label={`Scopri la filiera di ${nome}`}
+        >
+          Scopri la filiera
+        </Link>
+      </div>
 
       {mostraPreferiti && (
         <FavoritoButton
