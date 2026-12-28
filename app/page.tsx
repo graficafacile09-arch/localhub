@@ -5,9 +5,7 @@ import Image from "next/image";
 
 import {
   ArrowRight,
-  SearchCheck,
   Store,
-  Tag,
 } from "lucide-react";
 import {
   getNegoziInEvidenza,
@@ -206,31 +204,15 @@ export default async function Home() {
           <>
             {/* VALUE STRIP — tre promesse */}
             <section className="border-y border-slate-200 bg-white shadow-sm">
-              <div className="mx-auto grid max-w-7xl grid-cols-3 gap-2 px-3 py-3 md:gap-4 md:px-6 md:py-4">
-                <div className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold text-white shadow-[0_4px_14px_-4px_rgba(213,168,58,0.45)] sm:h-8 sm:w-8">
-                    <Store className="h-5 w-5" aria-hidden />
+              <div className="mx-auto max-w-7xl px-3 py-3 text-center md:px-6 md:py-4">
+                <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[11px] leading-snug text-slate-900 sm:text-sm">
+                  <span className="inline-flex items-center gap-1.5 font-black">
+                    <Store className="h-4 w-4 text-gold" aria-hidden />
+                    Conosci le filiere calabresi
                   </span>
-                  <div>
-                    <h2 className="text-[10px] font-black leading-tight text-slate-900 sm:text-sm">Sostieni il commercio locale</h2>
-                  </div>
-                </div>
-                <div className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold text-white shadow-[0_4px_14px_-4px_rgba(213,168,58,0.45)] sm:h-8 sm:w-8">
-                    <SearchCheck className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h2 className="text-[10px] font-black leading-tight text-slate-900 sm:text-sm">Trova tutto in un unico posto</h2>
-                  </div>
-                </div>
-                <div className="flex min-w-0 flex-col items-center gap-1.5 text-center sm:flex-row sm:gap-2.5 sm:text-left">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gold text-white shadow-[0_4px_14px_-4px_rgba(213,168,58,0.45)] sm:h-8 sm:w-8">
-                    <Tag className="h-5 w-5" aria-hidden />
-                  </span>
-                  <div>
-                    <h2 className="text-[10px] font-black leading-tight text-slate-900 sm:text-sm">Offerte dal territorio</h2>
-                  </div>
-                </div>
+                  <span className="text-slate-400" aria-hidden>–</span>
+                  <span>Dal campo alla tavola: storia, disciplinari DOP/IGP/PAT e identità dei territori</span>
+                </p>
               </div>
             </section>
           </>
@@ -274,7 +256,7 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 md:px-6">
             <SezioneHeader
               label="Scopri"
-              titolo="Negozi in evidenza"
+              titolo="Aziende e Produttori Custodi"
               href="/negozi?featured=1"
               linkLabel="Vedi tutti"
             />
@@ -364,14 +346,14 @@ export default async function Home() {
                           </h3>
 
                           <p className="mt-2 text-sm text-slate-600 line-clamp-2">
-                            {negozio.descrizione || "Scopri le migliori offerte e prodotti selezionati."}
+                            {negozio.descrizione || "Scopri la storia e le filiere di questo produttore."}
                           </p>
                         </div>
                       </div>
 
                       <div className="p-5 pt-0">
-                        <span className="flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 py-2.5 text-center text-sm font-bold text-blue-900 shadow-sm transition group-hover:bg-yellow-300">
-                          Scopri il negozio
+                                                  <span className="flex w-full items-center justify-center gap-2 rounded-xl bg-yellow-400 py-2.5 text-center text-sm font-bold text-blue-900 shadow-sm transition group-hover:bg-yellow-300">
+                          Esplora i produttori
                           <ArrowRight className="h-4 w-4" aria-hidden />
                         </span>
                       </div>

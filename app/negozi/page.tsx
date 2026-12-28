@@ -22,6 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
     title: `Negozi e attività di ${citta}`,
     description: `L'elenco dei negozi e delle attività di ${citta}: orari, contatti, prodotti e servizi delle imprese locali.`,
     alternates: { canonical: `${getSiteUrl()}/negozi` },
+    openGraph: {
+      title: `Negozi e attività di ${citta}`,
+      description: `L'elenco dei negozi e delle attività di ${citta}: orari, contatti, prodotti e servizi delle imprese locali.`,
+      url: `${getSiteUrl()}/negozi`,
+      type: "website",
+      siteName: "Radici Calabria",
+    },
   };
 }
 
@@ -44,8 +51,8 @@ export default async function NegoziPage({
       <Header />
 
       <IntestazionePagina
-        occhiello="Aziende del territorio"
-        titolo={soloEvidenziati ? "Negozi in evidenza" : "Aziende"}
+        occhiello="Filiere del territorio"
+        titolo={soloEvidenziati ? "Aziende e Produttori Custodi" : "Produttori e Aziende"}
         icona={Store}
         sommario="Negozi e attività del territorio: orari, contatti, prodotti e servizi delle imprese locali."
       />
